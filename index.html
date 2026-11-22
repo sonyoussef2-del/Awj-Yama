@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أَوْج ⛰️ — منصة المسابقات الثقافية الجماعية</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts: Cairo & Noto Kufi Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Noto+Kufi+Arabic:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            reseda: '#6E8649',
+            fern: '#477023',
+            moss: '#2D531A',
+            pakistan: '#0D330E',
+            deepbg: '#071E07',
+          },
+          fontFamily: {
+            display: ['"Bein Black"', '"Bein"', '"Noto Kufi Arabic"', '"Cairo"', 'sans-serif'],
+            body: ['"Bein"', '"Cairo"', '"Noto Kufi Arabic"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @font-face {
+      font-family: 'Bein Black';
+      src: local('Bein Black'), local('BeinBlack'), url('./fonts/Bein-Black.woff2') format('woff2'), url('./fonts/Bein-Black.ttf') format('truetype');
+      font-weight: 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Bein';
+      src: local('Bein'), local('Bein Normal'), url('./fonts/Bein-Normal.woff2') format('woff2'), url('./fonts/Bein-Normal.ttf') format('truetype');
+      font-weight: 400 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --bg-deep: #071E07;
+      --bg-mid: #0A260B;
+      --surface-pakistan: #0D330E;
+      --surface-moss: #2D531A;
+      --accent-fern: #477023;
+      --accent-reseda: #6E8649;
+      --accent-glow-1: rgba(110, 134, 73, 0.16);
+      --accent-glow-2: rgba(71, 112, 35, 0.22);
+    }
+    html[data-accent="emerald"] {
+      --bg-deep: #041B15;
+      --bg-mid: #062820;
+      --surface-pakistan: #0A382C;
+      --surface-moss: #145947;
+      --accent-fern: #1B7A60;
+      --accent-reseda: #43B592;
+      --accent-glow-1: rgba(67, 181, 146, 0.16);
+      --accent-glow-2: rgba(27, 122, 96, 0.22);
+    }
+    html[data-accent="ocean"] {
+      --bg-deep: #061426;
+      --bg-mid: #0A1E38;
+      --surface-pakistan: #0F2B4D;
+      --surface-moss: #1A4475;
+      --accent-fern: #2563A6;
+      --accent-reseda: #5B9BD5;
+      --accent-glow-1: rgba(91, 155, 213, 0.16);
+      --accent-glow-2: rgba(37, 99, 166, 0.22);
+    }
+    html[data-accent="amber"] {
+      --bg-deep: #1A1205;
+      --bg-mid: #241908;
+      --surface-pakistan: #33240C;
+      --surface-moss: #543C15;
+      --accent-fern: #8A611C;
+      --accent-reseda: #C99A3B;
+      --accent-glow-1: rgba(201, 154, 59, 0.16);
+      --accent-glow-2: rgba(138, 97, 28, 0.22);
+    }
+    html[data-accent="crimson"] {
+      --bg-deep: #1C080C;
+      --bg-mid: #280B11;
+      --surface-pakistan: #3B111A;
+      --surface-moss: #5E1B29;
+      --accent-fern: #8C263B;
+      --accent-reseda: #C75B72;
+      --accent-glow-1: rgba(199, 91, 114, 0.16);
+      --accent-glow-2: rgba(140, 38, 59, 0.22);
+    }
+    html[data-font-size="sm"] { font-size: 14px; }
+    html[data-font-size="md"] { font-size: 16px; }
+    html[data-font-size="lg"] { font-size: 18px; }
+    html[data-reduce-motion="true"] *,
+    html[data-reduce-motion="true"] *::before,
+    html[data-reduce-motion="true"] *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+    html[data-tv-mode="true"] .max-w-7xl,
+    html[data-tv-mode="true"] .max-w-6xl,
+    html[data-tv-mode="true"] .max-w-5xl,
+    html[data-tv-mode="true"] .max-w-4xl {
+      max-width: 96vw !important;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-deep);
+      color: #FFFFFF;
+      font-family: 'Bein', 'Cairo', 'Noto Kufi Arabic', sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: auto;
+    }
+    h1, h2, h3, .font-display-yama {
+      font-family: 'Bein Black', 'Bein', 'Noto Kufi Arabic', 'Cairo', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+    .mountain-backdrop {
+      background-image:
+        radial-gradient(circle at 80% 10%, var(--accent-glow-1) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, var(--accent-glow-2) 0%, transparent 50%),
+        linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 55%, var(--bg-deep) 100%);
+    }
+    .card-surface {
+      background: linear-gradient(145deg, color-mix(in srgb, var(--surface-pakistan) 94%, transparent), color-mix(in srgb, var(--bg-deep) 96%, transparent));
+      border: 1px solid color-mix(in srgb, var(--accent-reseda) 32%, transparent);
+      border-radius: 1.25rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .card-surface:hover {
+      border-color: color-mix(in srgb, var(--accent-reseda) 70%, transparent);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.55);
+    }
+    html[data-accent]:not([data-accent="yama"]) .bg-deepbg,
+    html[data-accent]:not([data-accent="yama"]) .bg-deepbg\/90,
+    html[data-accent]:not([data-accent="yama"]) .bg-deepbg\/80 {
+      background-color: color-mix(in srgb, var(--bg-deep) 92%, transparent) !important;
+    }
+    html[data-accent]:not([data-accent="yama"]) .bg-pakistan,
+    html[data-accent]:not([data-accent="yama"]) .bg-pakistan\/90,
+    html[data-accent]:not([data-accent="yama"]) .bg-pakistan\/85,
+    html[data-accent]:not([data-accent="yama"]) .bg-pakistan\/80,
+    html[data-accent]:not([data-accent="yama"]) .bg-pakistan\/75,
+    html[data-accent]:not([data-accent="yama"]) .bg-pakistan\/70,
+    html[data-accent]:not([data-accent="yama"]) .bg-pakistan\/50 {
+      background-color: var(--surface-pakistan) !important;
+    }
+    html[data-accent]:not([data-accent="yama"]) .bg-moss,
+    html[data-accent]:not([data-accent="yama"]) .bg-moss\/80,
+    html[data-accent]:not([data-accent="yama"]) .bg-moss\/75 {
+      background-color: var(--surface-moss) !important;
+    }
+    html[data-accent]:not([data-accent="yama"]) .bg-fern {
+      background-color: var(--accent-fern) !important;
+    }
+    html[data-accent]:not([data-accent="yama"]) .text-reseda {
+      color: var(--accent-reseda) !important;
+    }
+    .category-selected {
+      background: linear-gradient(145deg, var(--surface-moss) 0%, var(--surface-pakistan) 100%) !important;
+      border: 2px solid var(--accent-reseda) !important;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-fern) 35%, transparent), 0 14px 28px -10px rgba(0, 0, 0, 0.7) !important;
+      transform: translateY(-2px);
+    }
+    .tile-btn {
+      background: linear-gradient(160deg, var(--surface-moss) 0%, var(--surface-pakistan) 100%);
+      border: 1px solid color-mix(in srgb, var(--accent-reseda) 48%, transparent);
+      border-radius: 1rem;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.2s ease;
+    }
+    .tile-btn:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.015);
+      border-color: var(--accent-reseda);
+      box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.65);
+      background: linear-gradient(160deg, var(--accent-fern) 0%, var(--surface-moss) 100%);
+    }
+    .tile-btn:active:not(:disabled) { transform: scale(0.97); }
+    .tile-btn:disabled {
+      background: color-mix(in srgb, var(--surface-pakistan) 35%, transparent);
+      border-color: color-mix(in srgb, var(--accent-reseda) 16%, transparent);
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    html[data-theme="light"],
+    html[data-theme="light"] body {
+      background-color: #F3F7F0 !important;
+      color: #0F2610 !important;
+    }
+    html[data-theme="light"] .mountain-backdrop {
+      background-image:
+        radial-gradient(circle at 80% 10%, color-mix(in srgb, var(--accent-reseda) 18%, transparent) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, color-mix(in srgb, var(--accent-fern) 14%, transparent) 0%, transparent 50%),
+        linear-gradient(180deg, #F5F8F2 0%, #EAF1E5 55%, #F3F7F0 100%) !important;
+    }
+    html[data-theme="light"] header,
+    html[data-theme="light"] footer {
+      background-color: rgba(255, 255, 255, 0.92) !important;
+      border-color: color-mix(in srgb, var(--accent-reseda) 30%, transparent) !important;
+    }
+    html[data-theme="light"] .card-surface {
+      background: #FFFFFF !important;
+      border-color: color-mix(in srgb, var(--accent-reseda) 35%, transparent) !important;
+      box-shadow: 0 8px 24px -12px rgba(15, 38, 16, 0.14) !important;
+    }
+    html[data-theme="light"] .card-surface:hover {
+      border-color: var(--accent-fern) !important;
+      box-shadow: 0 12px 26px -10px rgba(15, 38, 16, 0.2) !important;
+    }
+    html[data-theme="light"] .bg-deepbg,
+    html[data-theme="light"] .bg-deepbg\/90,
+    html[data-theme="light"] .bg-deepbg\/80,
+    html[data-theme="light"] .bg-deepbg\/70 {
+      background-color: #E7EFE2 !important;
+    }
+    html[data-theme="light"] .bg-pakistan,
+    html[data-theme="light"] .bg-pakistan\/90,
+    html[data-theme="light"] .bg-pakistan\/85,
+    html[data-theme="light"] .bg-pakistan\/80,
+    html[data-theme="light"] .bg-pakistan\/75,
+    html[data-theme="light"] .bg-pakistan\/70,
+    html[data-theme="light"] .bg-pakistan\/50,
+    html[data-theme="light"] .bg-pakistan\/40 {
+      background-color: #EDF3E9 !important;
+    }
+    html[data-theme="light"] .text-white { color: #0F2610 !important; }
+    html[data-theme="light"] .text-white\/90,
+    html[data-theme="light"] .text-white\/85,
+    html[data-theme="light"] .text-white\/80 { color: #1F3B21 !important; }
+    html[data-theme="light"] .text-white\/75,
+    html[data-theme="light"] .text-white\/70,
+    html[data-theme="light"] .text-white\/65,
+    html[data-theme="light"] .text-white\/60 { color: #3E5C40 !important; }
+    html[data-theme="light"] .text-white\/45,
+    html[data-theme="light"] .text-white\/40 { color: #6B826C !important; }
+    html[data-theme="light"] .text-reseda { color: var(--accent-fern) !important; }
+    html[data-theme="light"] input,
+    html[data-theme="light"] select {
+      background-color: #FFFFFF !important;
+      color: #0F2610 !important;
+      border-color: color-mix(in srgb, var(--accent-reseda) 45%, transparent) !important;
+    }
+    html[data-theme="light"] input::placeholder { color: #6B826C !important; }
+    html[data-theme="light"] .bg-fern,
+    html[data-theme="light"] .bg-fern *,
+    html[data-theme="light"] .bg-moss,
+    html[data-theme="light"] .bg-moss *,
+    html[data-theme="light"] .bg-moss\/75,
+    html[data-theme="light"] .bg-moss\/75 *,
+    html[data-theme="light"] .category-selected,
+    html[data-theme="light"] .category-selected *,
+    html[data-theme="light"] .tile-btn:not(:disabled),
+    html[data-theme="light"] .tile-btn:not(:disabled) * {
+      color: #FFFFFF !important;
+    }
+    html[data-theme="light"] .bg-fern { background-color: var(--accent-fern) !important; }
+    html[data-theme="light"] .bg-moss,
+    html[data-theme="light"] .bg-moss\/75 { background-color: var(--surface-moss) !important; }
+    html[data-theme="light"] .tile-btn:disabled {
+      background: #E2EAE0 !important;
+      color: #7A8F7C !important;
+    }
+    html[data-theme="light"] ::-webkit-scrollbar-track { background: #EAF1E5; }
+    html[data-theme="light"] ::-webkit-scrollbar-thumb { background: var(--accent-reseda); }
+    @keyframes pulseWarning {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+    .timer-urgent {
+      animation: pulseWarning 0.9s infinite;
+      border-color: #ef4444 !important;
+      color: #fca5a5 !important;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(240px) rotate(360deg); opacity: 0; }
+    }
+    .confetti-piece { animation: confettiFall 2.4s ease-out forwards; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #071E07; }
+    ::-webkit-scrollbar-thumb { background: #2D531A; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #477023; }
+  </style>
+</head>
+<body class="mountain-backdrop min-h-screen text-white selection:bg-fern selection:text-white">
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <!-- 1) ربط ملف بنك الأسئلة الأساسي -->
+  <script src="./questions.js"></script>
+  <!-- 2) ربط ملف فئات المسلسلات الجديدة -->
+  <script src="./series-questions.js"></script>
+
+  <!-- 3) محرك اللعبة الرئيسي -->
+  <script>
+    // مسار صورة الشعار
+    const SITE_LOGO_SRC = './logo.png';
+
+    // إعدادات Supabase
+    const SUPABASE_URL = 'https://zwqtzqfpvphsstznwwxl.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_GXaq9kb9icF8VzH4AlRJXA_MVSylABP';
+
+    const isSupabaseConfigured =
+      Boolean(window.supabase) &&
+      SUPABASE_URL.startsWith('https://') &&
+      !SUPABASE_URL.includes('YOUR_PROJECT_ID') &&
+      !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
+
+    const supabaseClient = isSupabaseConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const STORAGE_KEYS = {
+      DB: 'yama_summit_db_v3',
+      PREV_DB: 'yama_summit_db_v2',
+      SOUND: 'yama_summit_sound_v3',
+    };
+    const DEFAULT_SITE_SETTINGS = {
+      theme: 'dark',
+      accent: 'yama',
+      fontSize: 'md',
+      reduceMotion: false,
+      tvMode: false,
+      soundEnabled: true,
+    };
+    const SITE_ACCENT_OPTIONS = [
+      { id: 'yama', name: 'أَوْج (الافتراضي)', swatch: '#477023' },
+      { id: 'emerald', name: 'زمردي ليلي', swatch: '#1B7A60' },
+      { id: 'ocean', name: 'أزرق أعماق', swatch: '#2563A6' },
+      { id: 'amber', name: 'ذهبي صحراوي', swatch: '#8A611C' },
+      { id: 'crimson', name: 'قرمزي ملكي', swatch: '#8C263B' },
+    ];
+    const TEAM_EMOJIS = ['🦁', '🐺', '🦅', '🐉', '🐯', '🦈', '🐻', '🦊', '🐼', '🦉', '🔥', '⚡', '👑', '🦂', '🐬'];
+
+    // 20 لوناً مختلفاً للفرق
+    const TEAM_PALETTES = [
+      { id: 'red', name: 'أحمر', hex: '#EF4444', badgeBg: 'rgba(239, 68, 68, 0.24)', border: '#EF4444' },
+      { id: 'blue', name: 'أزرق', hex: '#3B82F6', badgeBg: 'rgba(59, 130, 246, 0.24)', border: '#3B82F6' },
+      { id: 'gold', name: 'ذهبي', hex: '#EAB308', badgeBg: 'rgba(234, 179, 8, 0.24)', border: '#EAB308' },
+      { id: 'emerald', name: 'زمردي', hex: '#10B981', badgeBg: 'rgba(16, 185, 129, 0.24)', border: '#10B981' },
+      { id: 'orange', name: 'برتقالي', hex: '#F97316', badgeBg: 'rgba(249, 115, 22, 0.24)', border: '#F97316' },
+      { id: 'cyan', name: 'فيروزي', hex: '#06B6D4', badgeBg: 'rgba(6, 182, 212, 0.24)', border: '#06B6D4' },
+      { id: 'pink', name: 'وردي', hex: '#EC4899', badgeBg: 'rgba(236, 72, 153, 0.24)', border: '#EC4899' },
+      { id: 'crimson', name: 'قرمزي', hex: '#E11D48', badgeBg: 'rgba(225, 29, 72, 0.24)', border: '#E11D48' },
+      { id: 'sky', name: 'سماوي', hex: '#0EA5E9', badgeBg: 'rgba(14, 165, 233, 0.24)', border: '#0EA5E9' },
+      { id: 'lime', name: 'ليموني', hex: '#84CC16', badgeBg: 'rgba(132, 204, 22, 0.24)', border: '#84CC16' },
+      { id: 'amber', name: 'كهرماني', hex: '#F59E0B', badgeBg: 'rgba(245, 158, 11, 0.24)', border: '#F59E0B' },
+      { id: 'teal', name: 'تركوازي', hex: '#14B8A6', badgeBg: 'rgba(20, 184, 166, 0.24)', border: '#14B8A6' },
+      { id: 'coral', name: 'مرجاني', hex: '#FB7185', badgeBg: 'rgba(251, 113, 133, 0.24)', border: '#FB7185' },
+      { id: 'royal', name: 'أزرق ملكي', hex: '#2563EB', badgeBg: 'rgba(37, 99, 235, 0.24)', border: '#2563EB' },
+      { id: 'green', name: 'أخضر', hex: '#22C55E', badgeBg: 'rgba(34, 197, 94, 0.24)', border: '#22C55E' },
+      { id: 'copper', name: 'نحاسي', hex: '#D97706', badgeBg: 'rgba(217, 119, 6, 0.24)', border: '#D97706' },
+      { id: 'ocean', name: 'بحري', hex: '#0284C7', badgeBg: 'rgba(2, 132, 199, 0.24)', border: '#0284C7' },
+      { id: 'olive', name: 'زيتوني', hex: '#84A94C', badgeBg: 'rgba(132, 169, 76, 0.24)', border: '#84A94C' },
+      { id: 'sand', name: 'رملي', hex: '#C68B59', badgeBg: 'rgba(198, 139, 89, 0.24)', border: '#C68B59' },
+      { id: 'slate', name: 'فضي', hex: '#94A3B8', badgeBg: 'rgba(148, 163, 184, 0.24)', border: '#94A3B8' },
+    ];
+
+    // الباقات الثلاث (استعمال واحد لكل كود)
+    const PACKAGES_CATALOG = [
+      {
+        id: 'pack-1',
+        name: 'باقة لعبة واحدة',
+        emoji: '🎯',
+        games: 1,
+        badge: 'جولة سريعة',
+        desc: 'مثالية لتجربة نزال واحد سريع مع الأصدقاء أو العائلة.',
+        features: ['نزال واحد كامل', 'كود تفعيل لاستعمال واحد فقط', 'وصول لجميع الفئات وحفظ السجل'],
+      },
+      {
+        id: 'pack-3',
+        name: 'باقة 3 ألعاب',
+        emoji: '🔥',
+        games: 3,
+        badge: 'الأكثر طلباً',
+        featured: true,
+        desc: 'مناسبة لسهرة كاملة من التحدي المتواصل بدون تكرار للأسئلة.',
+        features: ['3 نزالات كاملة', 'كود تفعيل لاستعمال واحد فقط', 'مزامنة السجل والأسئلة في حسابك'],
+      },
+      {
+        id: 'pack-5',
+        name: 'باقة 5 ألعاب',
+        emoji: '👑',
+        games: 5,
+        badge: 'أفضل قيمة',
+        desc: 'للجلسات والديوانيات التي لا تتوقف عند جولة واحدة.',
+        features: ['5 نزالات كاملة', 'كود تفعيل لاستعمال واحد فقط', 'رصيد دائم في حسابك بدون تاريخ انتهاء'],
+      },
+    ];
+
+    const DEFAULT_TEAM_NAMES = [
+      'الفريق الأول',
+      'الفريق الثاني',
+      'الفريق الثالث',
+      'الفريق الرابع',
+      'الفريق الخامس',
+      'الفريق السادس',
+    ];
+    const MIN_CATEGORIES_COUNT = 1;
+    const MAX_CATEGORIES_COUNT = 6;
+
+    const CATEGORY_GROUPS_ORDER = [
+      { id: 'religion', title: 'فئات الدين والتاريخ الإسلامي', shortLabel: 'الدين', emoji: '🕌', desc: 'القرآن الكريم، السيرة، الصحابة والتابعون، الحديث والعقيدة، والتاريخ الإسلامي' },
+      { id: 'sports', title: 'فئات الرياضة وكرة القدم', shortLabel: 'الرياضة', emoji: '⚽', desc: 'الأندية والمنتخب السعودي، الدوريات والأندية الأوروبية، البطولات الكبرى، والرياضات الفردية' },
+      { id: 'games', title: 'فئات ألعاب الفيديو', shortLabel: 'ألعاب الفيديو', emoji: '🎮', desc: 'ألعاب القصة والمغامرات، التصويب، القتال، الموبا، الجلسات الجماعية، وأجهزة الألعاب' },
+      { id: 'anime', title: 'فئات الأنمي والمانجا', shortLabel: 'الأنمي والمانجا', emoji: '🌸', desc: 'أشهر الأنميات، المانجا، الإيسيكاي، استوديو غيبلي، وأنميات الطفولة' },
+      { id: 'series', title: 'فئات المسلسلات', shortLabel: 'المسلسلات', emoji: '📺', desc: 'المسلسلات العالمية والعربية وأعمال الرسوم المتحركة' },
+      { id: 'general', title: 'فئات الثقافة والمنوعات', shortLabel: 'ثقافة ومنوعات', emoji: '🌍', desc: 'الجغرافيا والعجائب، العلوم والطبيعة، اللغة والأدب، السينما، السيارات، والألغاز' },
+    ];
+
+    const CATEGORY_NAME_OVERRIDES = {
+      'vagabond-kingdom': 'مانجا',
+      'slime-isekai': 'أنمي إيسيكاي',
+      'captain-tsubasa': 'أنمي الطفولة',
+      'street-fighter-tekken': 'ألعاب القتال',
+      'valorant-cs': 'ألعاب التصويب',
+      'league-of-legends': 'ألعاب الموبا',
+      'among-us-party': 'ألعاب الجلسات',
+      'uncharted-tomb': 'ألعاب المغامرات',
+      'playstation-xbox': 'أجهزة الألعاب',
+      'fifa-ea-fc': 'ألعاب كرة القدم',
+      'skyrim-elderscrolls': 'سكايرم',
+      'pokemon-games': 'بوكيمون',
+      'super-mario': 'سوبر ماريو',
+      'sonic-hedgehog': 'سونيك',
+      'roblox-world': 'روبلوكس',
+      'ac-milan-inter': 'أندية ميلانو',
+      'boxing-ufc': 'الرياضات القتالية',
+      'afcon-arab-football': 'الكرة الأفريقية والعربية',
+      'tennis-grand-slam': 'التنس الأرضي',
+      'chess-world': 'الشطرنج',
+      'ottoman-abbasid': 'تاريخ الخلافة',
+      'dinosaurs-prehistory': 'الديناصورات',
+      'movies-cinema': 'السينما والأفلام',
+      'cars-motors': 'عالم السيارات',
+      'brands-economy': 'العلامات التجارية',
+      'riddles-logic': 'الألغاز والذكاء',
+    };
+
+    const DUAL_TITLE_NAME_PATTERNS = [
+      { regex: /(فاغابوند|فاقابوند).*(كينغدوم|كينقدوم)|(كينغدوم|كينقدوم).*(فاغابوند|فاقابوند)/i, name: 'مانجا' },
+      { regex: /ستريت فايتر.*تيكن|تيكن.*ستريت فايتر/i, name: 'ألعاب القتال' },
+      { regex: /فالورانت.*كاونتر|كاونتر.*فالورانت/i, name: 'ألعاب التصويب' },
+      { regex: /ليغ.*دوتا|دوتا.*ليغ/i, name: 'ألعاب الموبا' },
+      { regex: /أمونغ.*فول|فول.*أمونغ/i, name: 'ألعاب الجلسات' },
+      { regex: /أنشارتد.*تومب|تومب.*أنشارتد/i, name: 'ألعاب المغامرات' },
+      { regex: /بلايستيشن.*إكس بوكس|إكس بوكس.*بلايستيشن/i, name: 'أجهزة الألعاب' },
+      { regex: /فيفا.*EA FC|EA FC.*فيفا/i, name: 'ألعاب كرة القدم' },
+      { regex: /ببجي.*فورتنايت|فورتنايت.*ببجي/i, name: 'ألعاب الباتل رويال' },
+      { regex: /كول أوف ديوتي.*باتلفيلد|باتلفيلد.*كول أوف ديوتي/i, name: 'ألعاب الحرب' },
+      { regex: /(قراند|GTA|جي تي).*ريد ديد|ريد ديد.*(قراند|GTA|جي تي)/i, name: 'ألعاب العالم المفتوح' },
+      { regex: /دارك سولز.*إلدن|إلدن.*دارك سولز/i, name: 'ألعاب السولز' },
+      { regex: /ميلان.*إنتر|إنتر.*ميلان/i, name: 'أندية ميلانو' },
+      { regex: /الملاكمة.*UFC|UFC.*الملاكمة/i, name: 'الرياضات القتالية' },
+      { regex: /سلايم.*(إيسيكاي|أوفرلورد)|إيسيكاي.*سلايم/i, name: 'أنمي إيسيكاي' },
+      { regex: /الكابتن ماجد.*سبيستون|سبيستون.*الكابتن ماجد/i, name: 'أنمي الطفولة' },
+      { regex: /مارفل.*دي سي|دي سي.*مارفل/i, name: 'الأبطال الخارقون' },
+      { regex: /العباسية.*العثمانية|العثمانية.*العباسية/i, name: 'تاريخ الخلافة' },
+    ];
+
+    function normalizeCategorySpec(rawCat) {
+      const cat = { ...rawCat };
+      const validGroups = new Set(CATEGORY_GROUPS_ORDER.map((g) => g.id));
+      if (!validGroups.has(cat.group)) cat.group = 'general';
+      if (CATEGORY_NAME_OVERRIDES[cat.slug]) {
+        cat.name = CATEGORY_NAME_OVERRIDES[cat.slug];
+      } else {
+        for (const rule of DUAL_TITLE_NAME_PATTERNS) {
+          if (rule.regex.test(cat.name || '')) {
+            cat.name = rule.name;
+            break;
+          }
+        }
+      }
+      return cat;
+    }
+
+    function getCategorySubOrder(cat) {
+      const s = (cat.slug || '').toLowerCase();
+      const n = (cat.name || '');
+      if (cat.group === 'religion') {
+        if (s.includes('quran') || n.includes('قرآن')) return 10;
+        if (s.includes('seerah') || s.includes('prophet') || s.includes('mothers') || n.includes('سيرة') || n.includes('الأنبياء') || n.includes('أمهات')) return 20;
+        if (s.includes('sahaba') || s.includes('caliph') || s.includes('tabiun') || n.includes('صحابة') || n.includes('خلفاء') || n.includes('تابعين')) return 30;
+        if (s.includes('hadith') || s.includes('aqeedah') || s.includes('fiqh') || n.includes('حديث') || n.includes('عقيدة') || n.includes('فقه')) return 40;
+        if (s.includes('ethics') || s.includes('duaa') || s.includes('months') || n.includes('أخلاق') || n.includes('أذكار') || n.includes('أشهر')) return 50;
+        return 60;
+      }
+      if (cat.group === 'sports') {
+        if (s.includes('saudi') || s.includes('hilal') || s.includes('nassr') || s.includes('ittihad') || s.includes('ahli') || n.includes('السعودي') || n.includes('الهلال') || n.includes('النصر') || n.includes('الاتحاد') || n.includes('الأهلي')) return 10;
+        if (s.includes('premier') || s.includes('la-liga') || s.includes('serie-a') || s.includes('bundesliga') || n.includes('الدوري')) return 20;
+        if (s.includes('real-madrid') || s.includes('barcelona') || s.includes('liverpool') || s.includes('manchester') || s.includes('bayern') || s.includes('milan') || n.includes('ريال') || n.includes('برشلونة') || n.includes('ليفربول') || n.includes('مانشستر') || n.includes('بايرن') || n.includes('ميلانو')) return 30;
+        if (s.includes('world-cup') || s.includes('champions') || s.includes('euro') || s.includes('asian') || s.includes('afcon') || n.includes('كأس') || n.includes('أبطال') || n.includes('يورو') || n.includes('آسيا')) return 40;
+        if (s.includes('stadium') || s.includes('manager') || s.includes('football') || n.includes('ملاعب') || n.includes('مدرب')) return 50;
+        return 60;
+      }
+      if (cat.group === 'games') {
+        if (s.includes('minecraft') || s.includes('roblox') || s.includes('among') || s.includes('party') || n.includes('ماينكرافت') || n.includes('روبلوكس') || n.includes('جلسات')) return 10;
+        if (s.includes('fifa') || s.includes('racing') || s.includes('mario') || s.includes('sonic') || s.includes('pokemon') || n.includes('كرة القدم') || n.includes('سباق')) return 20;
+        if (s.includes('valorant') || s.includes('cod') || s.includes('fortnite') || s.includes('pubg') || s.includes('league') || s.includes('street-fighter') || n.includes('تصويب') || n.includes('قتال') || n.includes('موبا')) return 30;
+        if (s.includes('witcher') || s.includes('last-of-us') || s.includes('assassins') || s.includes('uncharted') || s.includes('cyberpunk') || s.includes('skyrim') || s.includes('metal-gear') || s.includes('final-fantasy') || s.includes('gta') || s.includes('rdr') || s.includes('elden') || s.includes('god-of-war')) return 40;
+        if (s.includes('horror') || s.includes('resident') || n.includes('رعب')) return 50;
+        return 60;
+      }
+      if (cat.group === 'anime') {
+        if (s.includes('vagabond') || s.includes('berserk') || s.includes('monster') || n.includes('مانجا')) return 10;
+        if (s.includes('one-piece') || s.includes('naruto') || s.includes('dragon-ball') || s.includes('bleach') || s.includes('hunter') || s.includes('conan') || s.includes('aot') || s.includes('attack')) return 20;
+        if (s.includes('jujutsu') || s.includes('demon') || s.includes('solo-leveling') || s.includes('frieren') || s.includes('dr-stone') || s.includes('tokyo') || s.includes('death-note')) return 30;
+        if (s.includes('re-zero') || s.includes('slime') || s.includes('gintama') || s.includes('cowboy') || s.includes('evangelion')) return 40;
+        if (s.includes('slam-dunk') || s.includes('captain') || s.includes('ghibli') || s.includes('blue-lock') || s.includes('haikyuu')) return 50;
+        return 60;
+      }
+      if (cat.group === 'series') {
+        if (s === 'general-tv-series') return 10;
+        if (s === 'bab-al-hara') return 20;
+        return 30;
+      }
+      if (s.includes('saudi') || s.includes('gulf') || s.includes('arab') || s.includes('geography') || s.includes('wonders') || s.includes('rivers') || n.includes('جغرافيا') || n.includes('دول')) return 10;
+      if (s.includes('history') || n.includes('تاريخ')) return 20;
+      if (s.includes('science') || s.includes('space') || s.includes('physics') || s.includes('math') || s.includes('medicine') || s.includes('tech') || s.includes('weather') || s.includes('dinosaur') || s.includes('plant') || s.includes('insect') || s.includes('animal')) return 30;
+      if (s.includes('arabic-language') || s.includes('poetry') || n.includes('لغة') || n.includes('شعر')) return 40;
+      if (s.includes('movies') || s.includes('food') || s.includes('cars') || s.includes('brands')) return 50;
+      return 60;
+    }
+
+    function getGroupedCategories(categoriesList) {
+      const grouped = [];
+      for (const grp of CATEGORY_GROUPS_ORDER) {
+        const items = categoriesList
+          .filter((c) => c.group === grp.id)
+          .sort((a, b) => {
+            const diff = getCategorySubOrder(a) - getCategorySubOrder(b);
+            if (diff !== 0) return diff;
+            return (a.id || 0) - (b.id || 0);
+          });
+        if (items.length > 0) grouped.push({ group: grp, items });
+      }
+      return grouped;
+    }
+
+    function validateQuestion(q, validCategorySlugs) {
+      const expectedPoints = { easy: 200, medium: 400, hard: 600 };
+      if (!q || typeof q.questionText !== 'string' || !q.questionText.trim()) return { valid: false };
+      if (!q.correctAnswer || !q.correctAnswer.trim()) return { valid: false };
+      if (!validCategorySlugs.has(q.categoryId)) return { valid: false };
+      if (!['easy', 'medium', 'hard'].includes(q.difficulty)) return { valid: false };
+      if (Number(q.points) !== expectedPoints[q.difficulty]) return { valid: false };
+      return { valid: true };
+    }
+
+    function buildQuestionsFromAuthoredSource(categories) {
+      const pointsMap = { easy: 200, medium: 400, hard: 600 };
+      const diffArabic = { easy: 'سهل', medium: 'متوسط', hard: 'صعب' };
+      const validSlugs = new Set(categories.map((c) => c.slug));
+      const questions = [];
+      if (typeof AUTHORED_QUESTIONS_SOURCE === 'undefined') {
+        console.error('ملف questions.js غير محمّل أو به خطأ برمجي.');
+        return questions;
+      }
+      for (const cat of categories) {
+        const catSource = AUTHORED_QUESTIONS_SOURCE[cat.slug];
+        if (!catSource) continue;
+        for (const diff of ['easy', 'medium', 'hard']) {
+          const list = Array.isArray(catSource[diff]) ? catSource[diff] : [];
+          list.forEach((item, idx) => {
+            const candidate = {
+              id: `${cat.slug}-${diff[0]}-${String(idx + 1).padStart(2, '0')}`,
+              categoryId: cat.slug,
+              categoryName: cat.name,
+              categoryEmoji: cat.emoji,
+              difficulty: diff,
+              difficultyArabic: diffArabic[diff],
+              points: pointsMap[diff],
+              questionText: item.q,
+              correctAnswer: item.a,
+              verificationSource: item.src || cat.name,
+              createdAt: '2026-11-22',
+              verifiedAt: '2026-11-22',
+              status: 'published',
+            };
+            if (validateQuestion(candidate, validSlugs).valid) questions.push(candidate);
+          });
+        }
+      }
+      return questions;
+    }
+
+    function buildInitialDatabase() {
+      const rawCategories = typeof INITIAL_CATEGORIES_SPEC !== 'undefined' ? INITIAL_CATEGORIES_SPEC : [];
+      const categories = rawCategories.map((c) => normalizeCategorySpec(c));
+      const questions = buildQuestionsFromAuthoredSource(categories);
+      return {
+        categories,
+        questions,
+        playedQuestionIds: [],
+        lastGameQuestionIds: [],
+        gameHistory: [],
+        settings: { timerSeconds: 30, soundEnabled: true, deductionsEnabled: false, hostAdjustmentsEnabled: true },
+        siteSettings: { ...DEFAULT_SITE_SETTINGS },
+      };
+    }
+
+    function loadDatabase() {
+      const fresh = buildInitialDatabase();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.DB) || localStorage.getItem(STORAGE_KEYS.PREV_DB);
+        if (!raw) { saveDatabase(fresh); return fresh; }
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') { saveDatabase(fresh); return fresh; }
+        const mergedQuestions = [...fresh.questions];
+        const authoredKeySet = new Set(mergedQuestions.map((q) => `${q.categoryId}::${q.questionText.trim()}`));
+        const savedCustomList = Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [];
+        for (const oldQ of savedCustomList) {
+          if (!oldQ || !oldQ.categoryId || !oldQ.questionText) continue;
+          const key = `${oldQ.categoryId}::${oldQ.questionText.trim()}`;
+          if (!authoredKeySet.has(key)) {
+            authoredKeySet.add(key);
+            mergedQuestions.push({ ...oldQ, isCustom: true });
+          }
+        }
+        const merged = {
+          categories: fresh.categories,
+          questions: mergedQuestions,
+          playedQuestionIds: Array.isArray(parsed.playedQuestionIds) ? parsed.playedQuestionIds : [],
+          lastGameQuestionIds: Array.isArray(parsed.lastGameQuestionIds) ? parsed.lastGameQuestionIds : [],
+          gameHistory: Array.isArray(parsed.gameHistory) ? parsed.gameHistory : [],
+          settings: { ...fresh.settings, ...(parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {}) },
+          siteSettings: { ...DEFAULT_SITE_SETTINGS, ...(parsed.siteSettings && typeof parsed.siteSettings === 'object' ? parsed.siteSettings : {}) },
+        };
+        if (typeof parsed.siteSettings?.soundEnabled === 'boolean') {
+          merged.settings.soundEnabled = parsed.siteSettings.soundEnabled;
+        }
+        saveDatabase(merged);
+        return merged;
+      } catch (err) {
+        saveDatabase(fresh);
+        return fresh;
+      }
+    }
+
+    function applySiteSettings(siteSettings) {
+      const cfg = { ...DEFAULT_SITE_SETTINGS, ...(siteSettings || {}) };
+      const htmlEl = document.documentElement;
+      htmlEl.setAttribute('data-theme', cfg.theme === 'light' ? 'light' : 'dark');
+      htmlEl.setAttribute('data-accent', cfg.accent || 'yama');
+      htmlEl.setAttribute('data-font-size', cfg.fontSize || 'md');
+      htmlEl.setAttribute('data-reduce-motion', cfg.reduceMotion ? 'true' : 'false');
+      htmlEl.setAttribute('data-tv-mode', cfg.tvMode ? 'true' : 'false');
+    }
+
+    function saveDatabase(db) {
+      try {
+        const customQuestions = (db.questions || []).filter((q) => q.isCustom);
+        const payload = {
+          playedQuestionIds: Array.isArray(db.playedQuestionIds) ? db.playedQuestionIds : [],
+          lastGameQuestionIds: Array.isArray(db.lastGameQuestionIds) ? db.lastGameQuestionIds : [],
+          gameHistory: Array.isArray(db.gameHistory) ? db.gameHistory : [],
+          settings: db.settings || {},
+          siteSettings: db.siteSettings || { ...DEFAULT_SITE_SETTINGS },
+          customQuestions,
+        };
+        localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify(payload));
+      } catch (err) {}
+    }
+
+    class SoundEngine {
+      constructor() { this.ctx = null; }
+      ensureCtx() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new Ctx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.ctx;
+      }
+      play(type, enabled) {
+        if (!enabled) return;
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          if (type === 'click') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(520, now);
+            gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.start(now); osc.stop(now + 0.07);
+          } else if (type === 'select') {
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(440, now); osc.frequency.exponentialRampToValueAtTime(660, now + 0.12);
+            gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.start(now); osc.stop(now + 0.13);
+          } else if (type === 'score') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.08); osc.frequency.setValueAtTime(783.99, now + 0.16);
+            gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now); osc.stop(now + 0.28);
+          } else if (type === 'warn') {
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(340, now);
+            gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.start(now); osc.stop(now + 0.12);
+          } else if (type === 'victory') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+              const o = ctx.createOscillator(); const g = ctx.createGain();
+              o.type = 'triangle'; o.frequency.setValueAtTime(freq, now + idx * 0.11);
+              g.gain.setValueAtTime(0.09, now + idx * 0.11); g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.25);
+              o.connect(g); g.connect(ctx.destination);
+              o.start(now + idx * 0.11); o.stop(now + idx * 0.11 + 0.25);
+            });
+          }
+        } catch (e) {}
+      }
+    }
+
+    const soundEngine = new SoundEngine();
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '\u0026amp;')
+        .replace(/</g, '\u0026lt;')
+        .replace(/>/g, '\u0026gt;')
+        .replace(/"/g, '\u0026quot;')
+        .replace(/'/g, '\u0026#39;');
+    }
+
+    const initialDb = loadDatabase();
+    const state = {
+      db: initialDb,
+      user: null,
+      cloudLoading: false,
+      gamesBalance: null,
+      redemptions: [],
+      codeInput: '',
+      redeemingCode: false,
+      startingGame: false,
+      view: 'home',
+      setupStep: 1,
+      selectedCategorySlugs: [],
+      categorySearch: '',
+      categoryGroupFilter: 'all',
+      teams: [
+        { id: 't1', name: 'الفريق الأول', emoji: '🦁', paletteIndex: 0, score: 0 },
+        { id: 't2', name: 'الفريق الثاني', emoji: '🐺', paletteIndex: 1, score: 0 },
+      ],
+      settings: { timerSeconds: 30, soundEnabled: true, deductionsEnabled: false, hostAdjustmentsEnabled: true },
+      siteSettings: { ...DEFAULT_SITE_SETTINGS },
+      game: null,
+      activeQuestion: null,
+      selectedHistoryId: null,
+      toast: null,
+      confirmDialog: null,
+    };
+
+    let timerIntervalId = null;
+    let toastTimeoutId = null;
+    let lastSyncedUserId = null;
+
+    /**
+     * =========================================================================
+     * Supabase Auth + نظام الباقات والأكواد + مزامنة سجل النزالات بالحساب
+     * =========================================================================
+     */
+    async function loadCloudUserData(user) {
+      if (!supabaseClient || !user) return;
+      state.cloudLoading = true;
+      render();
+      try {
+        const { data: profile, error: profErr } = await supabaseClient.rpc('ensure_user_profile');
+        if (profErr) {
+          console.error('ensure_user_profile error:', profErr);
+          showToast('تأكد من تشغيل كود SQL الخاص بالجداول والباقات في Supabase SQL Editor.', 'error');
+        } else if (profile) {
+          state.gamesBalance = Number(profile.games_balance ?? 0);
+          state.db.playedQuestionIds = Array.isArray(profile.played_question_ids) ? profile.played_question_ids : [];
+          state.db.lastGameQuestionIds = Array.isArray(profile.last_game_question_ids) ? profile.last_game_question_ids : [];
+        }
+
+        const { data: histRows, error: histErr } = await supabaseClient
+          .from('game_history')
+          .select('id, record, played_at')
+          .eq('user_id', user.id)
+          .order('played_at', { ascending: false })
+          .limit(100);
+
+        if (!histErr && Array.isArray(histRows)) {
+          state.db.gameHistory = histRows.map((r) => r.record).filter(Boolean);
+        }
+
+        const { data: redRows, error: redErr } = await supabaseClient
+          .from('code_redemptions')
+          .select('code, package_name, games_added, redeemed_at')
+          .eq('user_id', user.id)
+          .order('redeemed_at', { ascending: false })
+          .limit(30);
+
+        if (!redErr && Array.isArray(redRows)) {
+          state.redemptions = redRows;
+        }
+
+        saveDatabase(state.db);
+      } catch (err) {
+        console.error('Cloud load error:', err);
+      } finally {
+        state.cloudLoading = false;
+        render();
+      }
+    }
+
+    async function syncPlayedQuestionsToCloud() {
+      if (!supabaseClient || !state.user) return;
+      try {
+        await supabaseClient.rpc('sync_played_questions', {
+          p_played: state.db.playedQuestionIds || [],
+          p_last: state.db.lastGameQuestionIds || [],
+        });
+      } catch (err) {
+        console.error('Sync played questions error:', err);
+      }
+    }
+
+    async function saveGameHistoryToCloud(record) {
+      if (!supabaseClient || !state.user || !record) return;
+      try {
+        const { error } = await supabaseClient
+          .from('game_history')
+          .upsert({
+            id: record.id,
+            user_id: state.user.id,
+            played_at: new Date(record.timestamp || Date.now()).toISOString(),
+            record,
+          });
+        if (error) console.error('Cloud history insert error:', error);
+      } catch (err) {
+        console.error('Cloud history save error:', err);
+      }
+    }
+
+    async function redeemPackageCode() {
+      if (!state.user) {
+        showToast('سجّل دخولك بحساب Google أولاً لتفعيل كود الباقة على حسابك.', 'error');
+        return;
+      }
+      if (!supabaseClient) {
+        showToast('إعدادات Supabase غير مضافة بعد.', 'error');
+        return;
+      }
+      const code = (state.codeInput || '').trim().toUpperCase();
+      if (!code) {
+        showToast('أدخل كود الباقة أولاً.', 'error');
+        return;
+      }
+      if (state.redeemingCode) return;
+      state.redeemingCode = true;
+      render();
+      try {
+        const { data, error } = await supabaseClient.rpc('redeem_package_code', { p_code: code });
+        if (error) {
+          console.error('Redeem RPC error:', error);
+          showToast('تعذر التحقق من الكود. تأكد من تنفيذ كود SQL في Supabase.', 'error');
+          return;
+        }
+        if (data && data.success) {
+          state.gamesBalance = Number(data.new_balance ?? state.gamesBalance);
+          state.codeInput = '';
+          soundEngine.play('victory', state.siteSettings.soundEnabled);
+          showToast(data.message || 'تم تفعيل الباقة بنجاح!', 'success');
+          await loadCloudUserData(state.user);
+        } else {
+          soundEngine.play('warn', state.siteSettings.soundEnabled);
+          showToast(data?.message || 'الكود غير صالح أو تم استخدامه مسبقاً.', 'error');
+        }
+      } catch (err) {
+        showToast('حدث خطأ أثناء الاتصال بالخادم، حاول مجدداً.', 'error');
+      } finally {
+        state.redeemingCode = false;
+        render();
+      }
+    }
+
+    async function initGoogleAuth() {
+      if (!supabaseClient) return;
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        const initialUser = data?.session?.user || null;
+        if (initialUser) {
+          state.user = initialUser;
+          lastSyncedUserId = initialUser.id;
+          await loadCloudUserData(initialUser);
+        }
+
+        supabaseClient.auth.onAuthStateChange(async (event, session) => {
+          const nextUser = session?.user || null;
+          state.user = nextUser;
+
+          if (nextUser && nextUser.id !== lastSyncedUserId) {
+            lastSyncedUserId = nextUser.id;
+            if (event === 'SIGNED_IN') {
+              const displayName = nextUser.user_metadata?.full_name || 'بك';
+              showToast(`أهلاً ${displayName}! تم ربط رصيدك وسجل نزالاتك بحسابك.`, 'success');
+            }
+            await loadCloudUserData(nextUser);
+          } else if (!nextUser && event === 'SIGNED_OUT') {
+            lastSyncedUserId = null;
+            state.gamesBalance = null;
+            state.redemptions = [];
+            state.db.gameHistory = [];
+            state.db.playedQuestionIds = [];
+            state.db.lastGameQuestionIds = [];
+            state.selectedHistoryId = null;
+            saveDatabase(state.db);
+            showToast('تم تسجيل الخروج بنجاح.', 'info');
+            render();
+          }
+        });
+      } catch (err) {
+        console.error('Auth init error:', err);
+      }
+    }
+
+    async function signInWithGoogle() {
+      if (!supabaseClient) {
+        showToast('أضف SUPABASE_URL و SUPABASE_ANON_KEY داخل index.html أولاً.', 'error');
+        return;
+      }
+      if (window.location.protocol === 'file:') {
+        showToast('شغّل الموقع عبر Live Server أو سيرفر محلي (localhost) لتفعيل الدخول بقوقل.', 'error');
+        return;
+      }
+
+      const startLogin = async () => {
+        state.confirmDialog = null;
+        const redirectUrl = window.location.origin + window.location.pathname;
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: redirectUrl },
+        });
+        if (error) showToast('تعذر بدء تسجيل الدخول بحساب Google، تأكد من إعدادات Supabase.', 'error');
+      };
+
+      if (isInActiveRound()) {
+        soundEngine.play('warn', state.siteSettings.soundEnabled);
+        openConfirm(
+          'تسجيل الدخول أثناء الجولة؟',
+          'الانتقال لصفحة Google سيُعيد تحميل الصفحة ويوقف الجولة الحالية.',
+          'متابعة لتسجيل الدخول',
+          startLogin,
+          'العودة للجولة'
+        );
+      } else {
+        startLogin();
+      }
+    }
+
+    async function signOutGoogle() {
+      if (!supabaseClient) return;
+      openConfirm(
+        'تسجيل الخروج؟',
+        'هل تريد تسجيل الخروج من حسابك الحالي في أَوْج؟ سيبقى رصيدك وسجل نزالاتك محفوظاً في حسابك.',
+        'تسجيل الخروج',
+        async () => {
+          closeConfirm();
+          await supabaseClient.auth.signOut();
+        },
+        'إلغاء'
+      );
+    }
+
+    function showToast(message, type = 'info') {
+      state.toast = { message, type };
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+      render();
+      toastTimeoutId = setTimeout(() => {
+        state.toast = null;
+        render();
+      }, 4000);
+    }
+
+    function openConfirm(title, message, confirmLabel, onConfirm, cancelLabel = 'إلغاء') {
+      state.confirmDialog = { title, message, confirmLabel, onConfirm, cancelLabel };
+      render();
+    }
+
+    function closeConfirm() {
+      state.confirmDialog = null;
+      render();
+    }
+
+    function isInActiveRound() {
+      return Boolean(state.game && !state.game.endedAt && (state.view === 'board' || state.view === 'question'));
+    }
+
+    function handleNavClick(targetView) {
+      if (state.view === targetView) return;
+      const executeNav = () => {
+        state.confirmDialog = null;
+        stopQuestionTimer();
+        state.activeQuestion = null;
+        if (targetView === 'create') openCreateGame();
+        else navigateTo(targetView);
+      };
+
+      if (isInActiveRound()) {
+        soundEngine.play('warn', state.siteSettings.soundEnabled);
+        const isQuestionOpen = state.view === 'question';
+        const msg =
+          targetView === 'create'
+            ? 'أنت حالياً داخل جولة جارية. هل تريد المغادرة والانتقال لإعداد نزال جديد؟'
+            : isQuestionOpen
+            ? 'أنت حالياً داخل سؤال مفتوح. الخروج سيغلق السؤال الحالي دون احتسابه، ويمكنك العودة للوحة لاحقاً من زر "العودة للوحة".'
+            : 'أنت حالياً داخل جولة جارية. هل تريد مغادرة لوحة النزال؟ يمكنك العودة إليها لاحقاً من زر "العودة للوحة".';
+        openConfirm('تأكيد الخروج من الجولة', msg, 'نعم، خروج', executeNav, 'العودة للجولة');
+      } else {
+        executeNav();
+      }
+    }
+
+    function navigateTo(viewName) {
+      stopQuestionTimer();
+      state.view = viewName;
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function shuffleArray(items) {
+      const arr = [...items];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    async function startNewGame() {
+      if (state.startingGame) return;
+
+      if (supabaseClient) {
+        if (!state.user) {
+          soundEngine.play('warn', state.siteSettings.soundEnabled);
+          openConfirm(
+            'تسجيل الدخول مطلوب لبدء النزال',
+            'سجّل دخولك بحساب Google للحصول على لعبة مجانية ترحيبية وحفظ رصيد باقاتك وسجل نزالاتك.',
+            'دخول بقوقل الآن',
+            () => {
+              closeConfirm();
+              signInWithGoogle();
+            },
+            'لاحقاً'
+          );
+          return;
+        }
+        if ((state.gamesBalance ?? 0) <= 0) {
+          soundEngine.play('warn', state.siteSettings.soundEnabled);
+          openConfirm(
+            'نفد رصيد ألعابك 🎟️',
+            'ليس لديك ألعاب متبقية في رصيدك حالياً. انتقل إلى صفحة الباقات وأدخل كود شحن لإضافة ألعاب جديدة فوراً.',
+            'الانتقال لشحن كود',
+            () => {
+              closeConfirm();
+              navigateTo('packages');
+            },
+            'إلغاء'
+          );
+          return;
+        }
+      }
+
+      const selectedCount = state.selectedCategorySlugs.length;
+      if (selectedCount < MIN_CATEGORIES_COUNT || selectedCount > MAX_CATEGORIES_COUNT) {
+        showToast(`اختر من ${MIN_CATEGORIES_COUNT} إلى ${MAX_CATEGORIES_COUNT} فئات قبل بدء النزال.`, 'error');
+        return;
+      }
+      if (state.teams.length < 2 || state.teams.length > 6) {
+        showToast('يجب تحديد عدد فرق يتراوح بين فريقين و6 فرق.', 'error');
+        return;
+      }
+      const selectedCats = state.selectedCategorySlugs
+        .map((slug) => state.db.categories.find((c) => c.slug === slug))
+        .filter(Boolean);
+      if (!selectedCats.length) {
+        showToast('تعذر العثور على الفئات المختارة.', 'error');
+        return;
+      }
+
+      if (supabaseClient && state.user) {
+        state.startingGame = true;
+        render();
+        try {
+          const { data: creditRes, error: creditErr } = await supabaseClient.rpc('consume_game_credit');
+          if (creditErr) {
+            showToast('تعذر التحقق من رصيدك في الخادم. تأكد من تنفيذ كود SQL في Supabase.', 'error');
+            return;
+          }
+          if (!creditRes || !creditRes.success) {
+            state.gamesBalance = Number(creditRes?.remaining_balance ?? 0);
+            showToast(creditRes?.message || 'رصيدك غير كافٍ، فعّل كود باقة أولاً.', 'error');
+            navigateTo('packages');
+            return;
+          }
+          state.gamesBalance = Number(creditRes.remaining_balance ?? 0);
+        } finally {
+          state.startingGame = false;
+        }
+      }
+
+      if (!Array.isArray(state.db.playedQuestionIds)) state.db.playedQuestionIds = [];
+      if (!Array.isArray(state.db.lastGameQuestionIds)) state.db.lastGameQuestionIds = [];
+      const playedSet = new Set(state.db.playedQuestionIds);
+      const lastGameSet = new Set(state.db.lastGameQuestionIds);
+      const tiles = [];
+      const usedQuestionIds = new Set();
+
+      for (const cat of selectedCats) {
+        const catQuestions = state.db.questions.filter(
+          (q) => q.categoryId === cat.slug && q.status === 'published'
+        );
+        for (const diff of ['easy', 'medium', 'hard']) {
+          const pts = diff === 'easy' ? 200 : diff === 'medium' ? 400 : 600;
+          const allDiffPool = catQuestions.filter((q) => q.difficulty === diff && !usedQuestionIds.has(q.id));
+          let unseenPool = shuffleArray(allDiffPool.filter((q) => !playedSet.has(q.id)));
+          const picked = [];
+
+          while (picked.length < 2 && unseenPool.length > 0) picked.push(unseenPool.shift());
+
+          if (picked.length < 2 && allDiffPool.length > 0) {
+            const pickedIdsInBucket = new Set(picked.map((q) => q.id));
+            allDiffPool.forEach((q) => playedSet.delete(q.id));
+            const nonRecentPool = shuffleArray(allDiffPool.filter((q) => !pickedIdsInBucket.has(q.id) && !lastGameSet.has(q.id)));
+            const recentFallbackPool = shuffleArray(allDiffPool.filter((q) => !pickedIdsInBucket.has(q.id) && lastGameSet.has(q.id)));
+            const recycledPool = [...nonRecentPool, ...recentFallbackPool];
+            while (picked.length < 2 && recycledPool.length > 0) picked.push(recycledPool.shift());
+          }
+
+          picked.forEach((qObj, slot) => {
+            usedQuestionIds.add(qObj.id);
+            playedSet.add(qObj.id);
+            tiles.push({
+              id: `${cat.slug}-${diff}-${slot}`,
+              categorySlug: cat.slug,
+              categoryName: cat.name,
+              categoryEmoji: cat.emoji,
+              difficulty: diff,
+              difficultyArabic: diff === 'easy' ? 'سهل' : diff === 'medium' ? 'متوسط' : 'صعب',
+              points: pts,
+              completed: false,
+              awardedToTeamId: null,
+              question: qObj,
+            });
+          });
+        }
+      }
+
+      if (!tiles.length) {
+        showToast('لا توجد أسئلة متاحة للفئات المختارة.', 'error');
+        return;
+      }
+
+      state.db.playedQuestionIds = Array.from(playedSet);
+      state.db.lastGameQuestionIds = Array.from(usedQuestionIds);
+      saveDatabase(state.db);
+      syncPlayedQuestionsToCloud();
+
+      const freshTeams = state.teams.map((t, i) => ({
+        ...t,
+        name: (t.name || '').trim() || DEFAULT_TEAM_NAMES[i],
+        score: 0,
+      }));
+
+      state.game = {
+        id: `game-${Date.now()}`,
+        startedAt: Date.now(),
+        endedAt: null,
+        categories: selectedCats,
+        tiles,
+        teams: freshTeams,
+        currentTurnTeamIndex: 0,
+        settings: { ...state.settings },
+        events: [],
+        savedToHistory: false,
+      };
+      soundEngine.play('victory', state.settings.soundEnabled);
+      navigateTo('board');
+    }
+
+    function setTurnToTeam(teamIndex) {
+      if (!state.game || teamIndex < 0 || teamIndex >= state.game.teams.length) return;
+      state.game.currentTurnTeamIndex = teamIndex;
+      soundEngine.play('click', state.game.settings.soundEnabled);
+      render();
+    }
+
+    function openQuestionTile(tileId) {
+      if (!state.game) return;
+      const tile = state.game.tiles.find((t) => t.id === tileId);
+      if (!tile || tile.completed) return;
+      soundEngine.play('select', state.game.settings.soundEnabled);
+      const timerSec = state.game.settings.timerSeconds;
+      state.activeQuestion = {
+        tileId: tile.id,
+        categorySlug: tile.categorySlug,
+        categoryName: tile.categoryName,
+        categoryEmoji: tile.categoryEmoji,
+        difficulty: tile.difficulty,
+        difficultyArabic: tile.difficultyArabic,
+        points: tile.points,
+        question: tile.question,
+        answerRevealed: false,
+        timeLeft: timerSec === 'unlimited' ? null : Number(timerSec),
+        paused: false,
+        locked: false,
+      };
+      state.view = 'question';
+      render();
+      startQuestionTimer();
+    }
+
+    function startQuestionTimer() {
+      stopQuestionTimer();
+      if (!state.activeQuestion || state.activeQuestion.timeLeft === null) return;
+      timerIntervalId = setInterval(() => {
+        if (!state.activeQuestion || state.view !== 'question') { stopQuestionTimer(); return; }
+        if (state.confirmDialog || state.activeQuestion.paused || state.activeQuestion.answerRevealed || state.activeQuestion.locked) return;
+        if (state.activeQuestion.timeLeft > 0) {
+          state.activeQuestion.timeLeft -= 1;
+          if (state.activeQuestion.timeLeft <= 5 && state.activeQuestion.timeLeft > 0) {
+            const soundEnabled = state.game?.settings ? state.game.settings.soundEnabled : state.settings.soundEnabled;
+            soundEngine.play('warn', soundEnabled);
+          }
+          const timerEl = document.getElementById('question-timer-display');
+          if (timerEl) {
+            timerEl.textContent = formatSeconds(state.activeQuestion.timeLeft);
+            if (state.activeQuestion.timeLeft <= 5) timerEl.classList.add('timer-urgent');
+          }
+        } else {
+          stopQuestionTimer();
+          const timerEl = document.getElementById('question-timer-display');
+          if (timerEl) timerEl.textContent = 'انتهى الوقت';
+        }
+      }, 1000);
+    }
+
+    function stopQuestionTimer() {
+      if (timerIntervalId) { clearInterval(timerIntervalId); timerIntervalId = null; }
+    }
+
+    function formatSeconds(sec) {
+      if (sec === null || sec === undefined) return 'مفتوح';
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function revealQuestionAnswer() {
+      if (!state.activeQuestion || state.activeQuestion.answerRevealed) return;
+      const soundEnabled = state.game?.settings ? state.game.settings.soundEnabled : state.settings.soundEnabled;
+      soundEngine.play('click', soundEnabled);
+      state.activeQuestion.answerRevealed = true;
+      render();
+    }
+
+    function scoreQuestion(winningTeamIdOrNull, isDeduction = false) {
+      if (!state.game || !state.activeQuestion || state.activeQuestion.locked) return;
+      state.activeQuestion.locked = true;
+      stopQuestionTimer();
+      const tile = state.game.tiles.find((t) => t.id === state.activeQuestion.tileId);
+      if (!tile || tile.completed) {
+        state.activeQuestion = null; state.view = 'board'; render(); return;
+      }
+      tile.completed = true;
+      let delta = 0;
+      let targetTeam = null;
+      if (winningTeamIdOrNull) {
+        targetTeam = state.game.teams.find((tm) => tm.id === winningTeamIdOrNull);
+        if (targetTeam) {
+          delta = isDeduction ? -Math.abs(tile.points) : tile.points;
+          targetTeam.score += delta;
+          tile.awardedToTeamId = isDeduction ? null : targetTeam.id;
+          soundEngine.play(isDeduction ? 'warn' : 'score', state.game.settings.soundEnabled);
+        }
+      } else {
+        soundEngine.play('click', state.game.settings.soundEnabled);
+      }
+      state.game.events.push({
+        id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        timestamp: Date.now(),
+        tileId: tile.id,
+        categoryName: tile.categoryName,
+        categoryEmoji: tile.categoryEmoji,
+        difficultyArabic: tile.difficultyArabic,
+        points: tile.points,
+        delta,
+        questionText: tile.question.questionText,
+        correctAnswer: tile.question.correctAnswer,
+        teamId: targetTeam ? targetTeam.id : null,
+        teamName: targetTeam ? targetTeam.name : null,
+        teamEmoji: targetTeam ? targetTeam.emoji : null,
+        outcome: !targetTeam ? 'no_answer' : isDeduction ? 'deducted' : 'awarded',
+      });
+      state.activeQuestion = null;
+      if (state.game.teams.length > 0) {
+        state.game.currentTurnTeamIndex = ((state.game.currentTurnTeamIndex || 0) + 1) % state.game.teams.length;
+      }
+      if (state.game.tiles.every((t) => t.completed)) {
+        finalizeGameSession();
+        navigateTo('results');
+      } else {
+        navigateTo('board');
+      }
+    }
+
+    function adjustTeamScoreManual(teamId, amount) {
+      if (!state.game || !state.game.settings.hostAdjustmentsEnabled) return;
+      const team = state.game.teams.find((t) => t.id === teamId);
+      if (!team) return;
+      team.score += amount;
+      soundEngine.play('click', state.settings.soundEnabled);
+      state.game.events.push({
+        id: `adj-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        timestamp: Date.now(),
+        tileId: null,
+        categoryName: 'تعديل مباشر',
+        categoryEmoji: '⚖️',
+        difficultyArabic: 'يدوي',
+        points: Math.abs(amount),
+        delta: amount,
+        questionText: `تعديل يدوي لنقاط ${team.name}`,
+        correctAnswer: '',
+        teamId: team.id,
+        teamName: team.name,
+        teamEmoji: team.emoji,
+        outcome: 'manual_adjustment',
+      });
+      render();
+    }
+
+    function finalizeGameSession() {
+      if (!state.game) return;
+      if (!state.game.endedAt) state.game.endedAt = Date.now();
+      if (!state.game.savedToHistory) {
+        state.game.savedToHistory = true;
+        const durationSec = Math.max(1, Math.round((state.game.endedAt - state.game.startedAt) / 1000));
+        const ranked = [...state.game.teams].sort((a, b) => b.score - a.score);
+        const topScore = ranked[0]?.score ?? 0;
+        const winners = ranked.filter((t) => t.score === topScore);
+        const completedCount = state.game.tiles.filter((t) => t.completed).length;
+        const unansweredCount = state.game.events.filter((e) => e.outcome === 'no_answer').length;
+        const record = {
+          id: state.game.id,
+          date: new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' }),
+          timestamp: Date.now(),
+          durationSec,
+          totalTiles: state.game.tiles.length,
+          categories: state.game.categories.map((c) => ({ slug: c.slug, name: c.name, emoji: c.emoji })),
+          teams: state.game.teams.map((t) => ({ ...t })),
+          winners: winners.map((w) => ({ id: w.id, name: w.name, emoji: w.emoji, score: w.score })),
+          isTie: winners.length > 1,
+          completedCount,
+          unansweredCount,
+          events: state.game.events,
+        };
+        state.db.gameHistory.unshift(record);
+        saveDatabase(state.db);
+        saveGameHistoryToCloud(record);
+        soundEngine.play('victory', state.game.settings.soundEnabled);
+      }
+    }
+
+    function formatDuration(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return mins === 0 ? `${secs} ثانية` : `${mins} دقيقة و ${secs} ثانية`;
+    }
+
+    function renderHeader() {
+      const soundOn = state.siteSettings.soundEnabled;
+      const isLight = state.siteSettings.theme === 'light';
+      const catTotal = state.db.categories.length;
+
+      const user = state.user;
+      const userName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'مستخدم';
+      const userAvatar = user?.user_metadata?.avatar_url || '';
+      const balanceDisplay = state.cloudLoading ? '...' : (state.gamesBalance ?? 0);
+
+      const authButtonHtml = user
+        ? `
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onclick="handleNavClick('packages')"
+              title="رصيد ألعابك المتبقي — اضغط لشحن كود باقة"
+              class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold bg-moss hover:bg-fern border border-reseda/60 text-white flex items-center gap-1.5 transition"
+            >
+              <span>🎟️</span>
+              <span>${balanceDisplay}</span>
+              <span class="hidden sm:inline">${Number(balanceDisplay) === 1 ? 'لعبة' : 'ألعاب'}</span>
+            </button>
+            <div class="flex items-center gap-2 px-2 py-1.5 rounded-xl bg-pakistan border border-reseda/45">
+              ${
+                userAvatar
+                  ? `<img src="${escapeHtml(userAvatar)}" alt="${escapeHtml(userName)}" class="w-7 h-7 rounded-full object-cover border border-reseda/60 shrink-0" referrerpolicy="no-referrer" />`
+                  : `<span class="w-7 h-7 rounded-full bg-fern text-white text-xs font-bold flex items-center justify-center shrink-0">${escapeHtml(userName.charAt(0))}</span>`
+              }
+              <span class="text-xs font-bold text-white max-w-[85px] truncate hidden xl:inline">${escapeHtml(userName)}</span>
+              <button
+                type="button"
+                onclick="signOutGoogle()"
+                title="تسجيل الخروج"
+                class="text-[11px] font-bold px-2 py-1 rounded-lg bg-moss hover:bg-red-900 text-white transition"
+              >
+                خروج
+              </button>
+            </div>
+          </div>
+        `
+        : `
+          <button
+            type="button"
+            onclick="signInWithGoogle()"
+            class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-pakistan hover:bg-moss border border-reseda/45 text-white flex items-center gap-2 transition"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-1.4 3.6-5.4 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.3H12z"/>
+            </svg>
+            <span class="hidden sm:inline">دخول بقوقل</span>
+            <span class="sm:hidden">دخول</span>
+          </button>
+        `;
+
+      return `
+        <header class="sticky top-0 z-40 border-b border-reseda/25 bg-deepbg/90 backdrop-blur-md">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 sm:h-24 flex items-center justify-between gap-2 sm:gap-3">
+            <!-- اللوغو المكبّر أعلى اليمين -->
+            <button
+              type="button"
+              onclick="handleNavClick('home')"
+              class="flex items-center gap-3 text-right focus:outline-none group shrink-0"
+            >
+              <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-pakistan border border-reseda/50 flex items-center justify-center overflow-hidden shadow-inner group-hover:border-reseda transition shrink-0">
+                <img
+                  src="${SITE_LOGO_SRC}"
+                  alt="شعار أَوْج"
+                  class="w-full h-full object-contain scale-110"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+                />
+                <span style="display:none;" class="text-2xl sm:text-3xl">⛰️</span>
+              </span>
+              <div>
+                <div class="font-display-yama text-xl sm:text-2xl text-white leading-tight">أَوْج</div>
+                <div class="text-[11px] sm:text-xs text-white/65 hidden sm:block">منصة المسابقات الثقافية الجماعية</div>
+              </div>
+            </button>
+            <nav aria-label="التنقل الرئيسي" class="hidden lg:flex items-center gap-1">
+              <button type="button" onclick="handleNavClick('home')" class="px-3 py-2 rounded-xl text-sm font-bold transition ${state.view === 'home' ? 'bg-moss text-white border border-reseda/60' : 'text-white/80 hover:text-white hover:bg-pakistan'}">الرئيسية</button>
+              <button type="button" onclick="handleNavClick('library')" class="px-3 py-2 rounded-xl text-sm font-bold transition ${state.view === 'library' ? 'bg-moss text-white border border-reseda/60' : 'text-white/80 hover:text-white hover:bg-pakistan'}">الفئات (${catTotal})</button>
+              <button type="button" onclick="handleNavClick('packages')" class="px-3 py-2 rounded-xl text-sm font-bold transition ${state.view === 'packages' ? 'bg-moss text-white border border-reseda/60' : 'text-white/80 hover:text-white hover:bg-pakistan'}">الباقات</button>
+              <button type="button" onclick="handleNavClick('history')" class="px-3 py-2 rounded-xl text-sm font-bold transition ${state.view === 'history' ? 'bg-moss text-white border border-reseda/60' : 'text-white/80 hover:text-white hover:bg-pakistan'}">سجل النزالات</button>
+              <button type="button" onclick="handleNavClick('settings')" class="px-3 py-2 rounded-xl text-sm font-bold transition ${state.view === 'settings' ? 'bg-moss text-white border border-reseda/60' : 'text-white/80 hover:text-white hover:bg-pakistan'}">الإعدادات</button>
+            </nav>
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              ${
+                state.game && !state.game.endedAt && state.view !== 'board' && state.view !== 'question'
+                  ? `<button type="button" onclick="navigateTo('board')" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-moss hover:bg-fern border border-reseda/60 text-white transition">العودة للوحة</button>`
+                  : ''
+              }
+              <button type="button" onclick="toggleThemeQuick()" aria-label="${isLight ? 'التبديل للوضع الداكن' : 'التبديل للوضع الفاتح'}" class="p-2.5 rounded-xl bg-pakistan hover:bg-moss border border-reseda/35 text-white transition text-sm hidden sm:inline-flex">${isLight ? '☀️' : '🌙'}</button>
+              <button type="button" onclick="toggleGlobalSound()" aria-label="${soundOn ? 'كتم الصوت' : 'تفعيل الصوت'}" class="p-2.5 rounded-xl bg-pakistan hover:bg-moss border border-reseda/35 text-white transition text-sm hidden xl:inline-flex">${soundOn ? '🔊' : '🔇'}</button>
+              ${authButtonHtml}
+              <button type="button" onclick="handleNavClick('create')" class="px-3.5 sm:px-4 py-2.5 rounded-xl font-display-yama text-xs sm:text-base bg-fern hover:bg-reseda text-white border border-reseda/70 shadow-md transition">ابدأ النزال</button>
+            </div>
+          </div>
+          <div class="flex lg:hidden items-center justify-around border-t border-reseda/20 bg-pakistan/80 px-2 py-1.5 text-xs">
+            <button type="button" onclick="handleNavClick('home')" class="px-2 py-1 rounded-lg ${state.view === 'home' ? 'bg-moss font-bold' : 'text-white/75'}">الرئيسية</button>
+            <button type="button" onclick="handleNavClick('library')" class="px-2 py-1 rounded-lg ${state.view === 'library' ? 'bg-moss font-bold' : 'text-white/75'}">الفئات</button>
+            <button type="button" onclick="handleNavClick('packages')" class="px-2 py-1 rounded-lg ${state.view === 'packages' ? 'bg-moss font-bold' : 'text-white/75'}">الباقات</button>
+            <button type="button" onclick="handleNavClick('history')" class="px-2 py-1 rounded-lg ${state.view === 'history' ? 'bg-moss font-bold' : 'text-white/75'}">السجل</button>
+            <button type="button" onclick="handleNavClick('settings')" class="px-2 py-1 rounded-lg ${state.view === 'settings' ? 'bg-moss font-bold' : 'text-white/75'}">الإعدادات</button>
+          </div>
+        </header>
+      `;
+    }
+
+    function toggleThemeQuick() {
+      setSiteSettingField('theme', state.siteSettings.theme === 'light' ? 'dark' : 'light');
+    }
+
+    function toggleGlobalSound() {
+      const nextVal = !state.siteSettings.soundEnabled;
+      state.siteSettings.soundEnabled = nextVal;
+      state.settings.soundEnabled = nextVal;
+      state.db.siteSettings.soundEnabled = nextVal;
+      state.db.settings.soundEnabled = nextVal;
+      if (state.game) state.game.settings.soundEnabled = nextVal;
+      saveDatabase(state.db);
+      soundEngine.play('click', nextVal);
+      render();
+    }
+
+    function openCreateGame() {
+      soundEngine.play('click', state.settings.soundEnabled);
+      state.setupStep = 1;
+      navigateTo('create');
+    }
+
+    function getGroupArabicLabel(groupId) {
+      const found = CATEGORY_GROUPS_ORDER.find((g) => g.id === groupId);
+      return found ? found.shortLabel : 'منوعات';
+    }
+
+    function getCategoryGroupTabs() {
+      const cats = state.db.categories;
+      const tabs = [{ id: 'all', label: `الكل (${cats.length})`, emoji: '⛰️' }];
+      for (const grp of CATEGORY_GROUPS_ORDER) {
+        const cnt = cats.filter((c) => c.group === grp.id).length;
+        if (cnt > 0) tabs.push({ id: grp.id, label: `${grp.shortLabel} (${cnt})`, emoji: grp.emoji });
+      }
+      return tabs;
+    }
+
+    function renderHomeView() {
+      const catTotal = state.db.categories.length;
+      const totalQuestions = state.db.questions.length;
+      const grouped = getGroupedCategories(state.db.categories);
+      const featuredCats = grouped.flatMap((g) => g.items.slice(0, 2)).slice(0, 12);
+      return `
+        <main class="flex-1">
+          <section class="relative overflow-hidden border-b border-reseda/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+              <div class="space-y-6 text-right max-w-4xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pakistan border border-reseda/45 text-xs sm:text-sm text-white/90">
+                  <span>⛰️</span>
+                  <span>للجلسات والديوانيات • أسئلة مفتوحة وتحدي مباشر</span>
+                </div>
+                <h1 class="font-display-yama text-3xl sm:text-5xl lg:text-6xl text-white leading-tight">القمة ما توصلها إلا بالتحدي!</h1>
+                <p class="text-base sm:text-xl text-white/80 max-w-2xl leading-relaxed">
+                  اجمع فريقك، اختر فئاتك المفضلة من بين ${catTotal} مجالاً، ونازل خصومك بسؤالٍ بعد سؤال حتى تبلغ أوج المجد.
+                </p>
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button type="button" onclick="openCreateGame()" class="px-7 py-4 rounded-2xl font-display-yama text-lg sm:text-xl bg-fern hover:bg-reseda text-white border border-reseda/80 shadow-lg transition transform hover:-translate-y-0.5">ابدأ النزال ⛰️</button>
+                  <button type="button" onclick="navigateTo('packages')" class="px-5 py-4 rounded-2xl font-bold text-base bg-moss hover:bg-fern text-white border border-reseda/50 transition">الباقات وشحن الأكواد 🎟️</button>
+                  <button type="button" onclick="navigateTo('library')" class="px-5 py-4 rounded-2xl font-bold text-base bg-pakistan hover:bg-moss text-white border border-reseda/45 transition">استعراض الفئات (${catTotal})</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-8 max-w-5xl">
+                <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1">
+                  <div class="font-display-yama text-xl sm:text-2xl text-white">${catTotal} فئة</div>
+                  <div class="text-xs text-white/70 leading-relaxed">تغطي الدين، الرياضة، الألعاب، الأنمي، والمسلسلات</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1">
+                  <div class="font-display-yama text-xl sm:text-2xl text-white">${totalQuestions.toLocaleString('en-US')} سؤال</div>
+                  <div class="text-xs text-white/70 leading-relaxed">متجددة وتُسحب عشوائياً بدون تكرار</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1">
+                  <div class="font-display-yama text-xl sm:text-2xl text-white">2 - 6 فرق</div>
+                  <div class="text-xs text-white/70 leading-relaxed">تخصيص كامل للأسماء والألوان والرموز</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1">
+                  <div class="font-display-yama text-xl sm:text-2xl text-white">200 / 400 / 600</div>
+                  <div class="text-xs text-white/70 leading-relaxed">ثلاث درجات صعوبة تصنع الفارق</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12">
+            <div class="card-surface p-6 sm:p-8">
+              <h2 class="font-display-yama text-2xl sm:text-3xl mb-3">عن أَوْج ⛰️</h2>
+              <p class="text-white/80 text-base sm:text-lg leading-relaxed">
+                منصة مسابقات جماعية عربية صُممت لتشعل حماس الجلسات العائلية والديوانيات. تعتمد على الأسلوب الكلاسيكي الحر بلا خيارات مساعدة، حيث يدير مقدّم النزال اللوحة ويكشف الإجابات ويمنح النقاط للفرق بسلاسة تامة وعلى أي شاشة.
+              </p>
+            </div>
+
+            <div class="space-y-5">
+              <h2 class="font-display-yama text-2xl sm:text-3xl">كيف يبدأ النزال؟</h2>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="card-surface p-6 space-y-3">
+                  <div class="w-10 h-10 rounded-xl bg-fern border border-reseda/70 flex items-center justify-center font-display-yama text-lg text-white">1</div>
+                  <h3 class="font-display-yama text-lg text-white">سجّل دخولك واشحن رصيدك</h3>
+                  <p class="text-sm text-white/75 leading-relaxed">تحصل فور التسجيل بحساب قوقل على لعبة مجانية ترحيبية، ويمكنك شحن رصيدك بأكواد الباقات في أي وقت.</p>
+                </div>
+                <div class="card-surface p-6 space-y-3">
+                  <div class="w-10 h-10 rounded-xl bg-fern border border-reseda/70 flex items-center justify-center font-display-yama text-lg text-white">2</div>
+                  <h3 class="font-display-yama text-lg text-white">اختر فئاتك وجهّز الفرق</h3>
+                  <p class="text-sm text-white/75 leading-relaxed">انتقِ حتى ${MAX_CATEGORIES_COUNT} فئات من أصل ${catTotal} فئة، وحدّد أسماء الفرق وألوانها ومؤقت السؤال.</p>
+                </div>
+                <div class="card-surface p-6 space-y-3">
+                  <div class="w-10 h-10 rounded-xl bg-fern border border-reseda/70 flex items-center justify-center font-display-yama text-lg text-white">3</div>
+                  <h3 class="font-display-yama text-lg text-white">ابدأ النزال واحصد النقاط</h3>
+                  <p class="text-sm text-white/75 leading-relaxed">جاوب شفهياً قبل انتهاء الوقت، وتدرّج من 200 حتى 600 نقطة، وسجل نزالاتك يُحفظ تلقائياً في حسابك.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="font-display-yama text-2xl sm:text-3xl">أبرز الفئات (${catTotal} فئة متاحة)</h2>
+                <button type="button" onclick="navigateTo('library')" class="text-sm font-bold text-reseda hover:text-white transition">عرض جميع الفئات الـ ${catTotal} ←</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                ${featuredCats.map((cat) => `
+                  <div class="card-surface p-5 flex flex-col justify-between gap-3">
+                    <div class="space-y-1.5">
+                      <div class="flex items-center justify-between">
+                        <span class="text-2xl">${cat.emoji}</span>
+                        <span class="text-xs px-2.5 py-1 rounded-lg bg-pakistan text-white/80 border border-reseda/30">${getGroupArabicLabel(cat.group)}</span>
+                      </div>
+                      <h3 class="font-display-yama text-lg text-white">${escapeHtml(cat.name)}</h3>
+                      <p class="text-xs text-white/70 leading-relaxed">${escapeHtml(cat.desc)}</p>
+                    </div>
+                    <button type="button" onclick="quickSelectCategoryAndCreate('${cat.slug}')" class="w-full py-2.5 rounded-xl text-xs font-bold bg-pakistan hover:bg-moss border border-reseda/40 text-white transition">اختيار في نزال جديد</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    function renderPackagesView() {
+      const user = state.user;
+      const balance = state.cloudLoading ? '...' : (state.gamesBalance ?? 0);
+      return `
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display-yama text-2xl sm:text-4xl">الباقات وشحن الأكواد 🎟️</h1>
+              <p class="text-sm text-white/70 mt-1">أدخل كود الباقة لإضافة رصيد ألعاب جديد فوراً إلى حسابك في أَوْج</p>
+            </div>
+            ${
+              user
+                ? `<div class="px-5 py-3 rounded-2xl bg-moss border border-reseda/70 flex items-center gap-3 shadow">
+                    <span class="text-2xl">🎟️</span>
+                    <div>
+                      <div class="text-[11px] text-white/75">رصيدك الحالي</div>
+                      <div class="font-display-yama text-xl text-white">${balance} ${Number(balance) === 1 ? 'لعبة' : 'ألعاب'}</div>
+                    </div>
+                  </div>`
+                : `<button type="button" onclick="signInWithGoogle()" class="px-5 py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition">سجّل دخولك بقوقل أولاً</button>`
+            }
+          </div>
+
+          <!-- صندوق إدخال كود الباقة -->
+          <div class="card-surface p-6 sm:p-8 space-y-4 border-reseda/50">
+            <div class="space-y-1">
+              <h2 class="font-display-yama text-xl sm:text-2xl">عندك كود باقة؟ فعّله الآن</h2>
+              <p class="text-xs sm:text-sm text-white/70">
+                ${
+                  user
+                    ? 'اكتب الكود في الخانة التالية واضغط تفعيل (كل كود صالح للاستخدام مرة واحدة فقط)، وسيُضاف الرصيد مباشرة إلى حسابك.'
+                    : 'يجب تسجيل الدخول بحساب Google أولاً حتى نضيف الألعاب إلى حسابك بشكل دائم.'
+                }
+              </p>
+            </div>
+            <form onsubmit="event.preventDefault(); redeemPackageCode();" class="flex flex-col sm:flex-row gap-3">
+              <input
+                type="text"
+                dir="ltr"
+                value="${escapeHtml(state.codeInput)}"
+                oninput="state.codeInput = this.value"
+                placeholder="مثال: AWJ3-N4K8"
+                ${!user || state.redeemingCode ? 'disabled' : ''}
+                class="flex-1 px-4 py-3.5 rounded-xl bg-deepbg border border-reseda/50 text-white text-center sm:text-left font-bold tracking-widest uppercase placeholder-white/40 focus:outline-none focus:border-reseda disabled:opacity-50"
+              />
+              <button
+                type="submit"
+                ${!user || state.redeemingCode ? 'disabled' : ''}
+                class="px-7 py-3.5 rounded-xl font-display-yama text-base bg-fern hover:bg-reseda border border-reseda/80 text-white shadow transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                ${state.redeemingCode ? 'جاري التحقق...' : 'تفعيل الكود ✓'}
+              </button>
+            </form>
+          </div>
+
+          <!-- عرض الباقات المتوفرة -->
+          <div class="space-y-4">
+            <h2 class="font-display-yama text-xl sm:text-2xl">الباقات المتوفرة</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${PACKAGES_CATALOG.map((pkg) => `
+                <div class="card-surface p-6 flex flex-col justify-between gap-5 ${pkg.featured ? 'border-2 border-reseda shadow-lg' : ''}">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-3xl">${pkg.emoji}</span>
+                      <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${pkg.featured ? 'bg-fern text-white' : 'bg-pakistan text-reseda border border-reseda/30'}">${pkg.badge}</span>
+                    </div>
+                    <h3 class="font-display-yama text-xl text-white">${pkg.name}</h3>
+                    <div class="font-display-yama text-3xl text-reseda">${pkg.games} <span class="text-sm text-white/75">${pkg.games === 1 ? 'لعبة' : 'ألعاب'}</span></div>
+                    <p class="text-xs text-white/75 leading-relaxed">${pkg.desc}</p>
+                    <ul class="space-y-1.5 pt-2 border-t border-reseda/20 text-xs text-white/85">
+                      ${pkg.features.map((f) => `<li class="flex items-center gap-1.5"><span class="text-reseda font-bold">✓</span><span>${f}</span></li>`).join('')}
+                    </ul>
+                  </div>
+                  <div class="text-[11px] text-center py-2 rounded-xl bg-pakistan/80 border border-reseda/25 text-white/70">
+                    تُفعّل عبر كود استعمال واحد بالأعلى
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- سجل الأكواد التي فعّلها المستخدم -->
+          ${
+            user
+              ? `<div class="card-surface p-6 space-y-4">
+                  <h2 class="font-display-yama text-lg sm:text-xl">سجل الأكواد المفعّلة في حسابك</h2>
+                  ${
+                    state.redemptions.length === 0
+                      ? `<p class="text-xs sm:text-sm text-white/65">لم تقم بتفعيل أي كود بعد. لديك لعبتك الترحيبية المجانية جاهزة للتجربة!</p>`
+                      : `<div class="space-y-2.5">
+                          ${state.redemptions.map((r) => `
+                            <div class="p-3.5 rounded-xl bg-pakistan/80 border border-reseda/25 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                              <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-deepbg border border-reseda/40 font-bold tracking-wider" dir="ltr">${escapeHtml(r.code)}</span>
+                                <span class="font-bold text-white">${escapeHtml(r.package_name)}</span>
+                              </div>
+                              <div class="flex items-center gap-3">
+                                <span class="font-display-yama text-reseda">+${r.games_added} ${Number(r.games_added) === 1 ? 'لعبة' : 'ألعاب'}</span>
+                                <span class="text-white/60 text-xs">${new Date(r.redeemed_at).toLocaleDateString('ar-SA')}</span>
+                              </div>
+                            </div>
+                          `).join('')}
+                        </div>`
+                  }
+                </div>`
+              : ''
+          }
+        </main>
+      `;
+    }
+
+    function quickSelectCategoryAndCreate(slug) {
+      if (!state.selectedCategorySlugs.includes(slug)) {
+        if (state.selectedCategorySlugs.length >= MAX_CATEGORIES_COUNT) state.selectedCategorySlugs.shift();
+        state.selectedCategorySlugs.push(slug);
+      }
+      state.setupStep = 1;
+      soundEngine.play('select', state.settings.soundEnabled);
+      navigateTo('create');
+    }
+
+    function renderCreateGameView() {
+      const steps = [
+        { num: 1, title: 'اختيار الفئات' },
+        { num: 2, title: 'إعداد الفرق' },
+        { num: 3, title: 'إعدادات النزال' },
+        { num: 4, title: 'الملخص والبدء' },
+      ];
+      return `
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display-yama text-2xl sm:text-4xl">إعداد نزال جديد ⛰️</h1>
+              <p class="text-sm text-white/70 mt-1">خطوات سريعة ومباشرة لتجهيز لوحة التحدي</p>
+            </div>
+            <button type="button" onclick="navigateTo('home')" class="px-4 py-2 rounded-xl text-sm bg-pakistan hover:bg-moss border border-reseda/35 transition">إلغاء والعودة</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            ${steps.map((s) => {
+              const active = state.setupStep === s.num;
+              const done = state.setupStep > s.num;
+              return `
+                <button type="button" onclick="setSetupStep(${s.num})" class="p-3.5 rounded-2xl text-right border transition flex items-center gap-3 ${active ? 'bg-moss border-reseda text-white shadow-md' : done ? 'bg-pakistan/90 border-reseda/50 text-white/90' : 'bg-pakistan/50 border-reseda/20 text-white/60'}">
+                  <span class="w-7 h-7 rounded-full flex items-center justify-center font-display-yama text-xs shrink-0 ${active ? 'bg-fern text-white' : 'bg-deepbg text-white/80'}">${done ? '✓' : s.num}</span>
+                  <span class="font-display-yama text-xs sm:text-sm truncate">${s.title}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${state.setupStep === 1 ? renderStep1Categories() : ''}
+          ${state.setupStep === 2 ? renderStep2Teams() : ''}
+          ${state.setupStep === 3 ? renderStep3Settings() : ''}
+          ${state.setupStep === 4 ? renderStep4Summary() : ''}
+        </main>
+      `;
+    }
+
+    function setSetupStep(step) {
+      soundEngine.play('click', state.settings.soundEnabled);
+      state.setupStep = step;
+      render();
+    }
+
+    function getCategoryQuestionStats(slug) {
+      const qs = state.db.questions.filter((q) => q.categoryId === slug && q.status === 'published');
+      const total = qs.length;
+      const playedSet = new Set(state.db.playedQuestionIds || []);
+      const remaining = qs.filter((q) => !playedSet.has(q.id)).length;
+      return { total, remaining };
+    }
+
+    function renderGroupSectionHeader(grp, count) {
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-reseda/35">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-moss/90 border border-reseda/50 flex items-center justify-center text-xl sm:text-2xl shrink-0">${grp.emoji}</span>
+            <div>
+              <h2 class="font-display-yama text-lg sm:text-2xl text-white">${grp.title}</h2>
+              <p class="text-xs text-white/65">${grp.desc}</p>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-xl bg-pakistan border border-reseda/35 text-xs font-bold text-reseda shrink-0">${count} ${count === 1 ? 'فئة' : 'فئات'}</span>
+        </div>
+      `;
+    }
+
+    function renderStep1Categories() {
+      const count = state.selectedCategorySlugs.length;
+      const canProceed = count >= MIN_CATEGORIES_COUNT && count <= MAX_CATEGORIES_COUNT;
+      const qTerm = state.categorySearch.trim().toLowerCase();
+      const groupTabs = getCategoryGroupTabs();
+      const filtered = state.db.categories.filter((cat) => {
+        const groupMatch = state.categoryGroupFilter === 'all' || cat.group === state.categoryGroupFilter;
+        const textMatch = !qTerm || cat.name.toLowerCase().includes(qTerm) || (cat.desc || '').toLowerCase().includes(qTerm);
+        return groupMatch && textMatch;
+      });
+      const groupedSections = getGroupedCategories(filtered);
+
+      return `
+        <div class="space-y-6">
+          <div class="card-surface p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <div class="font-display-yama text-lg sm:text-xl">الفئات المختارة: <span class="${canProceed ? 'text-reseda' : 'text-white'}">${count} (الحد الأقصى ${MAX_CATEGORIES_COUNT})</span></div>
+                <div class="text-xs text-white/70">${canProceed ? 'اخترت فئاتك بنجاح؛ يمكنك المتابعة إلى إعداد الفرق أو إضافة/إزالة فئات.' : 'اختر فئة واحدة على الأقل (حتى 6 فئات) يدوياً للمتابعة إلى إعداد الفرق.'}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${count > 0 ? `<button type="button" onclick="clearSelectedCategoriesPreserveScroll()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pakistan hover:bg-moss border border-reseda/35 transition">مسح الكل</button>` : ''}
+                <button type="button" ${!canProceed ? 'disabled' : ''} onclick="setSetupStep(2)" class="px-5 py-2.5 rounded-xl font-display-yama text-sm transition ${canProceed ? 'bg-fern hover:bg-reseda text-white border border-reseda/70 cursor-pointer' : 'bg-pakistan/50 text-white/40 border border-reseda/15 cursor-not-allowed'}">التالي: إعداد الفرق ←</button>
+              </div>
+            </div>
+            ${
+              count > 0
+                ? `<div class="flex flex-wrap gap-2 pt-2 border-t border-reseda/20">
+                    ${state.selectedCategorySlugs.map((slug) => {
+                      const cat = state.db.categories.find((c) => c.slug === slug);
+                      if (!cat) return '';
+                      return `<button type="button" onclick="toggleCategorySelectionPreserveScroll('${cat.slug}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-moss hover:bg-fern border border-reseda/60 text-white flex items-center gap-1.5 transition"><span>${cat.emoji}</span><span>${escapeHtml(cat.name)}</span><span class="opacity-75">✕</span></button>`;
+                    }).join('')}
+                  </div>`
+                : ''
+            }
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="text" value="${escapeHtml(state.categorySearch)}" oninput="updateCategorySearchPreserveScroll(this.value)" placeholder="ابحث عن فئة..." class="flex-1 px-4 py-3 rounded-xl bg-pakistan border border-reseda/40 text-white placeholder-white/45 focus:outline-none focus:border-reseda" />
+            <div class="flex flex-wrap gap-1.5">
+              ${groupTabs.map((tab) => `
+                <button type="button" onclick="setCategoryGroupFilterPreserveScroll('${tab.id}')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 ${state.categoryGroupFilter === tab.id ? 'bg-fern border-reseda text-white' : 'bg-pakistan border-reseda/30 text-white/75 hover:text-white'}"><span>${tab.emoji}</span><span>${tab.label}</span></button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${
+            groupedSections.length === 0
+              ? `<div class="card-surface p-10 text-center space-y-2"><div class="text-3xl">🔍</div><div class="font-display-yama text-lg">لا توجد فئات مطابقة لبحثك</div></div>`
+              : `<div class="space-y-10">
+                  ${groupedSections.map(({ group, items }) => `
+                    <section class="space-y-4">
+                      ${renderGroupSectionHeader(group, items.length)}
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${items.map((cat) => {
+                          const isSelected = state.selectedCategorySlugs.includes(cat.slug);
+                          const limitReached = !isSelected && count >= MAX_CATEGORIES_COUNT;
+                          const stats = getCategoryQuestionStats(cat.slug);
+                          return `
+                            <button type="button" ${limitReached ? 'disabled' : ''} onclick="toggleCategorySelectionPreserveScroll('${cat.slug}')" class="text-right p-5 rounded-2xl border transition flex flex-col justify-between gap-3 ${isSelected ? 'category-selected text-white' : limitReached ? 'card-surface text-white opacity-50 cursor-not-allowed' : 'card-surface text-white'}">
+                              <div class="space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                  <span class="text-2xl">${cat.emoji}</span>
+                                  <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg ${isSelected ? 'bg-fern text-white border border-reseda' : 'bg-pakistan text-white/80 border border-reseda/30'}">${isSelected ? '✓ مختارة' : group.shortLabel}</span>
+                                </div>
+                                <div class="font-display-yama text-lg text-white">${escapeHtml(cat.name)}</div>
+                                <p class="text-xs text-white/75 leading-relaxed">${escapeHtml(cat.desc)}</p>
+                              </div>
+                              <div class="flex items-center justify-between pt-2 border-t border-reseda/20 text-xs">
+                                <span class="text-white/70">${stats.total} سؤال • متبقٍ ${stats.remaining}</span>
+                                <span class="font-bold ${isSelected ? 'text-white' : 'text-reseda'}">${isSelected ? 'إلغاء الاختيار' : limitReached ? `اكتمل حد ${MAX_CATEGORIES_COUNT} فئات` : 'اختر الفئة'}</span>
+                              </div>
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                    </section>
+                  `).join('')}
+                </div>`
+          }
+        </div>
+      `;
+    }
+
+    function preserveScrollRun(fn) {
+      const savedY = window.scrollY;
+      fn();
+      render();
+      requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
+    }
+
+    function setCategoryGroupFilterPreserveScroll(groupId) {
+      preserveScrollRun(() => { state.categoryGroupFilter = groupId; soundEngine.play('click', state.siteSettings.soundEnabled); });
+    }
+
+    function toggleCategorySelectionPreserveScroll(slug) {
+      preserveScrollRun(() => {
+        const idx = state.selectedCategorySlugs.indexOf(slug);
+        if (idx >= 0) {
+          state.selectedCategorySlugs.splice(idx, 1);
+          soundEngine.play('click', state.settings.soundEnabled);
+        } else {
+          if (state.selectedCategorySlugs.length >= MAX_CATEGORIES_COUNT) {
+            soundEngine.play('warn', state.settings.soundEnabled);
+            showToast(`يُسمح باختيار حد أقصى ${MAX_CATEGORIES_COUNT} فئات في كل نزال.`, 'error');
+            return;
+          }
+          state.selectedCategorySlugs.push(slug);
+          soundEngine.play('select', state.settings.soundEnabled);
+        }
+      });
+    }
+
+    function clearSelectedCategoriesPreserveScroll() {
+      preserveScrollRun(() => { state.selectedCategorySlugs = []; soundEngine.play('click', state.settings.soundEnabled); });
+    }
+
+    function updateCategorySearchPreserveScroll(val) {
+      const savedY = window.scrollY;
+      state.categorySearch = val;
+      render();
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: savedY, behavior: 'auto' });
+        const input = document.querySelector('input[placeholder^="ابحث عن فئة"]');
+        if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+      });
+    }
+
+    function renderStep2Teams() {
+      const count = state.teams.length;
+      return `
+        <div class="space-y-6">
+          <div class="card-surface p-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h2 class="font-display-yama text-xl">إعداد الفرق (${count} فرق)</h2>
+              <p class="text-xs sm:text-sm text-white/70">يمكنك إعداد من فريقين إلى 6 فرق وتخصيص الاسم والرمز واختيار لون من 20 لوناً</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" ${count <= 2 ? 'disabled' : ''} onclick="removeTeam()" class="px-3.5 py-2 rounded-xl text-sm font-bold border transition ${count <= 2 ? 'bg-pakistan/40 text-white/35 border-reseda/15 cursor-not-allowed' : 'bg-pakistan hover:bg-moss text-white border-reseda/40'}">- إزالة فريق</button>
+              <button type="button" ${count >= 6 ? 'disabled' : ''} onclick="addTeam()" class="px-3.5 py-2 rounded-xl text-sm font-bold border transition ${count >= 6 ? 'bg-pakistan/40 text-white/35 border-reseda/15 cursor-not-allowed' : 'bg-fern hover:bg-reseda text-white border-reseda/60'}">+ إضافة فريق</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${state.teams.map((team, idx) => {
+              const pal = TEAM_PALETTES[team.paletteIndex % TEAM_PALETTES.length];
+              return `
+                <div class="card-surface p-5 space-y-4" style="border-color: ${pal.border}99;">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <span class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border" style="background: ${pal.badgeBg}; border-color: ${pal.border};">${team.emoji}</span>
+                      <div>
+                        <div class="text-xs text-white/60">الفريق #${idx + 1}</div>
+                        <div class="font-display-yama text-lg" style="color: ${pal.hex};">${escapeHtml(team.name)}</div>
+                      </div>
+                    </div>
+                    <span class="text-xs px-3 py-1 rounded-full bg-pakistan border font-bold" style="border-color: ${pal.border}88; color: ${pal.hex};">${pal.name}</span>
+                  </div>
+                  <div>
+                    <label class="block text-xs text-white/75 mb-1.5">اسم الفريق</label>
+                    <input type="text" maxlength="32" value="${escapeHtml(team.name)}" oninput="updateTeamName('${team.id}', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-deepbg border border-reseda/40 text-white focus:outline-none focus:border-reseda" />
+                  </div>
+                  <div>
+                    <div class="text-xs text-white/75 mb-1.5">اختر رمز الفريق</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${TEAM_EMOJIS.map((em) => `<button type="button" onclick="updateTeamEmoji('${team.id}', '${em}')" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg border transition ${team.emoji === em ? 'bg-fern border-reseda scale-105' : 'bg-pakistan/80 border-reseda/25 hover:bg-moss'}">${em}</button>`).join('')}
+                    </div>
+                  </div>
+                  <div>
+                    <div class="text-xs text-white/75 mb-2">لون الفريق (20 لوناً)</div>
+                    <div class="grid grid-cols-4 sm:grid-cols-5 gap-1.5">
+                      ${TEAM_PALETTES.map((p, pIdx) => {
+                        const isPicked = team.paletteIndex === pIdx;
+                        return `
+                          <button type="button" onclick="updateTeamPalette('${team.id}', ${pIdx})" title="${p.name}" class="px-2 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1.5 transition ${isPicked ? 'bg-moss border-white text-white shadow scale-[1.03]' : 'bg-pakistan/75 border-reseda/25 text-white/80 hover:border-white/50'}" style="${isPicked ? `box-shadow: 0 0 0 2px ${p.hex};` : ''}">
+                            <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/40" style="background: ${p.hex};"></span>
+                            <span class="truncate">${p.name}</span>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex items-center justify-between pt-2">
+            <button type="button" onclick="setSetupStep(1)" class="px-5 py-3 rounded-xl font-bold bg-pakistan hover:bg-moss border border-reseda/40 transition">→ السابق: الفئات</button>
+            <button type="button" onclick="setSetupStep(3)" class="px-6 py-3 rounded-xl font-display-yama bg-fern hover:bg-reseda border border-reseda/70 transition">التالي: إعدادات النزال ←</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function addTeam() {
+      if (state.teams.length >= 6) return;
+      const idx = state.teams.length;
+      const usedColors = new Set(state.teams.map((t) => t.paletteIndex));
+      let nextColor = idx % TEAM_PALETTES.length;
+      for (let i = 0; i < TEAM_PALETTES.length; i++) {
+        if (!usedColors.has(i)) { nextColor = i; break; }
+      }
+      state.teams.push({
+        id: `t-${Date.now()}-${idx}`,
+        name: DEFAULT_TEAM_NAMES[idx] || `الفريق ${idx + 1}`,
+        emoji: TEAM_EMOJIS[idx % TEAM_EMOJIS.length],
+        paletteIndex: nextColor,
+        score: 0,
+      });
+      soundEngine.play('select', state.settings.soundEnabled);
+      render();
+    }
+
+    function removeTeam() {
+      if (state.teams.length <= 2) return;
+      state.teams.pop();
+      soundEngine.play('click', state.settings.soundEnabled);
+      render();
+    }
+
+    function updateTeamName(teamId, val) {
+      const t = state.teams.find((x) => x.id === teamId);
+      if (t) t.name = val;
+    }
+
+    function updateTeamEmoji(teamId, emoji) {
+      const t = state.teams.find((x) => x.id === teamId);
+      if (t) { t.emoji = emoji; soundEngine.play('click', state.settings.soundEnabled); render(); }
+    }
+
+    function updateTeamPalette(teamId, paletteIndex) {
+      const t = state.teams.find((x) => x.id === teamId);
+      if (t) { t.paletteIndex = paletteIndex; soundEngine.play('click', state.settings.soundEnabled); render(); }
+    }
+
+    function renderStep3Settings() {
+      const timerOptions = [
+        { val: 10, label: '10 ثوانٍ' },
+        { val: 15, label: '15 ثانية' },
+        { val: 20, label: '20 ثانية' },
+        { val: 30, label: '30 ثانية' },
+        { val: 45, label: '45 ثانية' },
+        { val: 60, label: '60 ثانية' },
+        { val: 'unlimited', label: 'مفتوح (بدون مؤقت)' },
+      ];
+      return `
+        <div class="space-y-6">
+          <div class="card-surface p-6 space-y-6">
+            <div>
+              <h2 class="font-display-yama text-xl mb-1">مؤقت السؤال</h2>
+              <p class="text-xs sm:text-sm text-white/70">انتهاء المؤقت لا يمنح أو يخصم نقاطاً تلقائياً؛ القرار النهائي للمقدم دائماً.</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 mt-4">
+                ${timerOptions.map((opt) => {
+                  const selected = String(state.settings.timerSeconds) === String(opt.val);
+                  return `<button type="button" onclick="setSettingField('timerSeconds', ${typeof opt.val === 'number' ? opt.val : `'unlimited'`})" class="p-3 rounded-xl font-bold text-xs sm:text-sm border transition ${selected ? 'bg-fern border-reseda text-white shadow' : 'bg-pakistan border-reseda/30 text-white/80 hover:bg-moss'}">${opt.label}</button>`;
+                }).join('')}
+              </div>
+            </div>
+            <div class="border-t border-reseda/25 pt-5 space-y-4">
+              <h3 class="font-display-yama text-lg">خيارات إضافية</h3>
+              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/75 border border-reseda/30 cursor-pointer">
+                <div><div class="font-bold text-sm sm:text-base">المؤثرات الصوتية</div><div class="text-xs text-white/70">تشغيل أصوات التفاعل والتنبيه والنتائج</div></div>
+                <input type="checkbox" ${state.settings.soundEnabled ? 'checked' : ''} onchange="setSettingField('soundEnabled', this.checked)" class="w-5 h-5 accent-[#477023]" />
+              </label>
+              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/75 border border-reseda/30 cursor-pointer">
+                <div><div class="font-bold text-sm sm:text-base">خصم النقاط عند الإجابة الخاطئة</div><div class="text-xs text-white/70">معطّل افتراضياً — يتيح إجراءً صريحاً لخصم قيمة السؤال من الفريق</div></div>
+                <input type="checkbox" ${state.settings.deductionsEnabled ? 'checked' : ''} onchange="setSettingField('deductionsEnabled', this.checked)" class="w-5 h-5 accent-[#477023]" />
+              </label>
+              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/75 border border-reseda/30 cursor-pointer">
+                <div><div class="font-bold text-sm sm:text-base">السماح بتعديل نقاط الفرق يدوياً للمقدم</div><div class="text-xs text-white/70">إتاحة أزرار تعديل سريعة (+ / -) على لوحة النزال</div></div>
+                <input type="checkbox" ${state.settings.hostAdjustmentsEnabled ? 'checked' : ''} onchange="setSettingField('hostAdjustmentsEnabled', this.checked)" class="w-5 h-5 accent-[#477023]" />
+              </label>
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="setSetupStep(2)" class="px-5 py-3 rounded-xl font-bold bg-pakistan hover:bg-moss border border-reseda/40 transition">→ السابق: الفرق</button>
+            <button type="button" onclick="setSetupStep(4)" class="px-6 py-3 rounded-xl font-display-yama bg-fern hover:bg-reseda border border-reseda/70 transition">التالي: الملخص والبدء ←</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setSettingField(key, value) {
+      state.settings[key] = value;
+      state.db.settings[key] = value;
+      saveDatabase(state.db);
+      soundEngine.play('click', state.settings.soundEnabled);
+      render();
+    }
+
+    function renderStep4Summary() {
+      const cats = state.selectedCategorySlugs.map((slug) => state.db.categories.find((c) => c.slug === slug)).filter(Boolean);
+      const validCats = cats.length >= MIN_CATEGORIES_COUNT && cats.length <= MAX_CATEGORIES_COUNT;
+      const timerLabel = state.settings.timerSeconds === 'unlimited' ? 'مفتوح' : `${state.settings.timerSeconds} ثانية`;
+      const balanceVal = state.gamesBalance ?? 0;
+      const balanceText = state.user ? `${balanceVal} ${balanceVal === 1 ? 'لعبة متبقية' : 'ألعاب متبقية'}` : 'غير مسجّل دخول';
+      return `
+        <div class="space-y-6">
+          <div class="card-surface p-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="font-display-yama text-2xl">ملخص النزال قبل البدء ⛰️</h2>
+              ${
+                supabaseClient
+                  ? `<span class="px-3.5 py-1.5 rounded-xl bg-pakistan border border-reseda/40 text-xs font-bold">
+                      🎟️ الرصيد: <strong class="text-reseda">${balanceText}</strong> (يُخصم 1 لعبة عند البدء)
+                    </span>`
+                  : ''
+              }
+            </div>
+            ${!validCats ? `<div class="p-4 rounded-xl bg-red-950/70 border border-red-500 text-red-200 text-sm font-bold">يجب اختيار فئة واحدة على الأقل (حتى ${MAX_CATEGORIES_COUNT} فئات) قبل بدء النزال.</div>` : ''}
+            ${
+              supabaseClient && !state.user
+                ? `<div class="p-4 rounded-xl bg-moss/60 border border-reseda text-white text-sm flex flex-wrap items-center justify-between gap-3">
+                    <span>سجّل دخولك بحساب Google أولاً لبدء النزال والحصول على لعبتك المجانية الترحيبية.</span>
+                    <button type="button" onclick="signInWithGoogle()" class="px-4 py-2 rounded-xl font-bold text-xs bg-fern hover:bg-reseda border border-reseda/70">دخول بقوقل</button>
+                  </div>`
+                : supabaseClient && state.user && balanceVal <= 0
+                ? `<div class="p-4 rounded-xl bg-red-950/70 border border-red-500 text-red-100 text-sm flex flex-wrap items-center justify-between gap-3">
+                    <span>رصيد ألعابك الحالي 0. انتقل لصفحة الباقات وأدخل كود شحن لإضافة ألعاب جديدة.</span>
+                    <button type="button" onclick="navigateTo('packages')" class="px-4 py-2 rounded-xl font-bold text-xs bg-fern hover:bg-reseda text-white">شحن كود باقة 🎟️</button>
+                  </div>`
+                : ''
+            }
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-3">
+                <div class="text-sm font-bold text-reseda">الفئات المختارة (${cats.length})</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${cats.map((c) => `<div class="p-3 rounded-xl bg-pakistan border border-reseda/35 flex items-center gap-2.5"><span class="text-xl">${c.emoji}</span><span class="font-bold text-sm">${escapeHtml(c.name)}</span></div>`).join('')}
+                </div>
+              </div>
+              <div class="space-y-4">
+                <div class="space-y-2.5">
+                  <div class="text-sm font-bold text-reseda">الفرق المشاركة (${state.teams.length})</div>
+                  <div class="flex flex-wrap gap-2">
+                    ${state.teams.map((t, i) => {
+                      const pal = TEAM_PALETTES[t.paletteIndex % TEAM_PALETTES.length];
+                      return `<div class="px-3.5 py-2 rounded-xl bg-pakistan border flex items-center gap-2 text-sm font-bold" style="border-color: ${pal.border}; background: ${pal.badgeBg};"><span>${t.emoji}</span><span style="color: ${pal.hex};">${escapeHtml((t.name || '').trim() || DEFAULT_TEAM_NAMES[i])}</span></div>`;
+                    }).join('')}
+                  </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-pakistan/70 border border-reseda/30 space-y-1.5 text-sm">
+                  <div><span class="text-white/65">مؤقت السؤال:</span> <strong class="text-white">${timerLabel}</strong></div>
+                  <div><span class="text-white/65">المؤثرات الصوتية:</span> <strong>${state.settings.soundEnabled ? 'مفعّلة' : 'متوقفة'}</strong></div>
+                  <div><span class="text-white/65">خصم الإجابات الخاطئة:</span> <strong>${state.settings.deductionsEnabled ? 'مفعّل' : 'معطّل'}</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" onclick="setSetupStep(3)" class="px-5 py-3.5 rounded-xl font-bold bg-pakistan hover:bg-moss border border-reseda/40 transition">→ السابق: الإعدادات</button>
+            <button type="button" ${!validCats || state.startingGame ? 'disabled' : ''} onclick="startNewGame()" class="px-8 py-4 rounded-2xl font-display-yama text-lg sm:text-xl transition ${validCats && !state.startingGame ? 'bg-fern hover:bg-reseda text-white border border-reseda/80 shadow-lg cursor-pointer' : 'bg-pakistan/40 text-white/40 border border-reseda/15 cursor-not-allowed'}">${state.startingGame ? 'جاري تجهيز النزال...' : 'ابدأ النزال ⛰️'}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGameBoardView() {
+      if (!state.game) {
+        return `<main class="flex-1 max-w-4xl mx-auto px-4 py-16 text-center space-y-4"><div class="card-surface p-8 space-y-4"><h1 class="font-display-yama text-2xl">لا يوجد نزال نشط حالياً</h1><p class="text-white/75 text-sm">ابدأ نزالاً جديداً لاختيار الفئات وتكوين الفرق.</p><button type="button" onclick="openCreateGame()" class="px-6 py-3 rounded-xl font-display-yama bg-fern hover:bg-reseda">ابدأ النزال</button></div></main>`;
+      }
+      const colCount = state.game.categories.length;
+      const currentTurnIdx = (state.game.currentTurnTeamIndex || 0) % state.game.teams.length;
+      const boardGridClass = colCount === 1 ? 'grid-cols-1 max-w-md mx-auto' : colCount === 2 ? 'grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
+
+      return `
+        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 card-surface p-4">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">⛰️</span>
+              <div>
+                <div class="font-display-yama text-base sm:text-lg">لوحة نزال أَوْج</div>
+                <div class="text-xs text-white/70">${colCount} ${colCount === 1 ? 'فئة مختارة' : 'فئات مختارة'}</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="confirmEndGameEarly()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-pakistan hover:bg-moss border border-reseda/35 transition">إنهاء وعرض النتائج</button>
+            </div>
+          </div>
+
+          <section aria-label="نتائج الفرق" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            ${state.game.teams.map((team, teamIdx) => {
+              const pal = TEAM_PALETTES[team.paletteIndex % TEAM_PALETTES.length];
+              const isTurn = teamIdx === currentTurnIdx;
+              return `
+                <div class="card-surface p-3.5 sm:p-4 flex flex-col justify-between gap-2 relative transition ${isTurn ? 'shadow-lg' : ''}" style="border-color: ${isTurn ? pal.border : `${pal.border}88`}; ${isTurn ? `box-shadow: 0 0 0 2px ${pal.hex}; background: linear-gradient(145deg, ${pal.badgeBg}, rgba(13, 51, 14, 0.96));` : ''}">
+                  <div class="flex items-center justify-between gap-1.5">
+                    ${isTurn ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold text-white border" style="background: ${pal.hex}; border-color: ${pal.hex};">🎯 صاحب الدور</span>` : `<button type="button" onclick="setTurnToTeam(${teamIdx})" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-pakistan/80 hover:bg-moss text-white/70 hover:text-white border border-reseda/25 transition">نقل الدور</button>`}
+                  </div>
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-xl sm:text-2xl shrink-0">${team.emoji}</span>
+                    <span class="font-bold text-xs sm:text-sm truncate" style="color: ${pal.hex};">${escapeHtml(team.name)}</span>
+                  </div>
+                  <div class="font-display-yama text-2xl sm:text-3xl text-white text-center py-1">${team.score}</div>
+                  ${state.game.settings.hostAdjustmentsEnabled ? `<div class="flex items-center justify-center gap-1.5 pt-1 border-t border-reseda/20"><button type="button" onclick="adjustTeamScoreManual('${team.id}', 100)" class="px-2 py-0.5 rounded-lg text-xs font-bold bg-moss hover:bg-fern border border-reseda/40">+100</button><button type="button" onclick="adjustTeamScoreManual('${team.id}', -100)" class="px-2 py-0.5 rounded-lg text-xs font-bold bg-pakistan hover:bg-moss border border-reseda/30">-100</button></div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </section>
+
+          <section aria-label="لوحة الفئات والأسئلة" class="pb-2">
+            <div class="grid ${boardGridClass} gap-5">
+              ${state.game.categories.map((cat) => {
+                const catTiles = state.game.tiles.filter((t) => t.categorySlug === cat.slug);
+                const easyTiles = catTiles.filter((t) => t.difficulty === 'easy');
+                const medTiles = catTiles.filter((t) => t.difficulty === 'medium');
+                const hardTiles = catTiles.filter((t) => t.difficulty === 'hard');
+                return `
+                  <div class="card-surface p-3.5 sm:p-4 space-y-2.5 flex flex-col">
+                    <div class="p-3 rounded-2xl bg-pakistan border border-reseda/50 text-center space-y-1 min-h-[78px] flex flex-col items-center justify-center">
+                      <div class="text-2xl">${cat.emoji}</div>
+                      <div class="font-display-yama text-sm sm:text-base text-white leading-snug">${escapeHtml(cat.name)}</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">${easyTiles.map((tile) => renderQuestionTileButton(tile)).join('')}</div>
+                    <div class="grid grid-cols-2 gap-2">${medTiles.map((tile) => renderQuestionTileButton(tile)).join('')}</div>
+                    <div class="grid grid-cols-2 gap-2">${hardTiles.map((tile) => renderQuestionTileButton(tile)).join('')}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </main>
+      `;
+    }
+
+    function renderQuestionTileButton(tile) {
+      return `
+        <button type="button" ${tile.completed ? 'disabled' : ''} onclick="openQuestionTile('${tile.id}')" class="tile-btn h-16 sm:h-20 flex flex-col items-center justify-center px-2">
+          <span class="font-display-yama text-lg sm:text-xl ${tile.completed ? 'line-through text-white/40' : 'text-white'}">${tile.points}</span>
+          <span class="text-[10px] text-white/65">${tile.completed ? 'مكتمل' : tile.difficultyArabic}</span>
+        </button>
+      `;
+    }
+
+    function confirmEndGameEarly() {
+      openConfirm('إنهاء النزال الحالي؟', 'سيتم حفظ النزال في سجل حسابك وعرض شاشة النتائج النهائية للأسئلة المنجزة.', 'إنهاء وعرض النتائج', () => {
+        closeConfirm();
+        finalizeGameSession();
+        navigateTo('results');
+      });
+    }
+
+    function renderQuestionScreenView() {
+      if (!state.activeQuestion || !state.game) return renderGameBoardView();
+      const aq = state.activeQuestion;
+      const isUrgent = aq.timeLeft !== null && aq.timeLeft <= 5 && !aq.answerRevealed;
+      const currentTurnIdx = (state.game.currentTurnTeamIndex || 0) % state.game.teams.length;
+      const currentTurnTeam = state.game.teams[currentTurnIdx];
+      const currentTurnPal = TEAM_PALETTES[currentTurnTeam.paletteIndex % TEAM_PALETTES.length];
+      return `
+        <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col justify-center space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 card-surface p-4">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">${aq.categoryEmoji}</span>
+              <div>
+                <div class="font-display-yama text-lg sm:text-xl">${escapeHtml(aq.categoryName)}</div>
+                <div class="text-xs text-white/70">المستوى: ${aq.difficultyArabic}</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="px-3.5 py-1.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5" style="background: ${currentTurnPal.badgeBg}; border-color: ${currentTurnPal.border}; color: #FFFFFF;">
+                <span>🎯 دور:</span><span>${currentTurnTeam.emoji}</span><span style="color: ${currentTurnPal.hex};">${escapeHtml(currentTurnTeam.name)}</span>
+              </span>
+              <span class="px-4 py-1.5 rounded-xl bg-fern border border-reseda font-display-yama text-base sm:text-lg">${aq.points} نقطة</span>
+              ${
+                aq.timeLeft !== null
+                  ? `<div class="flex items-center gap-2">
+                      <div id="question-timer-display" class="px-4 py-1.5 rounded-xl bg-pakistan border border-reseda/50 font-display-yama text-lg sm:text-xl ${isUrgent ? 'timer-urgent' : ''}">${formatSeconds(aq.timeLeft)}</div>
+                      ${!aq.answerRevealed ? `<button type="button" onclick="togglePauseQuestionTimer()" class="px-3 py-2 rounded-xl text-xs font-bold bg-moss hover:bg-fern border border-reseda/40">${aq.paused ? 'استئناف' : 'إيقاف مؤقت'}</button>` : ''}
+                    </div>`
+                  : `<span class="px-3 py-1.5 rounded-xl bg-pakistan border border-reseda/30 text-xs text-white/75">وقت مفتوح</span>`
+              }
+            </div>
+          </div>
+
+          <div class="card-surface p-6 sm:p-10 text-center space-y-6">
+            <div class="text-xs font-bold text-reseda">سؤال مفتوح — الإجابة شفهية أمام المقدم</div>
+            <h1 class="font-display-yama text-2xl sm:text-4xl text-white leading-relaxed">${escapeHtml(aq.question.questionText)}</h1>
+            ${
+              !aq.answerRevealed
+                ? `<div class="pt-4"><button type="button" onclick="revealQuestionAnswer()" class="px-8 py-4 rounded-2xl font-display-yama text-lg sm:text-xl bg-fern hover:bg-reseda text-white border border-reseda/80 shadow-lg transition transform hover:-translate-y-0.5">إظهار الإجابة</button></div>`
+                : `<div class="pt-4 border-t border-reseda/30 text-center space-y-4">
+                    <div class="p-4 sm:p-5 rounded-2xl bg-moss/75 border border-reseda">
+                      <div class="text-xs font-bold text-white/75 mb-1">الإجابة الصحيحة</div>
+                      <div class="font-display-yama text-xl sm:text-2xl text-white">${escapeHtml(aq.question.correctAnswer)}</div>
+                    </div>
+                    <div class="pt-3 space-y-3">
+                      <div class="font-display-yama text-lg sm:text-xl text-center">من يستحق النقاط؟</div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        ${state.game.teams.map((team, teamIdx) => {
+                          const pal = TEAM_PALETTES[team.paletteIndex % TEAM_PALETTES.length];
+                          const isTurn = teamIdx === currentTurnIdx;
+                          return `
+                            <button type="button" onclick="scoreQuestion('${team.id}', false)" class="p-4 rounded-2xl font-display-yama text-base sm:text-lg bg-pakistan hover:bg-fern border transition flex flex-col items-center justify-center gap-1.5 shadow" style="border-color: ${pal.border}; ${isTurn ? `box-shadow: 0 0 0 2px ${pal.hex};` : ''}">
+                              ${isTurn ? `<span class="text-[10px] px-2 py-0.5 rounded-full text-white" style="background: ${pal.hex};">🎯 صاحب الدور</span>` : ''}
+                              <div class="flex items-center justify-center gap-2"><span class="text-2xl">${team.emoji}</span><span style="color: ${pal.hex};">${escapeHtml(team.name)}</span><span class="text-xs px-2 py-0.5 rounded-lg bg-deepbg/70">+${aq.points}</span></div>
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                        <button type="button" onclick="scoreQuestion(null, false)" class="px-6 py-3.5 rounded-2xl font-display-yama text-base bg-moss hover:bg-fern border border-reseda/50 text-white transition">لم يجب أحد</button>
+                        ${state.game.settings.deductionsEnabled ? state.game.teams.map((team) => `<button type="button" onclick="scoreQuestion('${team.id}', true)" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-red-950/70 hover:bg-red-900 border border-red-500/70 text-red-200 transition">خصم ${aq.points} من ${escapeHtml(team.name)}</button>`).join('') : ''}
+                      </div>
+                    </div>
+                  </div>`
+            }
+          </div>
+          <div class="flex justify-start">
+            <button type="button" onclick="returnToBoardWithoutScoring()" class="px-4 py-2 rounded-xl text-xs font-bold bg-pakistan hover:bg-moss border border-reseda/30 text-white/75">العودة للوحة دون احتساب</button>
+          </div>
+        </main>
+      `;
+    }
+
+    function togglePauseQuestionTimer() {
+      if (!state.activeQuestion) return;
+      state.activeQuestion.paused = !state.activeQuestion.paused;
+      soundEngine.play('click', state.settings.soundEnabled);
+      render();
+    }
+
+    function returnToBoardWithoutScoring() {
+      stopQuestionTimer();
+      state.activeQuestion = null;
+      navigateTo('board');
+    }
+
+    function renderResultsView() {
+      if (!state.game) return renderHomeView();
+      finalizeGameSession();
+      const ranked = [...state.game.teams].sort((a, b) => b.score - a.score);
+      const topScore = ranked[0]?.score ?? 0;
+      const winners = ranked.filter((t) => t.score === topScore);
+      const isTie = winners.length > 1;
+      const completedCount = state.game.tiles.filter((t) => t.completed).length;
+      const unansweredCount = state.game.events.filter((e) => e.outcome === 'no_answer').length;
+      const durationSec = Math.max(1, Math.round(((state.game.endedAt || Date.now()) - state.game.startedAt) / 1000));
+
+      return `
+        <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8 relative">
+          <div class="pointer-events-none absolute inset-x-0 top-4 flex justify-around overflow-hidden h-48">
+            <span class="confetti-piece w-3 h-3 rounded-sm bg-reseda" style="animation-delay: 0.1s;"></span>
+            <span class="confetti-piece w-3 h-3 rounded-full bg-fern" style="animation-delay: 0.35s;"></span>
+            <span class="confetti-piece w-3 h-3 rounded-sm bg-white/80" style="animation-delay: 0.2s;"></span>
+            <span class="confetti-piece w-3 h-3 rounded-full bg-reseda" style="animation-delay: 0.5s;"></span>
+          </div>
+          <div class="card-surface p-6 sm:p-10 text-center space-y-5">
+            <div class="text-5xl sm:text-6xl">🏆</div>
+            <div class="text-xs font-bold px-3.5 py-1 rounded-full bg-moss border border-reseda/50 inline-block">${isTie ? 'تعادل مشترك في المركز الأول!' : 'بطل نزال أَوْج ⛰️'}</div>
+            <h1 class="font-display-yama text-3xl sm:text-4xl text-white">${winners.map((w) => `${w.emoji} ${escapeHtml(w.name)}`).join(' و ')}</h1>
+            <p class="font-display-yama text-2xl text-reseda">${topScore} نقطة</p>
+            <div class="grid grid-cols-3 gap-3 max-w-xl mx-auto pt-2">
+              <div class="p-3.5 rounded-2xl bg-pakistan border border-reseda/30"><div class="font-display-yama text-xl">${completedCount}</div><div class="text-xs text-white/70">أسئلة مكتملة</div></div>
+              <div class="p-3.5 rounded-2xl bg-pakistan border border-reseda/30"><div class="font-display-yama text-xl">${unansweredCount}</div><div class="text-xs text-white/70">لم يجب أحد</div></div>
+              <div class="p-3.5 rounded-2xl bg-pakistan border border-reseda/30"><div class="font-display-yama text-sm sm:text-base">${formatDuration(durationSec)}</div><div class="text-xs text-white/70">مدة النزال</div></div>
+            </div>
+          </div>
+
+          <div class="card-surface p-6 space-y-3">
+            <h2 class="font-display-yama text-xl mb-3">ترتيب الفرق النهائي</h2>
+            ${ranked.map((team, idx) => {
+              const pal = TEAM_PALETTES[team.paletteIndex % TEAM_PALETTES.length];
+              return `<div class="p-4 rounded-2xl bg-pakistan/85 border flex items-center justify-between gap-4" style="border-color: ${pal.border}99;"><div class="flex items-center gap-3"><span class="w-8 h-8 rounded-full bg-moss flex items-center justify-center font-display-yama text-sm">#${idx + 1}</span><span class="text-2xl">${team.emoji}</span><span class="font-display-yama text-lg" style="color: ${pal.hex};">${escapeHtml(team.name)}</span></div><div class="font-display-yama text-2xl text-white">${team.score} نقطة</div></div>`;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button type="button" onclick="openCreateGame()" class="px-6 py-3.5 rounded-2xl font-display-yama text-base sm:text-lg bg-fern hover:bg-reseda border border-reseda/70 transition">العب مرة أخرى</button>
+            <button type="button" onclick="navigateTo('home')" class="px-6 py-3.5 rounded-2xl font-bold text-base bg-pakistan hover:bg-moss border border-reseda/40 transition">العودة للرئيسية</button>
+            <button type="button" onclick="openHistoryDetail('${state.game.id}')" class="px-6 py-3.5 rounded-2xl font-bold text-base bg-moss hover:bg-fern border border-reseda/50 transition">عرض تفاصيل النزال</button>
+          </div>
+        </main>
+      `;
+    }
+
+    function renderCategoriesLibraryView() {
+      const qTerm = state.categorySearch.trim().toLowerCase();
+      const groupTabs = getCategoryGroupTabs();
+      const filtered = state.db.categories.filter((cat) => {
+        const groupMatch = state.categoryGroupFilter === 'all' || cat.group === state.categoryGroupFilter;
+        const textMatch = !qTerm || cat.name.toLowerCase().includes(qTerm) || (cat.desc || '').toLowerCase().includes(qTerm);
+        return groupMatch && textMatch;
+      });
+      const groupedSections = getGroupedCategories(filtered);
+
+      return `
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display-yama text-2xl sm:text-4xl">مكتبة الفئات (${state.db.categories.length}) ⛰️</h1>
+              <p class="text-sm text-white/70 mt-1">مرتبة حسب الأقسام والصلة الموضوعية لسهولة التصفح والاختيار</p>
+            </div>
+            <button type="button" onclick="openCreateGame()" class="px-5 py-3 rounded-xl font-display-yama bg-fern hover:bg-reseda border border-reseda/70 transition">ابدأ النزال الآن</button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="text" value="${escapeHtml(state.categorySearch)}" oninput="updateLibrarySearch(this.value)" placeholder="ابحث في الفئات..." class="flex-1 px-4 py-3 rounded-xl bg-pakistan border border-reseda/40 text-white placeholder-white/45 focus:outline-none focus:border-reseda" />
+            <div class="flex flex-wrap gap-1.5">
+              ${groupTabs.map((tab) => `
+                <button type="button" onclick="setCategoryGroupFilterPreserveScroll('${tab.id}')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 ${state.categoryGroupFilter === tab.id ? 'bg-fern border-reseda text-white' : 'bg-pakistan border-reseda/30 text-white/75 hover:text-white'}"><span>${tab.emoji}</span><span>${tab.label}</span></button>
+              `).join('')}
+            </div>
+          </div>
+          ${
+            groupedSections.length === 0
+              ? `<div class="card-surface p-10 text-center space-y-2"><div class="text-3xl">🔍</div><div class="font-display-yama text-lg">لا توجد فئات مطابقة لبحثك</div></div>`
+              : `<div class="space-y-10">
+                  ${groupedSections.map(({ group, items }) => `
+                    <section class="space-y-4">
+                      ${renderGroupSectionHeader(group, items.length)}
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${items.map((cat) => {
+                          const stats = getCategoryQuestionStats(cat.slug);
+                          return `
+                            <div class="card-surface p-5 flex flex-col justify-between gap-4">
+                              <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                  <span class="text-2xl">${cat.emoji}</span>
+                                  <span class="text-xs px-2.5 py-1 rounded-lg bg-pakistan border border-reseda/30 font-bold">${group.shortLabel}</span>
+                                </div>
+                                <h3 class="font-display-yama text-lg">${escapeHtml(cat.name)}</h3>
+                                <p class="text-xs text-white/75 leading-relaxed">${escapeHtml(cat.desc)}</p>
+                              </div>
+                              <div class="flex items-center justify-between pt-2 border-t border-reseda/20 text-xs text-white/70">
+                                <span>${stats.total} سؤال (${stats.total >= 60 ? 'مكتملة ✓' : 'قيد التوسعة'})</span>
+                                <button type="button" onclick="quickSelectCategoryAndCreate('${cat.slug}')" class="font-bold text-reseda hover:text-white transition">اختيار للنزال ←</button>
+                              </div>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </section>
+                  `).join('')}
+                </div>`
+          }
+        </main>
+      `;
+    }
+
+    function updateLibrarySearch(val) {
+      const savedY = window.scrollY;
+      state.categorySearch = val;
+      render();
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: savedY, behavior: 'auto' });
+        const input = document.querySelector('input[placeholder^="ابحث في الفئات"]');
+        if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+      });
+    }
+
+    function renderHistoryView() {
+      const history = state.db.gameHistory || [];
+      const detailGame = state.selectedHistoryId ? history.find((h) => h.id === state.selectedHistoryId) : null;
+
+      return `
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display-yama text-2xl sm:text-4xl">سجل النزالات السابقة</h1>
+              <p class="text-sm text-white/70 mt-1">
+                ${state.user ? 'مربوط بحسابك في قوقل ومتزامن تلقائياً عبر جميع أجهزتك ☁️' : 'سجّل دخولك بحساب قوقل لحفظ سجل نزالاتك ومزامنته على جميع أجهزتك'}
+              </p>
+            </div>
+            ${history.length > 0 ? `<button type="button" onclick="confirmClearHistory()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-pakistan hover:bg-red-950 border border-reseda/35 text-white transition">مسح السجل</button>` : ''}
+          </div>
+          ${detailGame ? renderHistoryDetailCard(detailGame) : ''}
+          ${
+            !state.user && supabaseClient
+              ? `<div class="card-surface p-10 text-center space-y-4">
+                  <div class="text-4xl">☁️</div>
+                  <h2 class="font-display-yama text-xl">سجل النزالات مرتبط بحسابك</h2>
+                  <p class="text-sm text-white/70">سجّل دخولك بحساب Google لعرض نزالاتك السابقة وحفظ كل نزال جديد تلقائياً.</p>
+                  <button type="button" onclick="signInWithGoogle()" class="px-6 py-3 rounded-xl font-display-yama bg-fern hover:bg-reseda text-white">دخول بقوقل</button>
+                </div>`
+              : history.length === 0
+              ? `<div class="card-surface p-10 text-center space-y-3"><div class="text-4xl">⛰️</div><h2 class="font-display-yama text-xl">لا توجد نزالات محفوظة بعد</h2><p class="text-sm text-white/70">ابدأ نزالاً جديداً وأكمله لتظهر نتائجه وتفاصيله هنا في حسابك.</p><button type="button" onclick="openCreateGame()" class="px-6 py-3 rounded-xl font-display-yama bg-fern hover:bg-reseda">ابدأ النزال</button></div>`
+              : `<div class="space-y-4">
+                  ${history.map((rec) => `
+                    <div class="card-surface p-5 space-y-4">
+                      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-reseda/25 pb-3">
+                        <div>
+                          <div class="font-display-yama text-lg text-white">الفائز: ${rec.winners.map((w) => `${w.emoji} ${escapeHtml(w.name)}`).join(' و ')} (${rec.winners[0]?.score ?? 0} نقطة)</div>
+                          <div class="text-xs text-white/65">${rec.date} • المدة: ${formatDuration(rec.durationSec)} • الأسئلة: ${rec.completedCount}/${rec.totalTiles || rec.completedCount}</div>
+                        </div>
+                        <button type="button" onclick="openHistoryDetail('${rec.id}')" class="px-4 py-2 rounded-xl text-xs font-bold bg-moss hover:bg-fern border border-reseda/45 transition">تفاصيل النزال</button>
+                      </div>
+                      <div class="flex flex-wrap gap-2">${rec.teams.map((t) => `<span class="px-3 py-1.5 rounded-xl bg-pakistan border border-reseda/30 text-xs font-bold">${t.emoji} ${escapeHtml(t.name)}: ${t.score}</span>`).join('')}</div>
+                      <div class="flex flex-wrap gap-1.5">${rec.categories.map((c) => `<span class="px-2.5 py-1 rounded-lg bg-deepbg/80 border border-reseda/25 text-xs text-white/80">${c.emoji} ${escapeHtml(c.name)}</span>`).join('')}</div>
+                    </div>
+                  `).join('')}
+                </div>`
+          }
+        </main>
+      `;
+    }
+
+    function openHistoryDetail(id) {
+      state.selectedHistoryId = id;
+      navigateTo('history');
+    }
+
+    function renderHistoryDetailCard(rec) {
+      return `
+        <div class="card-surface p-6 border-2 border-reseda space-y-4">
+          <div class="flex items-center justify-between gap-3 border-b border-reseda/30 pb-3">
+            <h2 class="font-display-yama text-xl">تفاصيل النزال — ${rec.date}</h2>
+            <button type="button" onclick="state.selectedHistoryId = null; render();" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pakistan hover:bg-moss border border-reseda/40">إغلاق التفاصيل</button>
+          </div>
+          <div class="space-y-2.5 max-h-96 overflow-y-auto">
+            ${(rec.events || []).map((ev) => `
+              <div class="p-3.5 rounded-xl bg-pakistan/80 border border-reseda/25 text-sm space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-reseda">${ev.categoryEmoji || ''} ${escapeHtml(ev.categoryName)} (${ev.points} نقطة)</span>
+                  <span class="font-bold ${ev.delta > 0 ? 'text-white' : ev.delta < 0 ? 'text-red-300' : 'text-white/65'}">
+                    ${ev.outcome === 'awarded' ? `${ev.teamEmoji} ${escapeHtml(ev.teamName)} (+${ev.delta})` : ev.outcome === 'deducted' ? `خصم (${ev.delta})` : 'لم يجب أحد (0)'}
+                  </span>
+                </div>
+                <div class="font-bold text-white">${escapeHtml(ev.questionText)}</div>
+                ${ev.correctAnswer ? `<div class="text-xs text-white/75">الإجابة: ${escapeHtml(ev.correctAnswer)}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmClearHistory() {
+      openConfirm(
+        'مسح سجل النزالات؟',
+        'سيؤدي هذا إلى حذف جميع النزالات المحفوظة في حسابك ولا يمكن التراجع عنه.',
+        'مسح السجل',
+        async () => {
+          state.db.gameHistory = [];
+          state.selectedHistoryId = null;
+          saveDatabase(state.db);
+          if (supabaseClient && state.user) {
+            await supabaseClient.from('game_history').delete().eq('user_id', state.user.id);
+          }
+          closeConfirm();
+          showToast('تم مسح سجل النزالات.', 'info');
+        }
+      );
+    }
+
+    function renderGeneralSettingsView() {
+      const cfg = state.siteSettings;
+      const fontOptions = [
+        { id: 'sm', label: 'صغير (مدمج)' },
+        { id: 'md', label: 'متوسط (افتراضي)' },
+        { id: 'lg', label: 'كبير (مريح للعين)' },
+      ];
+      return `
+        <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+          <div>
+            <h1 class="font-display-yama text-2xl sm:text-4xl">إعدادات الموقع والتخصيص ⚙️</h1>
+            <p class="text-sm text-white/70 mt-1">خصص مظهر منصة أَوْج ⛰️ وطريقة العرض بما يناسب جهازك وجلستك</p>
+          </div>
+          <div class="card-surface p-6 space-y-6">
+            <div class="space-y-3">
+              <div><h2 class="font-display-yama text-lg">مظهر الموقع (الوضع الداكن / الفاتح)</h2><p class="text-xs text-white/70">بدّل بين الوضع الداكن المريح للجلسات الليلية والوضع الفاتح الواضح للإضاءة القوية</p></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" onclick="setSiteSettingField('theme', 'dark')" class="p-4 rounded-2xl border text-right flex items-center justify-between gap-3 transition ${cfg.theme === 'dark' ? 'bg-fern border-reseda text-white shadow' : 'bg-pakistan border-reseda/30 text-white/80 hover:bg-moss'}">
+                  <div class="flex items-center gap-3"><span class="text-2xl">🌙</span><div><div class="font-display-yama text-base">الوضع الداكن (Dark Mode)</div><div class="text-xs opacity-80">أخضر أَوْج العميق والهادئ</div></div></div>
+                  ${cfg.theme === 'dark' ? '<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-deepbg/60">مفعّل</span>' : ''}
+                </button>
+                <button type="button" onclick="setSiteSettingField('theme', 'light')" class="p-4 rounded-2xl border text-right flex items-center justify-between gap-3 transition ${cfg.theme === 'light' ? 'bg-fern border-reseda text-white shadow' : 'bg-pakistan border-reseda/30 text-white/80 hover:bg-moss'}">
+                  <div class="flex items-center gap-3"><span class="text-2xl">☀️</span><div><div class="font-display-yama text-base">الوضع الفاتح (Light Mode)</div><div class="text-xs opacity-80">خلفية ناعمة وتباين واضح للنهار</div></div></div>
+                  ${cfg.theme === 'light' ? '<span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-deepbg/60">مفعّل</span>' : ''}
+                </button>
+              </div>
+            </div>
+            <div class="space-y-3 border-t border-reseda/25 pt-5">
+              <div><h2 class="font-display-yama text-lg">ثيم ألوان الموقع</h2><p class="text-xs text-white/70">اختر لوحة الألوان المفضلة للواجهة والأزرار</p></div>
+              <div class="flex flex-wrap gap-2.5">
+                ${SITE_ACCENT_OPTIONS.map((opt) => `<button type="button" onclick="setSiteSettingField('accent', '${opt.id}')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border flex items-center gap-2 transition ${cfg.accent === opt.id ? 'bg-fern border-reseda text-white shadow' : 'bg-pakistan border-reseda/30 text-white/80 hover:bg-moss'}"><span class="w-4 h-4 rounded-full border border-white/60 shrink-0" style="background: ${opt.swatch};"></span><span>${opt.name}</span></button>`).join('')}
+              </div>
+            </div>
+            <div class="space-y-3 border-t border-reseda/25 pt-5">
+              <div><h2 class="font-display-yama text-lg">حجم خط الموقع</h2><p class="text-xs text-white/70">تحكم بحجم النصوص والأسئلة لتناسب شاشة الجوال أو التلفاز</p></div>
+              <div class="flex flex-wrap gap-2.5">
+                ${fontOptions.map((opt) => `<button type="button" onclick="setSiteSettingField('fontSize', '${opt.id}')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition ${cfg.fontSize === opt.id ? 'bg-fern border-reseda text-white shadow' : 'bg-pakistan border-reseda/30 text-white/80 hover:bg-moss'}">${opt.label}</button>`).join('')}
+              </div>
+            </div>
+            <div class="space-y-3 border-t border-reseda/25 pt-5">
+              <h2 class="font-display-yama text-lg">تخصيصات العرض وتجربة الاستخدام</h2>
+              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/70 border border-reseda/25 cursor-pointer">
+                <div><div class="font-bold text-sm">وضع الشاشات الكبيرة والتلفاز (TV Mode)</div><div class="text-xs text-white/70">توسيع عرض اللوحة والبطاقات لتناسب الديوانيات وشاشات العرض الكبيرة</div></div>
+                <input type="checkbox" ${cfg.tvMode ? 'checked' : ''} onchange="setSiteSettingField('tvMode', this.checked)" class="w-5 h-5 accent-[#477023]" />
+              </label>
+              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/70 border border-reseda/25 cursor-pointer">
+                <div><div class="font-bold text-sm">تقليل الحركات والأنيميشن</div><div class="text-xs text-white/70">إيقاف الانتقالات والتأثيرات الحركية لسرعة أكبر وراحة للعين</div></div>
+                <input type="checkbox" ${cfg.reduceMotion ? 'checked' : ''} onchange="setSiteSettingField('reduceMotion', this.checked)" class="w-5 h-5 accent-[#477023]" />
+              </label>
+              <div class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/70 border border-reseda/25">
+                <label class="flex items-center gap-3 cursor-pointer flex-1">
+                  <input type="checkbox" ${cfg.soundEnabled ? 'checked' : ''} onchange="setSiteSettingField('soundEnabled', this.checked)" class="w-5 h-5 accent-[#477023]" />
+                  <div><div class="font-bold text-sm">المؤثرات الصوتية للموقع</div><div class="text-xs text-white/70">تفعيل أو كتم أصوات النقرات والتنبيهات في كامل المنصة</div></div>
+                </label>
+                <button type="button" onclick="testSiteSound()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-moss hover:bg-fern border border-reseda/45 text-white transition">اختبار الصوت 🔊</button>
+              </div>
+            </div>
+            <div class="border-t border-reseda/25 pt-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-white/70">
+                <span>الفئات المتاحة حالياً: <strong>${state.db.categories.length} فئة</strong></span>
+                <span>النزالات المحفوظة: <strong>${(state.db.gameHistory || []).length}</strong></span>
+                <span>الأسئلة الملعوبة دون تكرار: <strong>${(state.db.playedQuestionIds || []).length}</strong></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="resetSiteSettingsDefaults()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-pakistan hover:bg-moss border border-reseda/40 transition">استعادة المظهر الافتراضي</button>
+                <button type="button" onclick="resetPlayedQuestionsHistory()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-moss hover:bg-fern border border-reseda/45 text-white transition">تصفير سجل الأسئلة المستخدمة</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      `;
+    }
+
+    function setSiteSettingField(key, value) {
+      state.siteSettings[key] = value;
+      state.db.siteSettings = { ...state.siteSettings };
+      if (key === 'soundEnabled') {
+        state.settings.soundEnabled = value;
+        state.db.settings.soundEnabled = value;
+        if (state.game) state.game.settings.soundEnabled = value;
+      }
+      applySiteSettings(state.siteSettings);
+      saveDatabase(state.db);
+      soundEngine.play('click', state.siteSettings.soundEnabled);
+      render();
+    }
+
+    function testSiteSound() {
+      if (!state.siteSettings.soundEnabled) { showToast('المؤثرات الصوتية مكتومة حالياً. فعّلها أولاً لتجربة الصوت.', 'info'); return; }
+      soundEngine.play('score', true);
+    }
+
+    function resetSiteSettingsDefaults() {
+      state.siteSettings = { ...DEFAULT_SITE_SETTINGS };
+      state.db.siteSettings = { ...DEFAULT_SITE_SETTINGS };
+      state.settings.soundEnabled = DEFAULT_SITE_SETTINGS.soundEnabled;
+      state.db.settings.soundEnabled = DEFAULT_SITE_SETTINGS.soundEnabled;
+      applySiteSettings(state.siteSettings);
+      saveDatabase(state.db);
+      soundEngine.play('click', state.siteSettings.soundEnabled);
+      showToast('تمت استعادة إعدادات مظهر الموقع للافتراضي.', 'success');
+    }
+
+    async function resetPlayedQuestionsHistory() {
+      state.db.playedQuestionIds = [];
+      state.db.lastGameQuestionIds = [];
+      saveDatabase(state.db);
+      await syncPlayedQuestionsToCloud();
+      soundEngine.play('click', state.siteSettings.soundEnabled);
+      showToast('تم تصفير سجل الأسئلة المستخدمة في حسابك بنجاح.', 'success');
+    }
+
+    function renderFooter() {
+      return `
+        <footer class="border-t border-reseda/20 bg-deepbg/90 py-6 px-4 sm:px-6 text-center text-xs text-white/65">
+          <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="font-display-yama text-sm text-white/90">أَوْج ⛰️</div>
+            <div>جميع الحقوق محفوظة • منصة مسابقات ثقافية جماعية باللغة العربية</div>
+          </div>
+        </footer>
+      `;
+    }
+
+    function renderToastAndConfirm() {
+      const toastHtml = state.toast
+        ? `
+          <div class="fixed bottom-5 left-5 right-5 sm:right-auto sm:max-w-md z-50">
+            <div class="px-4 py-3.5 rounded-2xl shadow-xl border text-sm font-bold flex items-center justify-between gap-3 ${
+              state.toast.type === 'error' ? 'bg-red-950 border-red-500 text-red-100' : 'bg-moss border-reseda text-white'
+            }">
+              <span>${escapeHtml(state.toast.message)}</span>
+              <button type="button" onclick="state.toast = null; render();" class="text-xs opacity-80 hover:opacity-100">✕</button>
+            </div>
+          </div>
+        `
+        : '';
+      const confirmHtml = state.confirmDialog
+        ? `
+          <div onclick="if (event.target === this) closeConfirm();" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+            <div class="card-surface max-w-md w-full p-6 space-y-4 border-reseda">
+              <h3 class="font-display-yama text-xl text-white">${escapeHtml(state.confirmDialog.title)}</h3>
+              <p class="text-sm text-white/80 leading-relaxed">${escapeHtml(state.confirmDialog.message)}</p>
+              <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeConfirm()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-pakistan hover:bg-moss border border-reseda/35">${escapeHtml(state.confirmDialog.cancelLabel || 'إلغاء')}</button>
+                <button type="button" onclick="state.confirmDialog.onConfirm()" class="px-5 py-2.5 rounded-xl text-sm font-display-yama bg-fern hover:bg-reseda border border-reseda/70 text-white">${escapeHtml(state.confirmDialog.confirmLabel)}</button>
+              </div>
+            </div>
+          </div>
+        `
+        : '';
+      return toastHtml + confirmHtml;
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+      if (!root) return;
+      let bodyContent = '';
+      switch (state.view) {
+        case 'create': bodyContent = renderCreateGameView(); break;
+        case 'board': bodyContent = renderGameBoardView(); break;
+        case 'question': bodyContent = renderQuestionScreenView(); break;
+        case 'results': bodyContent = renderResultsView(); break;
+        case 'library': bodyContent = renderCategoriesLibraryView(); break;
+        case 'packages': bodyContent = renderPackagesView(); break;
+        case 'history': bodyContent = renderHistoryView(); break;
+        case 'settings': bodyContent = renderGeneralSettingsView(); break;
+        case 'home':
+        default: bodyContent = renderHomeView(); break;
+      }
+      root.innerHTML = renderHeader() + bodyContent + renderFooter() + renderToastAndConfirm();
+    }
+
+    state.settings = { ...state.settings, ...state.db.settings };
+    state.siteSettings = { ...DEFAULT_SITE_SETTINGS, ...(state.db.siteSettings || {}) };
+    applySiteSettings(state.siteSettings);
+    render();
+    initGoogleAuth();
+  </script>
+</body>
+</html>
