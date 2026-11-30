@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>أَوْج ⛰️ — منصة المسابقات الثقافية الجماعية</title>
   <meta name="description" content="القمة ما توصلها إلا بالتحدي! اجمع فريقك، اختر فئاتك المفضلة، ونازل خصومك الآن." />
-  <!-- وسوم المعاينة لواتساب وتيليقرام وديسكورد -->
+  <!-- وسوم المعاينة لواتساب وتيليقرام وديسكورد (Open Graph) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="أَوْج" />
   <meta property="og:title" content="أَوْج ⛰️ — منصة المسابقات الثقافية الجماعية" />
@@ -13,7 +13,8 @@
   <meta property="og:image" itemprop="image" content="https://sonyoussef2-del.github.io/Awj-Yama/awj22.jpg" />
   <meta property="og:image:secure_url" content="https://sonyoussef2-del.github.io/Awj-Yama/awj22.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
-  <!-- وسوم المعاينة لمنصة X -->
+  <meta property="og:image:alt" content="منصة أَوْج للمسابقات الثقافية الجماعية" />
+  <!-- وسوم المعاينة لمنصة X (تويتر) -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="أَوْج ⛰️ — منصة المسابقات الثقافية الجماعية" />
   <meta name="twitter:description" content="القمة ما توصلها إلا بالتحدي! اجمع فريقك، اختر فئاتك المفضلة، ونازل خصومك الآن." />
@@ -21,8 +22,6 @@
   <!-- أيقونة الموقع -->
   <link rel="icon" type="image/png" href="./logo.png" />
   <link rel="apple-touch-icon" href="./logo.png" />
-  <meta name="twitter:description" content="القمة ما توصلها إلا بالتحدي! اجمع فريقك، اختر فئاتك المفضلة، ونازل خصومك الآن." />
-  <meta name="twitter:image" content="https://sonyoussef2-del.github.io/Awj-Yama/awj22.jpg" />
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Supabase JS Client -->
@@ -305,12 +304,14 @@
     html[data-theme="light"] .text-white\/40 { color: #6B7280 !important; }
     html[data-theme="light"] .text-reseda { color: var(--accent-fern) !important; }
     html[data-theme="light"] input,
+    html[data-theme="light"] textarea,
     html[data-theme="light"] select {
       background-color: #FFFFFF !important;
       color: #111827 !important;
       border-color: color-mix(in srgb, var(--accent-reseda) 45%, transparent) !important;
     }
-    html[data-theme="light"] input::placeholder { color: #6B7280 !important; }
+    html[data-theme="light"] input::placeholder,
+    html[data-theme="light"] textarea::placeholder { color: #6B7280 !important; }
     html[data-theme="light"] .bg-fern,
     html[data-theme="light"] .bg-fern *,
     html[data-theme="light"] .bg-moss,
@@ -384,6 +385,7 @@
   <!-- 3) محرك اللعبة الرئيسي -->
   <script>
     const SITE_LOGO_SRC = './logo.png';
+    const RESET_QUESTIONS_CODE = 'AWJ';
     const SUPABASE_URL = 'https://zwqtzqfpvphsstznwwxl.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_GXaq9kb9icF8VzH4AlRJXA_MVSylABP';
 
@@ -402,12 +404,15 @@
       PREV_DB: 'yama_summit_db_v2',
       ACTIVE_GAME: 'yama_active_game_v1',
     };
+    const PAID_USERS_STORAGE_KEY = 'awj_paid_users_v1';
+
     const DEFAULT_SITE_SETTINGS = {
       theme: 'dark',
       accent: 'yama',
       fontSize: 'md',
       reduceMotion: false,
       tvMode: false,
+      autoWikiImages: true,
     };
     const SITE_ACCENT_OPTIONS = [
       { id: 'yama', name: 'أَوْج (الافتراضي)', swatch: '#477023' },
@@ -448,34 +453,40 @@
       { id: 'slate', name: 'فضي', hex: '#94A3B8', badgeBg: 'rgba(148, 163, 184, 0.24)', border: '#94A3B8' },
     ];
 
+    const COMMON_PACKAGE_FEATURES = [
+      'وصول لجميع الفئات بأسئلة متجددة بدون تكرار',
+      'تفعيل جميع الخواص المساعدة وحتى 6 فرق',
+      'رصيد دائم في حسابك مع حفظ ومزامنة السجل',
+    ];
+
     const PACKAGES_CATALOG = [
       {
         id: 'pack-1',
-        name: 'باقة لعبة واحدة',
+        name: 'باقة جولة واحدة',
         emoji: '🎯',
         games: 1,
         badge: 'جولة سريعة',
-        desc: 'مثالية لتجربة نزال واحد سريع مع الأصدقاء أو العائلة.',
-        features: ['نزال واحد كامل', 'كود تفعيل لاستعمال واحد فقط', 'وصول لجميع الفئات وحفظ السجل'],
+        desc: 'مثالية لنزال واحد سريع مع الأصدقاء أو العائلة.',
+        features: ['جولة واحدة كاملة', ...COMMON_PACKAGE_FEATURES],
       },
       {
         id: 'pack-3',
-        name: 'باقة 3 ألعاب',
+        name: 'باقة 3 جولات',
         emoji: '🔥',
         games: 3,
         badge: 'الأكثر طلباً',
         featured: true,
-        desc: 'مناسبة لسهرة كاملة من التحدي المتواصل بدون تكرار للأسئلة.',
-        features: ['3 نزالات كاملة', 'كود تفعيل لاستعمال واحد فقط', 'مزامنة السجل والأسئلة في حسابك'],
+        desc: 'مناسبة لسهرة كاملة من التحدي المتواصل.',
+        features: ['3 جولات كاملة', ...COMMON_PACKAGE_FEATURES],
       },
       {
         id: 'pack-5',
-        name: 'باقة 5 ألعاب',
+        name: 'باقة 5 جولات',
         emoji: '👑',
         games: 5,
         badge: 'أفضل قيمة',
         desc: 'للجلسات والديوانيات التي لا تتوقف عند جولة واحدة.',
-        features: ['5 نزالات كاملة', 'كود تفعيل لاستعمال واحد فقط', 'رصيد دائم في حسابك بدون تاريخ انتهاء'],
+        features: ['5 جولات كاملة', ...COMMON_PACKAGE_FEATURES],
       },
     ];
 
@@ -650,6 +661,8 @@
               points: pointsMap[diff],
               questionText: item.q,
               correctAnswer: item.a,
+              questionImage: item.qImg || item.img || '',
+              answerImage: item.aImg || '',
               verificationSource: item.src || cat.name,
               createdAt: '2026-11-22',
               verifiedAt: '2026-11-22',
@@ -672,7 +685,7 @@
         playedQuestionIds: [],
         lastGameQuestionIds: [],
         gameHistory: [],
-        settings: { timerSeconds: 30, deductionsEnabled: false, hostAdjustmentsEnabled: true },
+        settings: { timerSeconds: 30, deductionsEnabled: false, hostAdjustmentsEnabled: true, randomStartTeam: true },
         siteSettings: { ...DEFAULT_SITE_SETTINGS },
       };
     }
@@ -789,13 +802,14 @@
       user: null,
       cloudLoading: false,
       gamesBalance: null,
-      redemptions: [],
+      hasPaid: false,
       codeInput: '',
       redeemingCode: false,
       startingGame: false,
       view: 'home',
       setupStep: 1,
       gameTitle: '',
+      randomPlayersInput: '',
       selectedCategorySlugs: [],
       categorySearch: '',
       categoryGroupFilter: 'all',
@@ -803,7 +817,7 @@
         { id: 't1', name: 'الفريق الأول', members: '', emoji: '🦁', paletteIndex: 0, score: 0, selectedLifelines: [] },
         { id: 't2', name: 'الفريق الثاني', members: '', emoji: '🐺', paletteIndex: 1, score: 0, selectedLifelines: [] },
       ],
-      settings: { timerSeconds: 30, deductionsEnabled: false, hostAdjustmentsEnabled: true },
+      settings: { timerSeconds: 30, deductionsEnabled: false, hostAdjustmentsEnabled: true, randomStartTeam: true },
       siteSettings: { ...DEFAULT_SITE_SETTINGS },
       game: null,
       activeQuestion: null,
@@ -815,6 +829,36 @@
     let timerIntervalId = null;
     let toastTimeoutId = null;
     let lastSyncedUserId = null;
+
+    function markUserAsPaidLocal(userId) {
+      if (!userId) return;
+      try {
+        const list = JSON.parse(localStorage.getItem(PAID_USERS_STORAGE_KEY) || '[]');
+        if (Array.isArray(list) && !list.includes(userId)) {
+          list.push(userId);
+          localStorage.setItem(PAID_USERS_STORAGE_KEY, JSON.stringify(list));
+        }
+      } catch (err) {}
+    }
+
+    function isUserPaidLocal(userId) {
+      if (!userId) return false;
+      try {
+        const list = JSON.parse(localStorage.getItem(PAID_USERS_STORAGE_KEY) || '[]');
+        return Array.isArray(list) && list.includes(userId);
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function isCurrentGameFreeTrial() {
+      if (!supabaseClient || !state.user) return false;
+      if (state.hasPaid || isUserPaidLocal(state.user.id)) return false;
+      if ((state.gamesBalance ?? 0) > 1) return false;
+      if ((state.db.playedQuestionIds || []).length > 0) return false;
+      if ((state.db.gameHistory || []).length > 0) return false;
+      return true;
+    }
 
     async function loadCloudUserData(user) {
       if (!supabaseClient || !user) return;
@@ -838,15 +882,12 @@
         if (!histErr && Array.isArray(histRows)) {
           state.db.gameHistory = histRows.map((r) => r.record).filter(Boolean);
         }
-        const { data: redRows, error: redErr } = await supabaseClient
-          .from('code_redemptions')
-          .select('code, package_name, games_added, redeemed_at')
-          .eq('user_id', user.id)
-          .order('redeemed_at', { ascending: false })
-          .limit(30);
-        if (!redErr && Array.isArray(redRows)) {
-          state.redemptions = redRows;
-        }
+        state.hasPaid =
+          Boolean(profile?.has_paid) ||
+          isUserPaidLocal(user.id) ||
+          (state.gamesBalance ?? 0) > 1 ||
+          (state.db.playedQuestionIds || []).length > 0 ||
+          (state.db.gameHistory || []).length > 0;
         saveDatabase(state.db);
       } catch (err) {
         console.error(err);
@@ -891,6 +932,8 @@
         if (error) { showToast('تعذر التحقق من الكود. تأكد من تنفيذ كود SQL في Supabase.', 'error'); return; }
         if (data && data.success) {
           state.gamesBalance = Number(data.new_balance ?? state.gamesBalance);
+          state.hasPaid = true;
+          markUserAsPaidLocal(state.user.id);
           state.codeInput = '';
           showToast(data.message || 'تم تفعيل الباقة بنجاح!', 'success');
           await loadCloudUserData(state.user);
@@ -927,7 +970,7 @@
           } else if (!nextUser && event === 'SIGNED_OUT') {
             lastSyncedUserId = null;
             state.gamesBalance = null;
-            state.redemptions = [];
+            state.hasPaid = false;
             state.db.gameHistory = [];
             state.db.playedQuestionIds = [];
             state.db.lastGameQuestionIds = [];
@@ -983,11 +1026,36 @@
       toastTimeoutId = setTimeout(() => { state.toast = null; render(); }, 4000);
     }
 
-    function openConfirm(title, message, confirmLabel, onConfirm, cancelLabel = 'إلغاء') {
-      state.confirmDialog = { title, message, confirmLabel, onConfirm, cancelLabel };
+    function openConfirm(title, message, confirmLabel, onConfirm, cancelLabel = 'إلغاء', requiredCode = '') {
+      state.confirmDialog = {
+        title,
+        message,
+        confirmLabel,
+        onConfirm,
+        cancelLabel,
+        requiredCode: String(requiredCode || '').trim(),
+        typedCode: '',
+      };
       render();
     }
     function closeConfirm() { state.confirmDialog = null; render(); }
+
+    function updateConfirmCodeInput(val) {
+      if (!state.confirmDialog) return;
+      state.confirmDialog.typedCode = val;
+      const btn = document.getElementById('confirm-dialog-submit-btn');
+      if (!btn) return;
+      const isMatch = val.trim().toUpperCase() === state.confirmDialog.requiredCode.toUpperCase();
+      btn.disabled = !isMatch;
+    }
+
+    function submitConfirmDialog() {
+      if (!state.confirmDialog) return;
+      const req = state.confirmDialog.requiredCode;
+      if (req && state.confirmDialog.typedCode.trim().toUpperCase() !== req.toUpperCase()) return;
+      state.confirmDialog.onConfirm();
+    }
+
     function isInActiveRound() { return Boolean(state.game && !state.game.endedAt && (state.view === 'board' || state.view === 'question')); }
 
     function handleNavClick(targetView) {
@@ -1026,13 +1094,50 @@
       return arr;
     }
 
+    /* ===== ميزة تقسيم اللاعبين عشوائياً على الفرق ===== */
+    function parsePlayerNames(raw) {
+      const text = String(raw || '').trim();
+      if (!text) return [];
+      const hasDelimiter = /[\n،,]/.test(text);
+      const parts = hasDelimiter ? text.split(/[\n،,]+/) : text.split(/\s+/);
+      return parts.map((p) => p.trim()).filter(Boolean);
+    }
+
+    function distributePlayersRandomly() {
+      const players = parsePlayerNames(state.randomPlayersInput);
+      const teamCount = state.teams.length;
+      if (players.length < 2) {
+        showToast('اكتب اسمين على الأقل لتقسيم اللاعبين على الفرق.', 'error');
+        return;
+      }
+      const shuffledPlayers = shuffleArray(players);
+      const buckets = Array.from({ length: teamCount }, () => []);
+      const teamOrder = shuffleArray(state.teams.map((_, i) => i));
+
+      shuffledPlayers.forEach((name, idx) => {
+        buckets[teamOrder[idx % teamCount]].push(name);
+      });
+
+      state.teams.forEach((team, idx) => {
+        team.members = buckets[idx].join('، ');
+      });
+
+      const countsText = buckets.map((b) => b.length).join(' ، ');
+      showToast(`🎲 تم تقسيم ${players.length} لاعبين عشوائياً على ${teamCount} فرق (${countsText})!`, 'success');
+    }
+
+    function clearRandomPlayersInput() {
+      state.randomPlayersInput = '';
+      render();
+    }
+
     async function startNewGame() {
       if (state.startingGame) return;
       if (supabaseClient) {
         if (!state.user) {
           openConfirm(
             'تسجيل الدخول مطلوب لبدء النزال',
-            'سجّل دخولك بحساب Google للحصول على لعبة مجانية ترحيبية وحفظ رصيد باقاتك وسجل نزالاتك.',
+            'سجّل دخولك بحساب Google للحصول على جولة مجانية ترحيبية وحفظ رصيد باقاتك وسجل نزالاتك.',
             'دخول بقوقل الآن',
             () => { closeConfirm(); signInWithGoogle(); },
             'لاحقاً'
@@ -1041,8 +1146,8 @@
         }
         if ((state.gamesBalance ?? 0) <= 0) {
           openConfirm(
-            'نفد رصيد ألعابك 🎟️',
-            'ليس لديك ألعاب متبقية في رصيدك حالياً. انتقل إلى صفحة الباقات وأدخل كود شحن لإضافة ألعاب جديدة فوراً.',
+            'نفد رصيد جولاتك 🎟️',
+            'ليس لديك جولات متبقية في رصيدك حالياً. انتقل إلى صفحة الباقات وأدخل كود شحن لإضافة جولات جديدة فوراً.',
             'الانتقال لشحن كود',
             () => { closeConfirm(); navigateTo('packages'); },
             'إلغاء'
@@ -1066,6 +1171,8 @@
         showToast('تعذر العثور على الفئات المختارة.', 'error');
         return;
       }
+
+      const isFreeTrialGame = isCurrentGameFreeTrial();
 
       if (supabaseClient && state.user) {
         state.startingGame = true;
@@ -1097,17 +1204,21 @@
         for (const diff of ['easy', 'medium', 'hard']) {
           const pts = diff === 'easy' ? 200 : diff === 'medium' ? 400 : 600;
           const allDiffPool = catQuestions.filter((q) => q.difficulty === diff && !usedQuestionIds.has(q.id));
-          let unseenPool = shuffleArray(allDiffPool.filter((q) => !playedSet.has(q.id)));
-          const picked = [];
-          while (picked.length < 2 && unseenPool.length > 0) picked.push(unseenPool.shift());
-          if (picked.length < 2 && allDiffPool.length > 0) {
-            const pickedIdsInBucket = new Set(picked.map((q) => q.id));
-            allDiffPool.forEach((q) => playedSet.delete(q.id));
-            const recycledPool = [
-              ...shuffleArray(allDiffPool.filter((q) => !pickedIdsInBucket.has(q.id) && !lastGameSet.has(q.id))),
-              ...shuffleArray(allDiffPool.filter((q) => !pickedIdsInBucket.has(q.id) && lastGameSet.has(q.id))),
-            ];
-            while (picked.length < 2 && recycledPool.length > 0) picked.push(recycledPool.shift());
+          let picked = [];
+          if (isFreeTrialGame) {
+            picked = allDiffPool.slice(0, 2);
+          } else {
+            let unseenPool = shuffleArray(allDiffPool.filter((q) => !playedSet.has(q.id)));
+            while (picked.length < 2 && unseenPool.length > 0) picked.push(unseenPool.shift());
+            if (picked.length < 2 && allDiffPool.length > 0) {
+              const pickedIdsInBucket = new Set(picked.map((q) => q.id));
+              allDiffPool.forEach((q) => playedSet.delete(q.id));
+              const recycledPool = [
+                ...shuffleArray(allDiffPool.filter((q) => !pickedIdsInBucket.has(q.id) && !lastGameSet.has(q.id))),
+                ...shuffleArray(allDiffPool.filter((q) => !pickedIdsInBucket.has(q.id) && lastGameSet.has(q.id))),
+              ];
+              while (picked.length < 2 && recycledPool.length > 0) picked.push(recycledPool.shift());
+            }
           }
           picked.forEach((qObj, slot) => {
             usedQuestionIds.add(qObj.id);
@@ -1143,6 +1254,10 @@
         usedLifelines: { double: false, block: false, call: false, twoAnswers: false },
       }));
 
+      const startingTeamIndex = state.settings.randomStartTeam
+        ? Math.floor(Math.random() * freshTeams.length)
+        : 0;
+
       state.game = {
         id: `game-${Date.now()}`,
         title: (state.gameTitle || '').trim(),
@@ -1151,7 +1266,7 @@
         categories: selectedCats,
         tiles,
         teams: freshTeams,
-        currentTurnTeamIndex: 0,
+        currentTurnTeamIndex: startingTeamIndex,
         pendingDoubleTeamId: null,
         settings: { ...state.settings },
         events: [],
@@ -1160,6 +1275,11 @@
       state.activeQuestion = null;
       saveActiveGameSession();
       navigateTo('board');
+
+      if (state.settings.randomStartTeam && freshTeams[startingTeamIndex]) {
+        const starter = freshTeams[startingTeamIndex];
+        showToast(`🎲 القرعة اختارت: ${starter.emoji} ${starter.name} ليبدأ النزال!`, 'success');
+      }
     }
 
     function setTurnToTeam(teamIndex) {
@@ -1221,6 +1341,7 @@
         points: tile.points,
         question: tile.question,
         answerRevealed: false,
+        wikiImage: null,
         timeLeft: timerSec === 'unlimited' ? null : Number(timerSec),
         paused: false,
         locked: false,
@@ -1308,12 +1429,103 @@
     function stopQuestionTimer() { if (timerIntervalId) { clearInterval(timerIntervalId); timerIntervalId = null; } }
     function formatSeconds(sec) { if (sec === null || sec === undefined) return 'مفتوح'; return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
 
+    /* ===== محرك جلب صور الأجوبة القانونية من ويكيبيديا/ويكيميديا ===== */
+    const wikiImageCache = new Map();
+
+    function stripHtmlTags(html) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = String(html || '');
+      return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function extractWikiSearchTerm(answerText) {
+      const skipWords = new Set(['نعم', 'لا', 'صح', 'خطأ', 'صحيح', 'باطل', 'الأول', 'الثاني', 'الثالث']);
+      const cleaned = String(answerText || '')
+        .replace(/\(.*?\)|\[.*?\]/g, '')
+        .split(/[،,\/\-–—]/)[0]
+        .trim();
+      if (!cleaned || cleaned.length < 3 || skipWords.has(cleaned)) return '';
+      if (/^[\d\s.%+\-]+$/.test(cleaned)) return '';
+      if (cleaned.split(/\s+/).length > 4) return '';
+      return cleaned;
+    }
+
+    async function fetchVerifiedWikiImage(answerText) {
+      const term = extractWikiSearchTerm(answerText);
+      if (!term) return null;
+      if (wikiImageCache.has(term)) return wikiImageCache.get(term);
+
+      try {
+        const pageRes = await fetch(
+          `https://ar.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&titles=${encodeURIComponent(term)}&prop=pageimages|pageprops&piprop=thumbnail|name&pithumbsize=500`
+        );
+        const pageData = await pageRes.json();
+        const page = Object.values(pageData?.query?.pages || {})[0];
+
+        if (!page || page.missing !== undefined || page.pageprops?.disambiguation !== undefined) {
+          wikiImageCache.set(term, null);
+          return null;
+        }
+        const fileName = page.pageimage;
+        const thumbUrl = page.thumbnail?.source;
+        if (!fileName || !thumbUrl || /(disambig|ambox|commons-logo|symbol_question|edit-clear)/i.test(fileName)) {
+          wikiImageCache.set(term, null);
+          return null;
+        }
+
+        const infoRes = await fetch(
+          `https://ar.wikipedia.org/w/api.php?action=query&format=json&origin=*&titles=File:${encodeURIComponent(fileName)}&prop=imageinfo&iiprop=extmetadata|url`
+        );
+        const infoData = await infoRes.json();
+        const info = Object.values(infoData?.query?.pages || {})[0]?.imageinfo?.[0];
+        const meta = info?.extmetadata || {};
+
+        const isNonFree = String(meta.NonFree?.value || '').toLowerCase() === 'true';
+        const license = stripHtmlTags(meta.LicenseShortName?.value || '');
+        const isFreeLicense = /^(cc|public domain|pd|gfdl|bsd|mit|gpl|lgpl|المجال العام)/i.test(license);
+
+        if (isNonFree || !isFreeLicense) {
+          wikiImageCache.set(term, null);
+          return null;
+        }
+
+        const artistRaw = stripHtmlTags(meta.Artist?.value || '');
+        const artist = artistRaw.length > 45 ? `${artistRaw.slice(0, 45)}...` : artistRaw;
+        const sourceUrl = /^https:\/\//i.test(info?.descriptionurl || '')
+          ? info.descriptionurl
+          : `https://ar.wikipedia.org/wiki/${encodeURIComponent(page.title)}`;
+
+        const result = { src: thumbUrl, license, artist, sourceUrl };
+        wikiImageCache.set(term, result);
+        return result;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function loadAutoAnswerImage(tileId, answerText) {
+      const result = await fetchVerifiedWikiImage(answerText);
+      if (!result) return;
+      if (!state.activeQuestion || state.activeQuestion.tileId !== tileId) return;
+      state.activeQuestion.wikiImage = result;
+      saveActiveGameSession();
+      render();
+    }
+
     function revealQuestionAnswer() {
       if (!state.activeQuestion || state.activeQuestion.answerRevealed) return;
       state.activeQuestion.answerRevealed = true;
       state.activeQuestion.pickingBlockTarget = false;
       saveActiveGameSession();
       render();
+
+      if (
+        state.siteSettings.autoWikiImages !== false &&
+        !state.activeQuestion.question.answerImage &&
+        !state.activeQuestion.wikiImage
+      ) {
+        loadAutoAnswerImage(state.activeQuestion.tileId, state.activeQuestion.question.correctAnswer);
+      }
     }
 
     function scoreQuestion(winningTeamIdOrNull, isDeduction = false) {
@@ -1449,7 +1661,7 @@
 
       const authButtonHtml = user
         ? `<div class="flex items-center gap-1.5 sm:gap-2">
-            <button type="button" onclick="handleNavClick('packages')" title="رصيد ألعابك" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold bg-moss hover:bg-fern border border-reseda/60 text-white flex items-center gap-1.5 transition"><span>🎟️</span><span>${balanceDisplay}</span><span class="hidden sm:inline">${Number(balanceDisplay) === 1 ? 'لعبة' : 'ألعاب'}</span></button>
+            <button type="button" onclick="handleNavClick('packages')" title="رصيد جولاتك" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold bg-moss hover:bg-fern border border-reseda/60 text-white flex items-center gap-1.5 transition"><span>🎟️</span><span>${balanceDisplay}</span><span class="hidden sm:inline">${Number(balanceDisplay) === 1 ? 'جولة' : 'جولات'}</span></button>
             <div class="flex items-center gap-2 px-2 py-1.5 rounded-xl bg-pakistan border border-reseda/45">
               ${userAvatar ? `<img src="${escapeHtml(userAvatar)}" alt="${escapeHtml(userName)}" class="w-7 h-7 rounded-full object-cover border border-reseda/60 shrink-0" referrerpolicy="no-referrer" />` : `<span class="w-7 h-7 rounded-full bg-fern text-white text-xs font-bold flex items-center justify-center shrink-0">${escapeHtml(userName.charAt(0))}</span>`}
               <span class="text-xs font-bold text-white max-w-[85px] truncate hidden xl:inline">${escapeHtml(userName)}</span>
@@ -1519,8 +1731,8 @@
       const featuredCats = getGroupedCategories(state.db.categories).flatMap((g) => g.items.slice(0, 2)).slice(0, 12);
       return `
         <main class="flex-1">
-          <section class="relative overflow-hidden border-b border-reseda/20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+          <section class="relative overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-5 sm:pt-16 sm:pb-6">
               <div class="space-y-6 text-right max-w-4xl">
                 <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pakistan border border-reseda/45 text-xs sm:text-sm text-white/90"><span>⛰️</span><span>للجلسات والديوانيات • أسئلة مفتوحة وتحدي مباشر</span></div>
                 <h1 class="font-display-yama text-3xl sm:text-5xl lg:text-6xl text-white leading-tight">القمة ما توصلها إلا بالتحدي!</h1>
@@ -1539,7 +1751,7 @@
               </div>
             </div>
           </section>
-          <section class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12">
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-2 pb-12 sm:pt-3 sm:pb-16 space-y-12">
             <div class="card-surface p-6 sm:p-8"><h2 class="font-display-yama text-2xl sm:text-3xl mb-3">عن أَوْج ⛰️</h2><p class="text-white/80 text-base sm:text-lg leading-relaxed">منصة مسابقات جماعية عربية صُممت لتشعل حماس الجلسات العائلية والديوانيات. تعتمد على الأسلوب الكلاسيكي الحر مع خواص مساعدة حماسية، حيث يدير مقدّم النزال اللوحة ويكشف الإجابات ويمنح النقاط للفرق بسلاسة تامة وعلى أي شاشة.</p></div>
 
             <div class="space-y-6">
@@ -1572,11 +1784,11 @@
       return `
         <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
           <div class="flex flex-wrap items-center justify-between gap-4">
-            <div><h1 class="font-display-yama text-2xl sm:text-4xl">الباقات وشحن الأكواد 🎟️</h1><p class="text-sm text-white/70 mt-1">أدخل كود الباقة لإضافة رصيد ألعاب جديد فوراً إلى حسابك في أَوْج</p></div>
-            ${user ? `<div class="px-5 py-3 rounded-2xl bg-moss border border-reseda/70 flex items-center gap-3 shadow"><span class="text-2xl">🎟️</span><div><div class="text-[11px] text-white/75">رصيدك الحالي</div><div class="font-display-yama text-xl text-white">${balance} ${Number(balance) === 1 ? 'لعبة' : 'ألعاب'}</div></div></div>` : `<button type="button" onclick="signInWithGoogle()" class="px-5 py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition">سجّل دخولك بقوقل أولاً</button>`}
+            <div><h1 class="font-display-yama text-2xl sm:text-4xl">الباقات وشحن الأكواد 🎟️</h1><p class="text-sm text-white/70 mt-1">أدخل كود الباقة لإضافة رصيد جولات جديد فوراً إلى حسابك في أَوْج</p></div>
+            ${user ? `<div class="px-5 py-3 rounded-2xl bg-moss border border-reseda/70 flex items-center gap-3 shadow"><span class="text-2xl">🎟️</span><div><div class="text-[11px] text-white/75">رصيدك الحالي</div><div class="font-display-yama text-xl text-white">${balance} ${Number(balance) === 1 ? 'جولة' : 'جولات'}</div></div></div>` : `<button type="button" onclick="signInWithGoogle()" class="px-5 py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition">سجّل دخولك بقوقل أولاً</button>`}
           </div>
           <div class="card-surface p-6 sm:p-8 space-y-4 border-reseda/50">
-            <div class="space-y-1"><h2 class="font-display-yama text-xl sm:text-2xl">عندك كود باقة؟ فعّله الآن</h2><p class="text-xs sm:text-sm text-white/70">${user ? 'اكتب الكود في الخانة التالية واضغط تفعيل (كل كود صالح للاستخدام مرة واحدة فقط).' : 'يجب تسجيل الدخول بحساب Google أولاً حتى نضيف الألعاب إلى حسابك.'}</p></div>
+            <div class="space-y-1"><h2 class="font-display-yama text-xl sm:text-2xl">عندك كود باقة؟ فعّله الآن</h2><p class="text-xs sm:text-sm text-white/70">${user ? 'اكتب الكود في الخانة التالية واضغط تفعيل (كل كود صالح للاستخدام مرة واحدة فقط).' : 'يجب تسجيل الدخول بحساب Google أولاً حتى نضيف الجولات إلى حسابك.'}</p></div>
             <form onsubmit="event.preventDefault(); redeemPackageCode();" class="flex flex-col sm:flex-row gap-3">
               <input type="text" dir="ltr" value="${escapeHtml(state.codeInput)}" oninput="state.codeInput = this.value" placeholder="مثال: AWJ3-N4K8" ${!user || state.redeemingCode ? 'disabled' : ''} class="flex-1 px-4 py-3.5 rounded-xl bg-deepbg border border-reseda/50 text-white text-center sm:text-left font-bold tracking-widest uppercase placeholder-white/40 focus:outline-none focus:border-reseda disabled:opacity-50" />
               <button type="submit" ${!user || state.redeemingCode ? 'disabled' : ''} class="px-7 py-3.5 rounded-xl font-display-yama text-base bg-fern hover:bg-reseda border border-reseda/80 text-white shadow transition disabled:opacity-50">${state.redeemingCode ? 'جاري التحقق...' : 'تفعيل الكود ✓'}</button>
@@ -1585,10 +1797,9 @@
           <div class="space-y-4">
             <h2 class="font-display-yama text-xl sm:text-2xl">الباقات المتوفرة</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              ${PACKAGES_CATALOG.map((pkg) => `<div class="card-surface p-6 flex flex-col justify-between gap-5 ${pkg.featured ? 'border-2 border-reseda shadow-lg' : ''}"><div class="space-y-3"><div class="flex items-center justify-between gap-2"><span class="text-3xl">${pkg.emoji}</span><span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${pkg.featured ? 'bg-fern text-white' : 'bg-pakistan text-reseda border border-reseda/30'}">${pkg.badge}</span></div><h3 class="font-display-yama text-xl text-white">${pkg.name}</h3><div class="font-display-yama text-3xl text-reseda">${pkg.games} <span class="text-sm text-white/75">${pkg.games === 1 ? 'لعبة' : 'ألعاب'}</span></div><p class="text-xs text-white/75 leading-relaxed">${pkg.desc}</p><ul class="space-y-1.5 pt-2 border-t border-reseda/20 text-xs text-white/85">${pkg.features.map((f) => `<li class="flex items-center gap-1.5"><span class="text-reseda font-bold">✓</span><span>${f}</span></li>`).join('')}</ul></div><div class="text-[11px] text-center py-2 rounded-xl bg-pakistan/80 border border-reseda/25 text-white/70">تُفعّل عبر كود استعمال واحد بالأعلى</div></div>`).join('')}
+              ${PACKAGES_CATALOG.map((pkg) => `<div class="card-surface p-6 flex flex-col justify-between gap-5 ${pkg.featured ? 'border-2 border-reseda shadow-lg' : ''}"><div class="space-y-3"><div class="flex items-center justify-between gap-2"><span class="text-3xl">${pkg.emoji}</span><span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${pkg.featured ? 'bg-fern text-white' : 'bg-pakistan text-reseda border border-reseda/30'}">${pkg.badge}</span></div><h3 class="font-display-yama text-xl text-white">${pkg.name}</h3><div class="font-display-yama text-3xl text-reseda">${pkg.games} <span class="text-sm text-white/75">${pkg.games === 1 ? 'جولة' : 'جولات'}</span></div><p class="text-xs text-white/75 leading-relaxed">${pkg.desc}</p><ul class="space-y-1.5 pt-2 border-t border-reseda/20 text-xs text-white/85">${pkg.features.map((f) => `<li class="flex items-center gap-1.5"><span class="text-reseda font-bold">✓</span><span>${f}</span></li>`).join('')}</ul></div><div class="text-[11px] text-center py-2 rounded-xl bg-pakistan/80 border border-reseda/25 text-white/70">تُفعّل عبر كود استعمال واحد بالأعلى</div></div>`).join('')}
             </div>
           </div>
-          ${user ? `<div class="card-surface p-6 space-y-4"><h2 class="font-display-yama text-lg sm:text-xl">سجل الأكواد المفعّلة في حسابك</h2>${state.redemptions.length === 0 ? `<p class="text-xs sm:text-sm text-white/65">لم تقم بتفعيل أي كود بعد.</p>` : `<div class="space-y-2.5">${state.redemptions.map((r) => `<div class="p-3.5 rounded-xl bg-pakistan/80 border border-reseda/25 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"><div class="flex items-center gap-2.5"><span class="allow-select px-2.5 py-1 rounded-lg bg-deepbg border border-reseda/40 font-bold tracking-wider" dir="ltr">${escapeHtml(r.code)}</span><span class="font-bold text-white">${escapeHtml(r.package_name)}</span></div><div class="flex items-center gap-3"><span class="font-display-yama text-reseda">+${r.games_added} ${Number(r.games_added) === 1 ? 'لعبة' : 'ألعاب'}</span><span class="text-white/60 text-xs">${new Date(r.redeemed_at).toLocaleDateString('ar-SA')}</span></div></div>`).join('')}</div>`}</div>` : ''}
         </main>
       `;
     }
@@ -1716,6 +1927,26 @@
               <button type="button" ${count >= 6 ? 'disabled' : ''} onclick="addTeam()" class="px-3.5 py-2 rounded-xl text-sm font-bold border transition ${count >= 6 ? 'bg-pakistan/40 text-white/35 border-reseda/15 cursor-not-allowed' : 'bg-fern hover:bg-reseda text-white border-reseda/60'}">+ إضافة فريق</button>
             </div>
           </div>
+
+          <div class="card-surface p-5 space-y-3 border-reseda/50">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display-yama text-lg">🎲 تقسيم اللاعبين عشوائياً على الفرق</h3>
+                <p class="text-xs text-white/70">اكتب أسماء اللاعبين (كل اسم في سطر أو افصل بينهم بفاصلة أو مسافة) وسيتم توزيعهم بالتساوي على الـ ${count} فرق — وإذا كان العدد فردياً مثل 5 على فريقين يُقسّم 3 و 2.</p>
+              </div>
+            </div>
+            <textarea
+              rows="2"
+              oninput="state.randomPlayersInput = this.value"
+              placeholder="مثال: يوسف، خالد، عمر، سعد، فيصل"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-deepbg border border-reseda/45 text-white placeholder-white/40 focus:outline-none focus:border-reseda text-sm"
+            >${escapeHtml(state.randomPlayersInput || '')}</textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="distributePlayersRandomly()" class="px-5 py-2.5 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white shadow transition">🎲 قسّم اللاعبين عشوائياً</button>
+              <button type="button" onclick="clearRandomPlayersInput()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-pakistan hover:bg-moss border border-reseda/35 text-white/80 transition">مسح الحقل</button>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${state.teams.map((team, idx) => {
               const pal = TEAM_PALETTES[team.paletteIndex % TEAM_PALETTES.length];
@@ -1730,7 +1961,7 @@
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div><label class="block text-xs text-white/75 mb-1.5">اسم الفريق</label><input type="text" maxlength="32" value="${escapeHtml(team.name)}" oninput="updateTeamName('${team.id}', this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-deepbg border border-reseda/40 text-white focus:outline-none focus:border-reseda" /></div>
-                    <div><label class="block text-xs text-white/75 mb-1.5">أسماء أعضاء الفريق (اختياري)</label><input type="text" maxlength="90" value="${escapeHtml(team.members || '')}" oninput="updateTeamMembers('${team.id}', this.value)" placeholder="مثال: يوسف، خالد، عمر" class="w-full px-3.5 py-2.5 rounded-xl bg-deepbg border border-reseda/40 text-white placeholder-white/40 focus:outline-none focus:border-reseda" /></div>
+                    <div><label class="block text-xs text-white/75 mb-1.5">أسماء أعضاء الفريق (اختياري)</label><input type="text" maxlength="140" value="${escapeHtml(team.members || '')}" oninput="updateTeamMembers('${team.id}', this.value)" placeholder="مثال: يوسف، خالد، عمر" class="w-full px-3.5 py-2.5 rounded-xl bg-deepbg border border-reseda/40 text-white placeholder-white/40 focus:outline-none focus:border-reseda" /></div>
                   </div>
                   <div><div class="text-xs text-white/75 mb-1.5">اختر رمز الفريق</div><div class="flex flex-wrap gap-1.5">${TEAM_EMOJIS.map((em) => `<button type="button" onclick="updateTeamEmoji('${team.id}', '${em}')" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg border transition ${team.emoji === em ? 'bg-fern border-reseda scale-105' : 'bg-pakistan/80 border-reseda/25 hover:bg-moss'}">${em}</button>`).join('')}</div></div>
                   <div><div class="text-xs text-white/75 mb-2">لون الفريق (20 لوناً)</div><div class="grid grid-cols-4 sm:grid-cols-5 gap-1.5">${TEAM_PALETTES.map((p, pIdx) => `<button type="button" onclick="updateTeamPalette('${team.id}', ${pIdx})" class="px-2 py-1.5 rounded-xl text-[11px] font-bold border flex items-center gap-1.5 transition ${team.paletteIndex === pIdx ? 'bg-moss border-white text-white shadow scale-[1.03]' : 'bg-pakistan/75 border-reseda/25 text-white/80 hover:border-white/50'}" style="${team.paletteIndex === pIdx ? `box-shadow: 0 0 0 2px ${p.hex};` : ''}"><span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/40" style="background: ${p.hex};"></span><span class="truncate">${p.name}</span></button>`).join('')}</div></div>
@@ -1852,6 +2083,10 @@
             <div class="border-t border-reseda/25 pt-5 space-y-3">
               <h3 class="font-display-yama text-lg">خيارات إضافية</h3>
               <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/75 border border-reseda/30 cursor-pointer">
+                <div><div class="font-bold text-sm sm:text-base">🎲 اختيار الفريق الذي يبدأ عشوائياً</div><div class="text-xs text-white/70">تُجرى قرعة عشوائية تلقائية عند بدء النزال لتحديد صاحب الدور الأول</div></div>
+                <input type="checkbox" ${state.settings.randomStartTeam ? 'checked' : ''} onchange="setSettingField('randomStartTeam', this.checked)" class="w-5 h-5" />
+              </label>
+              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/75 border border-reseda/30 cursor-pointer">
                 <div><div class="font-bold text-sm sm:text-base">خصم النقاط عند الإجابة الخاطئة</div><div class="text-xs text-white/70">يتيح إجراءً صريحاً لخصم قيمة السؤال من الفريق</div></div>
                 <input type="checkbox" ${state.settings.deductionsEnabled ? 'checked' : ''} onchange="setSettingField('deductionsEnabled', this.checked)" class="w-5 h-5" />
               </label>
@@ -1876,7 +2111,7 @@
       const validCats = cats.length >= MIN_CATEGORIES_COUNT && cats.length <= MAX_CATEGORIES_COUNT;
       const timerLabel = state.settings.timerSeconds === 'unlimited' ? 'مفتوح' : `${state.settings.timerSeconds} ثانية`;
       const balanceVal = state.gamesBalance ?? 0;
-      const balanceText = state.user ? `${balanceVal} ${balanceVal === 1 ? 'لعبة متبقية' : 'ألعاب متبقية'}` : 'غير مسجّل دخول';
+      const balanceText = state.user ? `${balanceVal} ${balanceVal === 1 ? 'جولة متبقية' : 'جولات متبقية'}` : 'غير مسجّل دخول';
       const customTitle = (state.gameTitle || '').trim();
       return `
         <div class="space-y-6">
@@ -1904,6 +2139,7 @@
                 <div class="p-4 rounded-2xl bg-pakistan/70 border border-reseda/30 space-y-1 text-sm">
                   ${customTitle ? `<div><span class="text-white/65">اسم المسابقة:</span> <strong>${escapeHtml(customTitle)}</strong></div>` : ''}
                   <div><span class="text-white/65">مؤقت السؤال:</span> <strong>${timerLabel}</strong></div>
+                  <div><span class="text-white/65">الفريق البادئ:</span> <strong>${state.settings.randomStartTeam ? '🎲 اختيار عشوائي (قرعة)' : escapeHtml((state.teams[0]?.name || '').trim() || DEFAULT_TEAM_NAMES[0])}</strong></div>
                 </div>
               </div>
             </div>
@@ -2091,6 +2327,17 @@
                 : ''
             }
 
+            ${
+              aq.question.questionImage
+                ? `<div class="flex justify-center">
+                    <img src="${escapeHtml(aq.question.questionImage)}" alt="صورة السؤال"
+                      class="max-h-64 sm:max-h-72 rounded-2xl border border-reseda/40 shadow-lg object-contain bg-deepbg/50 cursor-zoom-in"
+                      onclick="window.open(this.src, '_blank')"
+                      onerror="this.parentElement.style.display='none'" />
+                  </div>`
+                : ''
+            }
+
             <h1 class="allow-select font-display-yama text-2xl sm:text-4xl text-white" style="line-height: 2.1;">${escapeHtml(aq.question.questionText)}</h1>
 
             ${
@@ -2100,6 +2347,27 @@
                     <div class="p-4 sm:p-5 rounded-2xl bg-moss/75 border border-reseda">
                       <div class="text-xs font-bold text-white/75 mb-1">الإجابة الصحيحة</div>
                       <div class="font-display-yama text-xl sm:text-2xl text-white" style="line-height: 1.8;">${escapeHtml(aq.question.correctAnswer)}</div>
+                      ${
+                        aq.question.answerImage
+                          ? `<div class="flex justify-center mt-3">
+                              <img src="${escapeHtml(aq.question.answerImage)}" alt="صورة الإجابة"
+                                class="max-h-56 rounded-xl border border-reseda/50 shadow object-contain bg-deepbg/40 cursor-zoom-in"
+                                onclick="window.open(this.src, '_blank')"
+                                onerror="this.parentElement.style.display='none'" />
+                            </div>`
+                          : aq.wikiImage
+                          ? `<div class="flex flex-col items-center gap-1.5 mt-3">
+                              <img src="${escapeHtml(aq.wikiImage.src)}" alt="${escapeHtml(aq.question.correctAnswer)}"
+                                class="max-h-56 rounded-xl border border-reseda/50 shadow object-contain bg-deepbg/40 cursor-zoom-in"
+                                onclick="window.open(this.src, '_blank')"
+                                onerror="this.parentElement.style.display='none'" />
+                              <a href="${escapeHtml(aq.wikiImage.sourceUrl)}" target="_blank" rel="noopener noreferrer"
+                                class="text-[10px] text-white/60 hover:text-white/90 underline transition">
+                                مصدر الصورة: ويكيميديا (${escapeHtml(aq.wikiImage.license)})${aq.wikiImage.artist ? ` • ${escapeHtml(aq.wikiImage.artist)}` : ''}
+                              </a>
+                            </div>`
+                          : ''
+                      }
                     </div>
                     <div class="pt-3 space-y-3">
                       <div class="font-display-yama text-lg sm:text-xl text-center">من يستحق النقاط؟</div>
@@ -2193,7 +2461,8 @@
             <input type="text" value="${escapeHtml(state.categorySearch)}" oninput="updateLibrarySearch(this.value)" placeholder="ابحث في الفئات..." class="flex-1 px-4 py-3 rounded-xl bg-pakistan border border-reseda/40 text-white placeholder-white/45 focus:outline-none focus:border-reseda" />
             <div class="flex flex-wrap gap-1.5">${groupTabs.map((tab) => `<button type="button" onclick="setCategoryGroupFilterPreserveScroll('${tab.id}')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 ${state.categoryGroupFilter === tab.id ? 'bg-fern border-reseda text-white' : 'bg-pakistan border-reseda/30 text-white/75 hover:text-white'}"><span>${tab.emoji}</span><span>${tab.label}</span></button>`).join('')}</div>
           </div>
-          ${groupedSections.length === 0 ? `<div class="card-surface p-10 text-center space-y-2"><div class="text-3xl">🔍</div><div class="font-display-yama text-lg">لا توجد فئات مطابقة لبحثك</div></div>` : `<div class="space-y-10">${groupedSections.map(({ group, items }) => `<section class="space-y-4">${renderGroupSectionHeader(group, items.length)}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${items.map((cat) => { const stats = getCategoryQuestionStats(cat.slug); return `<div class="card-surface p-5 flex flex-col justify-between gap-4"><div class="space-y-2"><div class="flex items-center justify-between"><span class="text-2xl">${cat.emoji}</span><span class="text-xs px-2.5 py-1 rounded-lg bg-pakistan border border-reseda/30 font-bold">${group.shortLabel}</span></div><h3 class="font-display-yama text-lg">${escapeHtml(cat.name)}</h3><p class="text-xs text-white/75 leading-relaxed">${escapeHtml(cat.desc)}</p></div><div class="flex items-center justify-between pt-2 border-t border-reseda/20 text-xs text-white/70"><span>سُئل <strong>${stats.played}</strong> / ${stats.total} • متبقٍ ${stats.remaining}</span><button type="button" onclick="quickSelectCategoryAndCreate('${cat.slug}')" class="font-bold text-reseda hover:text-white transition">اختيار ←</button></div></div>`; }).join('')}</div></section>`).join('')}</div>`}
+          ${groupedSections.length === 0 ? `<div class="card-surface p-10 text-center space-y-2"><div class="text-3xl">🔍</div><div class="font-display-yama text-lg">لا توجد فئات مطابقة لبحثك</div></div>` : `<div class="space-y-10">${groupedSections.map(({ group, items }) => `<section class="space-y-4">${renderGroupSectionHeader(group, items.length)}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${items.map((cat) => { const stats = getCategoryQuestionStats(cat.slug); return `<div class="card-surface p-5 flex flex-col justify-between gap-4"><div class="space-y-2"><div class="flex items-center justify-between"><span class="text-2xl">${cat.emoji}</span><span class="text-xs px-2.5 py-1 rounded-lg bg-pakistan border border-reseda/30 font-bold">${group.shortLabel}</span></div><h3 class="font-display-yama text-lg">${escapeHtml(cat.name)}</h3><p class="text-xs text-white/75 leading-relaxed">${escapeHtml(cat.desc)}</p></div><div class="flex items-center justify-between pt-2 border-t border-reseda/20 text-xs text-white/70"><span>سُئل <strong>${stats.played}</strong>
+            / ${stats.total} • متبقٍ ${stats.remaining}</span><button type="button" onclick="quickSelectCategoryAndCreate('${cat.slug}')" class="font-bold text-reseda hover:text-white transition">اختيار ←</button></div></div>`; }).join('')}</div></section>`).join('')}</div>`}
         </main>
       `;
     }
@@ -2278,6 +2547,7 @@
             </div>
             <div class="space-y-3 border-t border-reseda/25 pt-5">
               <h2 class="font-display-yama text-lg">تخصيصات العرض وتجربة الاستخدام</h2>
+              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/70 border border-reseda/25 cursor-pointer"><div><div class="font-bold text-sm">عرض صور توضيحية تلقائية للأجوبة (ويكيبيديا)</div><div class="text-xs text-white/70">يجلب صوراً مرخّصة حراً من ويكيميديا عند كشف الإجابة مع توثيق المصدر تلقائياً</div></div><input type="checkbox" ${cfg.autoWikiImages !== false ? 'checked' : ''} onchange="setSiteSettingField('autoWikiImages', this.checked)" class="w-5 h-5" /></label>
               <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/70 border border-reseda/25 cursor-pointer"><div><div class="font-bold text-sm">وضع الشاشات الكبيرة والتلفاز (TV Mode)</div><div class="text-xs text-white/70">توسيع عرض اللوحة لتناسب الشاشات الكبيرة</div></div><input type="checkbox" ${cfg.tvMode ? 'checked' : ''} onchange="setSiteSettingField('tvMode', this.checked)" class="w-5 h-5" /></label>
               <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/70 border border-reseda/25 cursor-pointer"><div><div class="font-bold text-sm">تقليل الحركات والأنيميشن</div><div class="text-xs text-white/70">إيقاف الانتقالات لسرعة أكبر</div></div><input type="checkbox" ${cfg.reduceMotion ? 'checked' : ''} onchange="setSiteSettingField('reduceMotion', this.checked)" class="w-5 h-5" /></label>
             </div>
@@ -2304,12 +2574,22 @@
       saveDatabase(state.db);
       showToast('تمت استعادة الإعدادات للافتراضي.', 'success');
     }
-    async function resetPlayedQuestionsHistory() {
-      state.db.playedQuestionIds = [];
-      state.db.lastGameQuestionIds = [];
-      saveDatabase(state.db);
-      await syncPlayedQuestionsToCloud();
-      showToast('تم تصفير سجل الأسئلة المستخدمة بنجاح.', 'success');
+    function resetPlayedQuestionsHistory() {
+      openConfirm(
+        'تصفير سجل الأسئلة المستخدمة؟',
+        `سيؤدي هذا إلى إعادة جميع الأسئلة كأنها لم تُلعب من قبل. للتأكيد اكتب الرمز (${RESET_QUESTIONS_CODE}) بالأسفل:`,
+        'نعم، تصفير السجل',
+        async () => {
+          state.db.playedQuestionIds = [];
+          state.db.lastGameQuestionIds = [];
+          saveDatabase(state.db);
+          await syncPlayedQuestionsToCloud();
+          closeConfirm();
+          showToast('تم تصفير سجل الأسئلة المستخدمة بنجاح.', 'success');
+        },
+        'إلغاء',
+        RESET_QUESTIONS_CODE
+      );
     }
 
     function renderFooter() {
@@ -2318,7 +2598,12 @@
 
     function renderToastAndConfirm() {
       const toastHtml = state.toast ? `<div class="fixed bottom-5 left-5 right-5 sm:right-auto sm:max-w-md z-50"><div class="px-4 py-3.5 rounded-2xl shadow-xl border text-sm font-bold flex items-center justify-between gap-3 ${state.toast.type === 'error' ? 'bg-red-950 border-red-500 text-red-100' : 'bg-moss border-reseda text-white'}"><span>${escapeHtml(state.toast.message)}</span><button type="button" onclick="state.toast = null; render();" class="text-xs opacity-80 hover:opacity-100">✕</button></div></div>` : '';
-      const confirmHtml = state.confirmDialog ? `<div onclick="if (event.target === this) closeConfirm();" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true"><div class="card-surface max-w-md w-full p-6 space-y-4 border-reseda"><h3 class="font-display-yama text-xl text-white">${escapeHtml(state.confirmDialog.title)}</h3><p class="text-sm text-white/80 leading-relaxed">${escapeHtml(state.confirmDialog.message)}</p><div class="flex items-center justify-end gap-2.5 pt-2"><button type="button" onclick="closeConfirm()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-pakistan hover:bg-moss border border-reseda/35">${escapeHtml(state.confirmDialog.cancelLabel || 'إلغاء')}</button><button type="button" onclick="state.confirmDialog.onConfirm()" class="px-5 py-2.5 rounded-xl text-sm font-display-yama bg-fern hover:bg-reseda border border-reseda/70 text-white">${escapeHtml(state.confirmDialog.confirmLabel)}</button></div></div></div>` : '';
+      const dlg = state.confirmDialog;
+      const needsCode = Boolean(dlg && dlg.requiredCode);
+      const isCodeMatched = !needsCode || dlg.typedCode.trim().toUpperCase() === dlg.requiredCode.toUpperCase();
+      const confirmHtml = dlg
+        ? `<div onclick="if (event.target === this) closeConfirm();" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true"><div class="card-surface max-w-md w-full p-6 space-y-4 border-reseda"><h3 class="font-display-yama text-xl text-white">${escapeHtml(dlg.title)}</h3><p class="text-sm text-white/80 leading-relaxed">${escapeHtml(dlg.message)}</p>${needsCode ? `<input type="text" dir="auto" autocomplete="off" value="${escapeHtml(dlg.typedCode)}" oninput="updateConfirmCodeInput(this.value)" onkeydown="if (event.key === 'Enter') submitConfirmDialog();" placeholder="اكتب الرمز هنا..." class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/50 text-white text-center font-bold tracking-widest placeholder-white/40 focus:outline-none focus:border-reseda" />` : ''}<div class="flex items-center justify-end gap-2.5 pt-2"><button type="button" onclick="closeConfirm()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-pakistan hover:bg-moss border border-reseda/35">${escapeHtml(dlg.cancelLabel || 'إلغاء')}</button><button id="confirm-dialog-submit-btn" type="button" ${!isCodeMatched ? 'disabled' : ''} onclick="submitConfirmDialog()" class="px-5 py-2.5 rounded-xl text-sm font-display-yama bg-fern hover:bg-reseda border border-reseda/70 text-white transition disabled:opacity-40 disabled:cursor-not-allowed">${escapeHtml(dlg.confirmLabel)}</button></div></div></div>`
+        : '';
       return toastHtml + confirmHtml;
     }
 
