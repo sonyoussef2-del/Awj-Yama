@@ -2630,19 +2630,24 @@
         desc: cat.desc,
       });
     }
+    const isImg = (v) => typeof v === 'string' && /^(https?:\/\/|\.\/|\/)/i.test(v.trim());
     const mapList = (arr) =>
-      arr.map(([q, a, altStr, exp]) => ({
-        q,
-        a,
-        alt: altStr ? altStr.split('|').map((s) => s.trim()).filter(Boolean) : [],
-        exp,
-        src: cat.src,
-      }));
+      arr.map(([q, a, third, exp]) => {
+        const thirdIsImg = isImg(third);
+        return {
+          q,
+          a,
+          qImg: thirdIsImg ? third.trim() : '',
+          alt: !thirdIsImg && third ? third.split('|').map((s) => s.trim()).filter(Boolean) : [],
+          exp: exp || '',
+          src: cat.src || '',
+        };
+      });
     AUTHORED_QUESTIONS_SOURCE[cat.slug] = {
       easy: mapList(cat.easy),
       medium: mapList(cat.medium),
       hard: mapList(cat.hard),
     };
   });
-  
+
 })();
