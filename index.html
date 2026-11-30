@@ -1855,7 +1855,7 @@
       const canProceed = count >= MIN_CATEGORIES_COUNT && count <= MAX_CATEGORIES_COUNT;
       const qTerm = state.categorySearch.trim().toLowerCase();
       const groupTabs = getCategoryGroupTabs();
-      const filtered = state.db.categories.filter((cat) => (state.categoryGroupFilter === 'all' || cat.group === state.categoryGroupFilter) && (!qTerm || cat.name.toLowerCase().includes(qTerm) || (cat.desc || '').toLowerCase().includes(qTerm)));
+      const filtered = state.db.categories.filter((cat) => (state.categoryGroupFilter === 'all' || cat.group === state.categoryGroupFilter) && (!qTerm || cat.name.toLowerCase().includes(qTerm)));
       const groupedSections = getGroupedCategories(filtered);
 
       return `
@@ -2263,7 +2263,7 @@
       });
     }
 
-    function renderQuestionScreenView() {
+   function renderQuestionScreenView() {
       if (!state.activeQuestion || !state.game) return renderGameBoardView();
       const aq = state.activeQuestion;
       const isUrgent = aq.timeLeft !== null && aq.timeLeft <= 5 && !aq.answerRevealed;
@@ -2331,7 +2331,7 @@
               aq.question.questionImage
                 ? `<div class="flex justify-center">
                     <img src="${escapeHtml(aq.question.questionImage)}" alt="صورة السؤال"
-                      class="max-h-64 sm:max-h-72 rounded-2xl border border-reseda/40 shadow-lg object-contain bg-deepbg/50 cursor-zoom-in"
+                      class="max-h-64 sm:max-h-72 rounded-2xl border border-reseda/40 shadow-lg object-contain bg-white/95 p-4 cursor-zoom-in"
                       onclick="window.open(this.src, '_blank')"
                       onerror="this.parentElement.style.display='none'" />
                   </div>`
@@ -2449,7 +2449,7 @@
     function renderCategoriesLibraryView() {
       const qTerm = state.categorySearch.trim().toLowerCase();
       const groupTabs = getCategoryGroupTabs();
-      const filtered = state.db.categories.filter((cat) => (state.categoryGroupFilter === 'all' || cat.group === state.categoryGroupFilter) && (!qTerm || cat.name.toLowerCase().includes(qTerm) || (cat.desc || '').toLowerCase().includes(qTerm)));
+      const filtered = state.db.categories.filter((cat) => (state.categoryGroupFilter === 'all' || cat.group === state.categoryGroupFilter) && (!qTerm || cat.name.toLowerCase().includes(qTerm)));
       const groupedSections = getGroupedCategories(filtered);
       return `
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
