@@ -163,7 +163,7 @@
       user-select: none;
       -webkit-user-select: none;
     }
-    input, textarea, [contenteditable="true"] {
+    input, textarea, select, [contenteditable="true"] {
       caret-color: var(--accent-reseda) !important;
       user-select: text !important;
       -webkit-user-select: text !important;
@@ -248,7 +248,7 @@
       box-shadow: none;
     }
 
-    /* ===== Light Mode (متوافق مع جميع ألوان الثيم) ===== */
+    /* ===== Light Mode ===== */
     html[data-theme="light"],
     html[data-theme="light"] body {
       background-color: color-mix(in srgb, var(--accent-reseda) 8%, #F8FAF7) !important;
@@ -350,13 +350,8 @@
       border-color: #ef4444 !important;
       color: #fca5a5 !important;
     }
-    @keyframes confettiFall {
-      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(240px) rotate(360deg); opacity: 0; }
-    }
-    .confetti-piece { animation: confettiFall 2.4s ease-out forwards; }
 
-    /* ===== شريط التمرير (يتغير لونه حسب الثيم) ===== */
+    /* ===== شريط التمرير ===== */
     ::-webkit-scrollbar { width: 9px; height: 9px; }
     ::-webkit-scrollbar-track { background: var(--bg-deep); }
     ::-webkit-scrollbar-thumb { background: var(--surface-moss); border-radius: 9999px; }
@@ -405,6 +400,7 @@
       DB: 'yama_summit_db_v3',
       PREV_DB: 'yama_summit_db_v2',
       ACTIVE_GAME: 'yama_active_game_v1',
+      SETUP_DRAFT: 'awj_setup_draft_v1',
     };
     const PAID_USERS_STORAGE_KEY = 'awj_paid_users_v1';
 
@@ -573,59 +569,39 @@
       return cat;
     }
 
-   function getCategorySubOrder(cat) {
+    function getCategorySubOrder(cat) {
       const s = (cat.slug || '').toLowerCase();
       const n = (cat.name || '').trim();
       const has = (...keys) => keys.some((k) => s.includes(k) || n.includes(k));
 
-      // ==================== 1) الدين والتاريخ الإسلامي ====================
       if (cat.group === 'religion') {
         if (has('who-am-i', 'من أنا')) return 260;
-
-        // القرآن وعلومه
         if (has('quran', 'القرآن', 'قرآن', 'تفسير', 'سور')) return 100;
-
-        // السيرة والأنبياء وأمهات المؤمنين
         if (has('seerah', 'السيرة', 'سيرة')) return 110;
         if (has('ghazwat', 'غزوات')) return 112;
         if (has('mothers', 'أمهات المؤمنين')) return 114;
         if (has('prophet', 'الأنبياء', 'أنبياء')) return 116;
-
-        // الصحابة والخلفاء والتابعون
         if (has('caliph', 'خلفاء', 'الراشد')) return 120;
         if (has('sahaba', 'صحابة', 'الصحابة', 'المبشر')) return 122;
         if (has('tabiun', 'تابعين', 'التابعين')) return 124;
-
-        // الحديث والعقيدة والفقه
         if (has('hadith', 'حديث', 'الحديث')) return 130;
         if (has('aqeedah', 'عقيدة', 'العقيدة')) return 132;
         if (has('fiqh', 'فقه', 'الفقه', 'عبادات')) return 134;
-
-        // الأذكار والأخلاق والمناسبات
         if (has('duaa', 'أذكار', 'أدعية')) return 140;
         if (has('ethics', 'أخلاق', 'الأخلاق')) return 142;
         if (has('months', 'أشهر', 'رمضان', 'الحج')) return 144;
-
-        // التاريخ الإسلامي والخلافة والمعالم
         if (has('islamic-history', 'التاريخ الإسلامي', 'تاريخ إسلامي')) return 150;
         if (has('ottoman', 'abbasid', 'خلافة', 'أموي', 'عباسي', 'أندلس')) return 152;
         if (has('معارك', 'فتوحات', 'مساجد', 'علماء')) return 154;
-
         return 190;
       }
 
-      // ==================== 2) الرياضة وكرة القدم ====================
       if (cat.group === 'sports') {
-        // فئة من أنا في نهاية القسم الكروي
         if (has('who-am-i', 'من أنا')) return 225;
-
-        // استثناء الملاعب والمدربين والقوانين أولاً حتى لا تختلط بالأندية
         if (has('manager', 'coach', 'مدرب')) return 205;
         if (has('stadium', 'ملاعب', 'ملعب')) return 210;
         if (has('referee', 'تحكيم', 'قوانين')) return 212;
         if (has('legend', 'ballon', 'أساطير', 'ذهبية', 'هداف')) return 202;
-
-        // الكرة السعودية: المنتخب ثم الدوري ثم الأندية السعودية متتالية
         if (has('saudi-national', 'المنتخب السعودي')) return 101;
         if (has('saudi-league', 'الدوري السعودي', 'روشن')) return 102;
         if (has('hilal', 'الهلال')) return 111;
@@ -638,16 +614,12 @@
         if (has('fateh', 'الفتح')) return 118;
         if (has('qadsiah', 'القادسية')) return 119;
         if (has('saudi', 'السعودي')) return 120;
-
-        // الدوريات الأوروبية الكبرى معاً
         if (has('premier', 'الإنجليزي')) return 131;
         if (has('la-liga', 'الإسباني')) return 132;
         if (has('serie-a', 'الإيطالي')) return 133;
         if (has('bundesliga', 'الألماني')) return 134;
         if (has('ligue-1', 'الفرنسي')) return 135;
         if (has('الدوري', 'league')) return 138;
-
-        // الأندية الأوروبية مرتبة حسب الدوري (إسبانيا ← إنجلترا ← إيطاليا ← ألمانيا/فرنسا)
         if (has('real-madrid', 'ريال مدريد')) return 141;
         if (has('barcelona', 'برشلونة')) return 142;
         if (has('atletico', 'أتلتيكو')) return 143;
@@ -664,8 +636,6 @@
         if (has('bayern', 'بايرن')) return 160;
         if (has('dortmund', 'دورتموند')) return 161;
         if (has('psg', 'باريس')) return 162;
-
-        // البطولات الكبرى (عالمية ← أوروبية ← قارية وعربية)
         if (has('world-cup', 'كأس العالم', 'المونديال')) return 171;
         if (has('champions', 'أبطال أوروبا')) return 172;
         if (has('euro', 'يورو')) return 173;
@@ -673,45 +643,31 @@
         if (has('asian', 'آسيا')) return 175;
         if (has('afcon', 'الأفريقية', 'العربية')) return 176;
         if (has('كأس', 'بطولات')) return 178;
-
-        // كرة القدم العامة
         if (has('football', 'soccer', 'كرة القدم', 'كروي')) return 215;
-
-        // الرياضات الأخرى مرتبة معاً
         if (has('basketball', 'nba', 'السلة')) return 241;
         if (has('tennis', 'تنس', 'التنس')) return 245;
         if (has('boxing', 'ufc', 'ملاكمة', 'قتالية', 'wwe', 'مصارعة')) return 250;
         if (has('f1', 'formula', 'فورمولا')) return 255;
         if (has('olympic', 'أولمبي')) return 260;
         if (has('chess', 'شطرنج', 'الشطرنج')) return 265;
-
         return 290;
       }
 
-      // ==================== 3) ألعاب الفيديو ====================
       if (cat.group === 'games') {
         if (has('who-am-i', 'من أنا')) return 270;
-
-        // ألعاب الجلسات والساندبوكس
         if (has('minecraft', 'ماينكرافت')) return 101;
         if (has('roblox', 'روبلوكس')) return 102;
         if (has('among', 'party', 'جلسات', 'فول')) return 104;
-
-        // نينتندو والمنصات الكلاسيكية
         if (has('mario', 'ماريو')) return 111;
         if (has('zelda', 'زيلدا')) return 112;
         if (has('pokemon', 'بوكيمون')) return 113;
         if (has('sonic', 'سونيك')) return 114;
         if (has('crash', 'كراش')) return 115;
-
-        // الباتل رويال والتصويب والحرب
         if (has('fortnite', 'فورتنايت')) return 121;
         if (has('pubg', 'ببجي')) return 122;
         if (has('باتل رويال')) return 123;
         if (has('cod', 'كول أوف ديوتي', 'ألعاب الحرب')) return 125;
         if (has('valorant', 'cs', 'كاونتر', 'التصويب', 'overwatch', 'apex')) return 127;
-
-        // ألعاب العالم المفتوح والآر بي جي
         if (has('gta', 'قراند')) return 141;
         if (has('rdr', 'ريد ديد')) return 142;
         if (has('العالم المفتوح')) return 143;
@@ -719,8 +675,6 @@
         if (has('skyrim', 'elderscrolls', 'سكايرم')) return 146;
         if (has('cyberpunk', 'سايبربانك')) return 147;
         if (has('assassins', 'أساسنز')) return 148;
-
-        // ألعاب القصة والأكشن والمغامرات
         if (has('god-of-war', 'قود أوف وار', 'إله الحرب')) return 161;
         if (has('last-of-us', 'لاست أوف أس')) return 162;
         if (has('uncharted', 'tomb', 'المغامرات')) return 163;
@@ -728,29 +682,19 @@
         if (has('final-fantasy', 'فاينل فانتسي')) return 165;
         if (has('spider', 'سبايدرمان')) return 166;
         if (has('ghost', 'تسوشيما')) return 167;
-
-        // ألعاب السولز والرعب
         if (has('elden', 'souls', 'سولز', 'sekiro', 'bloodborne')) return 181;
         if (has('resident', 'ريزدنت')) return 185;
         if (has('silent-hill', 'horror', 'رعب', 'fnaf')) return 187;
-
-        // ألعاب القتال والموبا والرياضة والسباقات
         if (has('street-fighter', 'tekken', 'mortal', 'القتال')) return 201;
         if (has('league', 'dota', 'الموبا')) return 205;
         if (has('fifa', 'ea-fc', 'كرة القدم')) return 210;
         if (has('racing', 'سباق', 'forza', 'need-for-speed')) return 212;
-
-        // الأجهزة وتاريخ الألعاب
         if (has('playstation', 'xbox', 'أجهزة الألعاب')) return 230;
-
         return 250;
       }
 
-      // ==================== 4) الأنمي والمانجا ====================
       if (cat.group === 'anime') {
         if (has('who-am-i', 'من أنا')) return 270;
-
-        // الأنميات الطويلة والكلاسيكية الكبرى
         if (has('one-piece', 'ون بيس')) return 101;
         if (has('naruto', 'ناروتو')) return 102;
         if (has('bleach', 'بليتش')) return 103;
@@ -758,8 +702,6 @@
         if (has('hunter', 'هانتر', 'القناص')) return 105;
         if (has('conan', 'كونان')) return 106;
         if (has('gintama', 'غينتاما')) return 107;
-
-        // الشونين الحديث والأكشن
         if (has('aot', 'attack', 'العمالقة')) return 121;
         if (has('jujutsu', 'جوجوتسو')) return 122;
         if (has('demon', 'قاتل الشياطين')) return 123;
@@ -767,8 +709,6 @@
         if (has('solo-leveling', 'سولو')) return 125;
         if (has('tokyo', 'طوكيو')) return 126;
         if (has('chainsaw', 'المنشار', 'black-clover', 'one-punch')) return 127;
-
-        // الغموض والنفسي والفانتازيا العميقة
         if (has('death-note', 'مذكرة الموت')) return 141;
         if (has('code-geass', 'كود غياس')) return 142;
         if (has('fullmetal', 'الكيميائي')) return 143;
@@ -777,70 +717,44 @@
         if (has('frieren', 'فريرين')) return 146;
         if (has('dr-stone', 'دكتور ستون')) return 147;
         if (has('evangelion', 'إيفانجليون', 'cowboy', 'كاوبوي')) return 148;
-
-        // الإيسيكاي
         if (has('re-zero', 'ري زيرو')) return 161;
         if (has('slime', 'isekai', 'إيسيكاي')) return 162;
-
-        // أنميات الرياضة
         if (has('blue-lock', 'بلو لوك')) return 181;
         if (has('haikyuu', 'هايكيو')) return 182;
         if (has('slam-dunk', 'سلام دانك')) return 183;
         if (has('kuroko', 'كوروكو', 'hajime', 'إيبو')) return 184;
-
-        // غيبلي وأنميات الطفولة
         if (has('ghibli', 'غيبلي')) return 201;
         if (has('captain', 'سبيستون', 'الطفولة')) return 205;
-
-        // المانجا والمانهوات
         if (has('berserk', 'بيرسيرك')) return 221;
         if (has('vinland', 'فينلاند')) return 222;
         if (has('vagabond', 'kingdom', 'مانجا')) return 223;
         if (has('manhwa', 'مانهوا')) return 225;
-
         return 250;
       }
 
-      // ==================== 5) الكرتون ====================
       if (cat.group === 'cartoons') {
         if (has('who-am-i', 'من أنا')) return 260;
-
-        // القنوات العامة
         if (has('cartoon-network', 'كارتون نيتوورك')) return 101;
         if (has('nickelodeon', 'نيكولودين')) return 102;
-
-        // أعمال كارتون نيتوورك معاً
         if (has('gumball', 'غامبول')) return 111;
         if (has('adventure-time', 'وقت المغامرة')) return 112;
         if (has('regular-show', 'العرض العادي')) return 113;
         if (has('ben-10', 'بن 10')) return 114;
         if (has('we-bare-bears', 'الدببة الثلاثة')) return 115;
         if (has('steven-universe', 'ستيفن')) return 116;
-
-        // أعمال نيكولودين وديزني التلفزيونية
         if (has('spongebob', 'سبونج بوب')) return 131;
         if (has('avatar', 'أفاتار')) return 132;
         if (has('gravity-falls', 'غرافيتي فولز')) return 133;
-
-        // الكلاسيكيات
         if (has('tom-and-jerry', 'توم وجيري')) return 151;
         if (has('looney', 'لوني تونز', 'scooby', 'سكوبي')) return 153;
-
-        // أفلام الرسوم المتحركة (ديزني وبيكسار)
         if (has('disney', 'ديزني')) return 171;
         if (has('pixar', 'بيكسار')) return 172;
-
         return 200;
       }
 
-      // ==================== 6) المسلسلات ====================
       if (cat.group === 'series') {
         if (has('who-am-i', 'من أنا')) return 260;
-
-        // عام
         if (has('general-tv-series', 'مسلسلات عامة')) return 101;
-
-        // المسلسلات العالمية (دراما وجريمة وإثارة)
         if (has('breaking-bad', 'بريكنغ باد')) return 111;
         if (has('better-call-saul', 'سول')) return 112;
         if (has('game-of-thrones', 'صراع العروش')) return 113;
@@ -852,30 +766,20 @@
         if (has('walking-dead', 'الموتى')) return 119;
         if (has('squid', 'الحبار')) return 120;
         if (has('dexter', 'ديكستر', 'sherlock', 'شيرلوك', 'dark', 'دارك', 'the-boys', 'lost')) return 122;
-
-        // الكوميديا العالمية
         if (has('friends', 'فريندز')) return 141;
         if (has('office', 'ذا أوفيس')) return 142;
         if (has('himym', 'قابلت أمكما', 'big-bang', 'بيغ بانغ')) return 143;
-
-        // المسلسلات العربية والخليجية
         if (has('tash', 'طاش')) return 161;
         if (has('bab-al-hara', 'باب الحارة')) return 162;
         if (has('شباب البومب', 'خليجي', 'عربي')) return 165;
-
         return 190;
       }
 
-      // ==================== 7) الثقافة والمنوعات ====================
       if (has('who-am-i', 'من أنا')) return 260;
-
-      // اللغة والأدب والأمثال أولاً (حتى لا تتداخل كلمة arab مع الجغرافيا)
       if (has('arabic-language', 'اللغة العربية', 'لغة')) return 191;
       if (has('poetry', 'الشعر', 'شعر')) return 193;
       if (has('proverb', 'أمثال', 'الأمثال')) return 195;
       if (has('literature', 'أدب', 'كتب', 'روايات')) return 197;
-
-      // السعودية ومناطقها الأربع وشركاتها متتالية
       if (has('saudi-history', 'تاريخ السعودية')) return 101;
       if (has('saudi-western', 'المنطقة الغربية')) return 102;
       if (has('saudi-eastern', 'المنطقة الشرقية')) return 103;
@@ -883,19 +787,13 @@
       if (has('saudi-northern', 'المنطقة الشمالية')) return 105;
       if (has('saudi-companies', 'شركات سعودية')) return 106;
       if (has('saudi', 'السعودية')) return 108;
-
-      // الخليج والعالم العربي والجغرافيا
       if (has('gulf', 'الخليج')) return 121;
       if (has('arab', 'العالم العربي', 'عربي')) return 122;
       if (has('flags', 'أعلام', 'capitals', 'عواصم')) return 124;
       if (has('geography', 'جغرافيا', 'دول')) return 126;
       if (has('wonders', 'عجائب', 'معالم')) return 128;
       if (has('rivers', 'أنهار', 'جبال', 'بحار')) return 130;
-
-      // التاريخ والحضارات
       if (has('history', 'تاريخ', 'حضارات', 'فراعنة')) return 145;
-
-      // العلوم والطبيعة والفضاء والطب والتقنية
       if (has('science', 'علوم', 'العلوم')) return 161;
       if (has('space', 'فضاء', 'فلك')) return 163;
       if (has('physics', 'فيزياء')) return 165;
@@ -908,22 +806,15 @@
       if (has('dinosaur', 'ديناصورات')) return 176;
       if (has('insect', 'حشرات', 'بحرية')) return 177;
       if (has('plant', 'نباتات')) return 178;
-
-      // السينما والسوشال ميديا والترند والمشاهير
       if (has('movies', 'cinema', 'سينما', 'أفلام')) return 211;
       if (has('marvel', 'dc', 'الأبطال الخارقون')) return 213;
       if (has('social-media', 'سوشال ميديا')) return 215;
       if (has('internet-trends', 'ترند')) return 216;
       if (has('celebrities', 'مشاهير')) return 217;
-
-      // الطعام والسيارات والأعمال
       if (has('food', 'طعام', 'أكلات', 'مطبخ')) return 231;
       if (has('cars', 'motors', 'سيارات')) return 233;
       if (has('brands', 'economy', 'العلامات التجارية', 'اقتصاد')) return 235;
-
-      // الألغاز والذكاء
       if (has('riddles', 'logic', 'ألغاز', 'ذكاء')) return 250;
-
       return 240;
     }
 
@@ -993,6 +884,7 @@
         questions,
         playedQuestionIds: [],
         lastGameQuestionIds: [],
+        favoriteCategorySlugs: [],
         gameHistory: [],
         settings: { timerSeconds: 30, deductionsEnabled: false, hostAdjustmentsEnabled: true, randomStartTeam: true },
         siteSettings: { ...DEFAULT_SITE_SETTINGS },
@@ -1021,6 +913,7 @@
           questions: mergedQuestions,
           playedQuestionIds: Array.isArray(parsed.playedQuestionIds) ? parsed.playedQuestionIds : [],
           lastGameQuestionIds: Array.isArray(parsed.lastGameQuestionIds) ? parsed.lastGameQuestionIds : [],
+          favoriteCategorySlugs: Array.isArray(parsed.favoriteCategorySlugs) ? parsed.favoriteCategorySlugs : [],
           gameHistory: Array.isArray(parsed.gameHistory) ? parsed.gameHistory : [],
           settings: { ...fresh.settings, ...(parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {}) },
           siteSettings: { ...DEFAULT_SITE_SETTINGS, ...(parsed.siteSettings && typeof parsed.siteSettings === 'object' ? parsed.siteSettings : {}) },
@@ -1048,12 +941,70 @@
         localStorage.setItem(STORAGE_KEYS.DB, JSON.stringify({
           playedQuestionIds: Array.isArray(db.playedQuestionIds) ? db.playedQuestionIds : [],
           lastGameQuestionIds: Array.isArray(db.lastGameQuestionIds) ? db.lastGameQuestionIds : [],
+          favoriteCategorySlugs: Array.isArray(db.favoriteCategorySlugs) ? db.favoriteCategorySlugs : [],
           gameHistory: Array.isArray(db.gameHistory) ? db.gameHistory : [],
           settings: db.settings || {},
           siteSettings: db.siteSettings || { ...DEFAULT_SITE_SETTINGS },
           customQuestions: (db.questions || []).filter((q) => q.isCustom),
         }));
       } catch (err) {}
+    }
+/* ===== 1) حفظ واستعادة مسودة إعداد النزال تلقائياً ===== */
+    function saveSetupDraft() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETUP_DRAFT, JSON.stringify({
+          setupStep: state.setupStep,
+          gameTitle: state.gameTitle,
+          randomPlayersInput: state.randomPlayersInput,
+          selectedCategorySlugs: state.selectedCategorySlugs,
+          randomPickCount: state.randomPickCount,
+          teams: state.teams,
+          settings: state.settings,
+          savedAt: Date.now(),
+        }));
+      } catch (err) {}
+    }
+
+    function restoreSetupDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SETUP_DRAFT);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+        const validSlugs = new Set((state.db.categories || []).map((c) => c.slug));
+
+        if (Array.isArray(parsed.selectedCategorySlugs)) {
+          state.selectedCategorySlugs = parsed.selectedCategorySlugs
+            .filter((s) => validSlugs.has(s))
+            .slice(0, MAX_CATEGORIES_COUNT);
+        }
+        if (typeof parsed.gameTitle === 'string') state.gameTitle = parsed.gameTitle;
+        if (typeof parsed.randomPlayersInput === 'string') state.randomPlayersInput = parsed.randomPlayersInput;
+        if (Number.isInteger(parsed.randomPickCount) && parsed.randomPickCount >= 1 && parsed.randomPickCount <= MAX_CATEGORIES_COUNT) {
+          state.randomPickCount = parsed.randomPickCount;
+        }
+        if (Array.isArray(parsed.teams) && parsed.teams.length >= 2 && parsed.teams.length <= 6) {
+          state.teams = parsed.teams.map((t, i) => ({
+            id: t.id || `t${i + 1}`,
+            name: typeof t.name === 'string' ? t.name : DEFAULT_TEAM_NAMES[i],
+            members: typeof t.members === 'string' ? t.members : '',
+            emoji: t.emoji || TEAM_EMOJIS[i % TEAM_EMOJIS.length],
+            paletteIndex: Number.isInteger(t.paletteIndex) ? t.paletteIndex : i % TEAM_PALETTES.length,
+            score: 0,
+            selectedLifelines: Array.isArray(t.selectedLifelines) ? t.selectedLifelines : [],
+          }));
+        }
+        if (parsed.settings && typeof parsed.settings === 'object') {
+          state.settings = { ...state.settings, ...parsed.settings };
+        }
+        if (Number.isInteger(parsed.setupStep) && parsed.setupStep >= 1 && parsed.setupStep <= 4) {
+          state.setupStep = parsed.setupStep;
+        }
+      } catch (err) {}
+    }
+
+    function clearSetupDraft() {
+      try { localStorage.removeItem(STORAGE_KEYS.SETUP_DRAFT); } catch (err) {}
     }
 
     function saveActiveGameSession() {
@@ -1104,6 +1055,7 @@
         .replace(/"/g, '\x26quot;')
         .replace(/'/g, '\x26#39;');
     }
+
     const initialDb = loadDatabase();
     const state = {
       db: initialDb,
@@ -1119,6 +1071,7 @@
       gameTitle: '',
       randomPlayersInput: '',
       selectedCategorySlugs: [],
+      randomPickCount: 6,
       categorySearch: '',
       categoryGroupFilter: 'all',
       resetSearch: '',
@@ -1298,6 +1251,7 @@
       if (window.location.protocol === 'file:') { showToast('شغّل الموقع عبر Live Server أو سيرفر محلي (localhost) لتفعيل الدخول بقوقل.', 'error'); return; }
       const startLogin = async () => {
         state.confirmDialog = null;
+        saveSetupDraft();
         saveActiveGameSession();
         const { error } = await supabaseClient.auth.signInWithOAuth({
           provider: 'google',
@@ -1418,6 +1372,79 @@
       return arr;
     }
 
+    /* ===== ميزة المفضلة (⭐) ===== */
+    function isFavoriteCategory(slug) {
+      return Array.isArray(state.db.favoriteCategorySlugs) && state.db.favoriteCategorySlugs.includes(slug);
+    }
+
+    function toggleFavoriteCategory(slug, ev) {
+      if (ev) {
+        ev.stopPropagation();
+        ev.preventDefault();
+      }
+      if (!Array.isArray(state.db.favoriteCategorySlugs)) state.db.favoriteCategorySlugs = [];
+      const idx = state.db.favoriteCategorySlugs.indexOf(slug);
+      if (idx >= 0) {
+        state.db.favoriteCategorySlugs.splice(idx, 1);
+      } else {
+        state.db.favoriteCategorySlugs.push(slug);
+      }
+      saveDatabase(state.db);
+      preserveScrollRun(() => {});
+    }
+
+    /* ===== ميزة التشكيلة العشوائية (1 إلى 6 فئات) ===== */
+    function setRandomPickCount(num) {
+      const clamped = Math.max(MIN_CATEGORIES_COUNT, Math.min(MAX_CATEGORIES_COUNT, Number(num) || 6));
+      preserveScrollRun(() => {
+        state.randomPickCount = clamped;
+        saveSetupDraft();
+      });
+    }
+
+    function pickRandomCategoriesPreserveScroll() {
+      const targetCount = Math.max(MIN_CATEGORIES_COUNT, Math.min(MAX_CATEGORIES_COUNT, Number(state.randomPickCount) || 6));
+      let pool = state.db.categories.filter((cat) => {
+        if (state.categoryGroupFilter === 'favorites') return isFavoriteCategory(cat.slug);
+        if (state.categoryGroupFilter !== 'all') return cat.group === state.categoryGroupFilter;
+        return true;
+      });
+      if (pool.length < targetCount) pool = [...state.db.categories];
+
+      const freshPool = pool.filter((c) => !isCategoryExhausted(c.slug));
+      const sourcePool = freshPool.length >= targetCount ? freshPool : pool;
+
+      let picked = [];
+      if (state.categoryGroupFilter === 'all') {
+        const byGroup = new Map();
+        for (const c of shuffleArray(sourcePool)) {
+          if (!byGroup.has(c.group)) byGroup.set(c.group, []);
+          byGroup.get(c.group).push(c);
+        }
+        const groupKeys = shuffleArray(Array.from(byGroup.keys()));
+        while (picked.length < targetCount && groupKeys.some((k) => byGroup.get(k).length > 0)) {
+          for (const k of groupKeys) {
+            if (picked.length >= targetCount) break;
+            const list = byGroup.get(k);
+            if (list && list.length > 0) picked.push(list.shift());
+          }
+        }
+      } else {
+        picked = shuffleArray(sourcePool).slice(0, targetCount);
+      }
+
+      if (!picked.length) {
+        showToast('لا توجد فئات متاحة للاختيار العشوائي.', 'error');
+        return;
+      }
+
+      preserveScrollRun(() => {
+        state.selectedCategorySlugs = picked.map((c) => c.slug);
+        saveSetupDraft();
+      });
+      showToast(`🎲 تم اختيار تشكيلة عشوائية من ${picked.length} ${picked.length === 1 ? 'فئة' : 'فئات'}!`, 'success');
+    }
+
     /* ===== ميزة تقسيم اللاعبين عشوائياً على الفرق ===== */
     function parsePlayerNames(raw) {
       const text = String(raw || '').trim();
@@ -1445,6 +1472,7 @@
       state.teams.forEach((team, idx) => {
         team.members = buckets[idx].join('، ');
       });
+      saveSetupDraft();
 
       const countsText = buckets.map((b) => b.length).join(' ، ');
       showToast(`🎲 تم تقسيم ${players.length} لاعبين عشوائياً على ${teamCount} فرق (${countsText})!`, 'success');
@@ -1452,16 +1480,18 @@
 
     function clearRandomPlayersInput() {
       state.randomPlayersInput = '';
+      saveSetupDraft();
       render();
     }
 
     async function startNewGame() {
       if (state.startingGame) return;
+      saveSetupDraft();
       if (supabaseClient) {
         if (!state.user) {
           openConfirm(
             'تسجيل الدخول مطلوب لبدء النزال',
-            'سجّل دخولك بحساب Google للحصول على جولة مجانية ترحيبية وحفظ رصيد باقاتك وسجل نزالاتك.',
+            'سجّل دخولك بحساب Google للحصول على جولة مجانية ترحيبية وحفظ رصيد باقاتك وسجل نزالاتك (مسودة نزالك محفوظة تلقائياً).',
             'دخول بقوقل الآن',
             () => { closeConfirm(); signInWithGoogle(); },
             'لاحقاً'
@@ -1471,7 +1501,7 @@
         if ((state.gamesBalance ?? 0) <= 0) {
           openConfirm(
             'نفد رصيد جولاتك 🎟️',
-            'ليس لديك جولات متبقية في رصيدك حالياً. انتقل إلى صفحة الباقات وأدخل كود شحن لإضافة جولات جديدة فوراً.',
+            'ليس لديك جولات متبقية في رصيدك حالياً. انتقل إلى صفحة الباقات وأدخل كود شحن لإضافة جولات جديدة فوراً (اختياراتك محفوظة ولن تضيع).',
             'الانتقال لشحن كود',
             () => { closeConfirm(); navigateTo('packages'); },
             'إلغاء'
@@ -1597,6 +1627,7 @@
         savedToHistory: false,
       };
       state.activeQuestion = null;
+      clearSetupDraft();
       saveActiveGameSession();
       navigateTo('board');
 
@@ -1729,29 +1760,32 @@
       render();
     }
 
+    /* ===== 4) مؤقت يكمل بالسالب بعد 0 (-00:01, -00:02...) ===== */
     function startQuestionTimer() {
       stopQuestionTimer();
       if (!state.activeQuestion || state.activeQuestion.timeLeft === null) return;
       timerIntervalId = setInterval(() => {
         if (!state.activeQuestion || state.view !== 'question') { stopQuestionTimer(); return; }
         if (state.confirmDialog || state.activeQuestion.paused || state.activeQuestion.answerRevealed || state.activeQuestion.locked) return;
-        if (state.activeQuestion.timeLeft > 0) {
-          state.activeQuestion.timeLeft -= 1;
-          const timerEl = document.getElementById('question-timer-display');
-          if (timerEl) {
-            timerEl.textContent = formatSeconds(state.activeQuestion.timeLeft);
-            if (state.activeQuestion.timeLeft <= 5) timerEl.classList.add('timer-urgent');
-          }
-        } else {
-          stopQuestionTimer();
-          const timerEl = document.getElementById('question-timer-display');
-          if (timerEl) timerEl.textContent = 'انتهى الوقت';
+        state.activeQuestion.timeLeft -= 1;
+        const timerEl = document.getElementById('question-timer-display');
+        if (timerEl) {
+          timerEl.textContent = formatSeconds(state.activeQuestion.timeLeft);
+          if (state.activeQuestion.timeLeft <= 5) timerEl.classList.add('timer-urgent');
         }
       }, 1000);
     }
 
     function stopQuestionTimer() { if (timerIntervalId) { clearInterval(timerIntervalId); timerIntervalId = null; } }
-    function formatSeconds(sec) { if (sec === null || sec === undefined) return 'مفتوح'; return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
+
+    function formatSeconds(sec) {
+      if (sec === null || sec === undefined) return 'مفتوح';
+      const n = Number(sec);
+      const isNeg = n < 0;
+      const abs = Math.abs(n);
+      const formatted = `${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
+      return isNeg ? `-${formatted}` : formatted;
+    }
 
     /* ===== محرك جلب صور الأجوبة القانونية من ويكيبيديا/ويكيميديا ===== */
     const wikiImageCache = new Map();
@@ -2034,11 +2068,16 @@
     }
 
     function toggleThemeQuick() { setSiteSettingField('theme', state.siteSettings.theme === 'light' ? 'dark' : 'light'); }
-    function openCreateGame() { state.setupStep = 1; navigateTo('create'); }
+    function openCreateGame() { navigateTo('create'); }
     function getGroupArabicLabel(groupId) { const found = CATEGORY_GROUPS_ORDER.find((g) => g.id === groupId); return found ? found.shortLabel : 'منوعات'; }
+
     function getCategoryGroupTabs() {
       const cats = state.db.categories;
-      const tabs = [{ id: 'all', label: `الكل (${cats.length})`, emoji: '⛰️' }];
+      const favCount = (state.db.favoriteCategorySlugs || []).filter((slug) => cats.some((c) => c.slug === slug)).length;
+      const tabs = [
+        { id: 'all', label: `الكل (${cats.length})`, emoji: '⛰️' },
+        { id: 'favorites', label: `المفضلة (${favCount})`, emoji: '⭐' },
+      ];
       for (const grp of CATEGORY_GROUPS_ORDER) {
         const cnt = cats.filter((c) => c.group === grp.id).length;
         if (cnt > 0) tabs.push({ id: grp.id, label: `${grp.shortLabel} (${cnt})`, emoji: grp.emoji });
@@ -2068,7 +2107,8 @@
                 </div>
               </div>
               <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-8 max-w-5xl">
-<div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1"><div class="font-display-yama text-xl sm:text-2xl text-white">${catTotal} فئة</div><div class="text-xs text-white/70">تغطي الدين، الرياضة، الألعاب، الأنمي، المسلسلات، والكرتون</div></div>                <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1"><div class="font-display-yama text-xl sm:text-2xl text-white">${totalQuestions.toLocaleString('en-US')} سؤال</div><div class="text-xs text-white/70">متجددة وتُسحب عشوائياً بدون تكرار</div></div>
+                <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1"><div class="font-display-yama text-xl sm:text-2xl text-white">${catTotal} فئة</div><div class="text-xs text-white/70">تغطي الدين، الرياضة، الألعاب، الأنمي، الكرتون، والمسلسلات</div></div>
+                <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1"><div class="font-display-yama text-xl sm:text-2xl text-white">${totalQuestions.toLocaleString('en-US')} سؤال</div><div class="text-xs text-white/70">متجددة وتُسحب عشوائياً بدون تكرار</div></div>
                 <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1"><div class="font-display-yama text-xl sm:text-2xl text-white">2 - 6 فرق</div><div class="text-xs text-white/70">تخصيص كامل للأسماء والأعضاء والألوان</div></div>
                 <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1"><div class="font-display-yama text-xl sm:text-2xl text-white">200 / 400 / 600</div><div class="text-xs text-white/70">مع خواص الدبل ومنع الخصم والاتصال</div></div>
               </div>
@@ -2134,6 +2174,7 @@
           state.selectedCategorySlugs.push(slug);
         }
         state.setupStep = 1;
+        saveSetupDraft();
         navigateTo('create');
       };
 
@@ -2167,7 +2208,7 @@
       return `
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
           <div class="flex flex-wrap items-center justify-between gap-4">
-            <div><h1 class="font-display-yama text-2xl sm:text-4xl">إعداد نزال جديد ⛰️</h1><p class="text-sm text-white/70 mt-1">خطوات سريعة ومباشرة لتجهيز لوحة التحدي</p></div>
+            <div><h1 class="font-display-yama text-2xl sm:text-4xl">إعداد نزال جديد ⛰️</h1><p class="text-sm text-white/70 mt-1">خطوات سريعة ومباشرة لتجهيز لوحة التحدي • تُحفظ اختياراتك تلقائياً</p></div>
             <button type="button" onclick="navigateTo('home')" class="px-4 py-2 rounded-xl text-sm bg-pakistan hover:bg-moss border border-reseda/35 transition">إلغاء والعودة</button>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -2181,7 +2222,7 @@
       `;
     }
 
-    function setSetupStep(step) { state.setupStep = step; render(); }
+    function setSetupStep(step) { state.setupStep = step; saveSetupDraft(); render(); }
 
     function getCategoryQuestionStats(slug) {
       const qs = state.db.questions.filter((q) => q.categoryId === slug && q.status === 'published');
@@ -2225,13 +2266,64 @@
       return `<div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-reseda/35"><div class="flex items-center gap-3"><span class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-moss/90 border border-reseda/50 flex items-center justify-center text-xl sm:text-2xl shrink-0">${grp.emoji}</span><div><h2 class="font-display-yama text-lg sm:text-2xl text-white">${grp.title}</h2><p class="text-xs text-white/65">${grp.desc}</p></div></div><span class="px-3 py-1 rounded-xl bg-pakistan border border-reseda/35 text-xs font-bold text-reseda shrink-0">${count} ${count === 1 ? 'فئة' : 'فئات'}</span></div>`;
     }
 
+    function getFilteredCategoriesForCurrentTab() {
+      const qTerm = state.categorySearch.trim().toLowerCase();
+      return state.db.categories.filter((cat) => {
+        const matchesTab =
+          state.categoryGroupFilter === 'all' ||
+          (state.categoryGroupFilter === 'favorites' ? isFavoriteCategory(cat.slug) : cat.group === state.categoryGroupFilter);
+        return matchesTab && (!qTerm || cat.name.toLowerCase().includes(qTerm));
+      });
+    }
+
+    function renderCreateCategoriesListHtml() {
+      const count = state.selectedCategorySlugs.length;
+      const filtered = getFilteredCategoriesForCurrentTab();
+      const groupedSections = getGroupedCategories(filtered);
+
+      if (groupedSections.length === 0) {
+        return `<div class="card-surface p-10 text-center space-y-2"><div class="text-3xl">${state.categoryGroupFilter === 'favorites' ? '⭐' : '🔍'}</div><div class="font-display-yama text-lg">${state.categoryGroupFilter === 'favorites' && !state.categorySearch.trim() ? 'لم تضف أي فئة إلى المفضلة بعد' : 'لا توجد فئات مطابقة لبحثك'}</div></div>`;
+      }
+
+      return `<div class="space-y-10">${groupedSections.map(({ group, items }) => `
+        <section class="space-y-4">
+          ${renderGroupSectionHeader(group, items.length)}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${items.map((cat) => {
+              const isSelected = state.selectedCategorySlugs.includes(cat.slug);
+              const limitReached = !isSelected && count >= MAX_CATEGORIES_COUNT;
+              const stats = getCategoryQuestionStats(cat.slug);
+              const exhausted = isCategoryExhausted(cat.slug);
+              const isFav = isFavoriteCategory(cat.slug);
+              return `
+                <div class="relative">
+                  <button type="button" onclick="toggleFavoriteCategory('${cat.slug}', event)" title="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}" aria-label="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}" class="absolute top-3.5 left-3.5 z-10 w-8 h-8 rounded-lg flex items-center justify-center text-base border transition ${isFav ? 'bg-amber-500/20 border-amber-400/70 text-amber-300' : 'bg-deepbg/55 border-reseda/25 text-white/45 hover:text-amber-300 hover:border-amber-400/50'}">${isFav ? '★' : '☆'}</button>
+                  <button type="button" ${limitReached ? 'disabled' : ''} onclick="toggleCategorySelectionPreserveScroll('${cat.slug}')" class="w-full h-full text-right p-5 rounded-2xl border transition flex flex-col justify-between gap-3 ${isSelected ? 'category-selected text-white' : limitReached ? 'card-surface text-white opacity-50 cursor-not-allowed' : 'card-surface text-white'}">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2 pl-10">
+                        <span class="text-2xl">${cat.emoji}</span>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg ${isSelected ? 'bg-fern text-white border border-reseda' : 'bg-pakistan text-white/80 border border-reseda/30'}">${isSelected ? '✓ مختارة' : group.shortLabel}</span>
+                      </div>
+                      <div class="font-display-yama text-lg text-white">${escapeHtml(cat.name)}</div>
+                      <p class="text-xs text-white/75 leading-relaxed">${escapeHtml(cat.desc)}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-reseda/20 text-xs gap-2">
+                      <span class="text-white/75">سُئل <strong>${stats.played}</strong> / ${stats.total} • متبقٍ ${stats.remaining}</span>
+                      <span class="font-bold shrink-0 ${isSelected ? 'text-white' : exhausted ? 'text-amber-300' : 'text-reseda'}">${isSelected ? 'إلغاء' : limitReached ? 'اكتمل الحد' : exhausted ? '🔄 ريسيت واختيار' : 'اختر'}</span>
+                    </div>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `).join('')}</div>`;
+    }
+
     function renderStep1Categories() {
       const count = state.selectedCategorySlugs.length;
       const canProceed = count >= MIN_CATEGORIES_COUNT && count <= MAX_CATEGORIES_COUNT;
-      const qTerm = state.categorySearch.trim().toLowerCase();
       const groupTabs = getCategoryGroupTabs();
-      const filtered = state.db.categories.filter((cat) => (state.categoryGroupFilter === 'all' || cat.group === state.categoryGroupFilter) && (!qTerm || cat.name.toLowerCase().includes(qTerm)));
-      const groupedSections = getGroupedCategories(filtered);
 
       return `
         <div class="space-y-6">
@@ -2243,13 +2335,25 @@
                 <button type="button" ${!canProceed ? 'disabled' : ''} onclick="setSetupStep(2)" class="px-5 py-2.5 rounded-xl font-display-yama text-sm transition ${canProceed ? 'bg-fern hover:bg-reseda text-white border border-reseda/70 cursor-pointer' : 'bg-pakistan/50 text-white/40 border border-reseda/15 cursor-not-allowed'}">التالي: إعداد الفرق ←</button>
               </div>
             </div>
+
+            <!-- 2) شريط التشكيلة العشوائية (1 إلى 6 فئات) -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-reseda/20">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-white/80">🎲 تشكيلة عشوائية (عدد الفئات):</span>
+                <div class="flex items-center gap-1">
+                  ${[1, 2, 3, 4, 5, 6].map((num) => `<button type="button" onclick="setRandomPickCount(${num})" class="w-8 h-8 rounded-lg text-xs font-bold border transition ${state.randomPickCount === num ? 'bg-fern border-reseda text-white shadow' : 'bg-deepbg/70 border-reseda/30 text-white/75 hover:bg-moss'}">${num}</button>`).join('')}
+                </div>
+              </div>
+              <button type="button" onclick="pickRandomCategoriesPreserveScroll()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-moss hover:bg-fern border border-reseda/60 text-white transition">🎲 اختيار ${state.randomPickCount} ${state.randomPickCount === 1 ? 'فئة' : 'فئات'} عشوائياً</button>
+            </div>
+
             ${count > 0 ? `<div class="flex flex-wrap gap-2 pt-2 border-t border-reseda/20">${state.selectedCategorySlugs.map((slug) => { const cat = state.db.categories.find((c) => c.slug === slug); return cat ? `<button type="button" onclick="toggleCategorySelectionPreserveScroll('${cat.slug}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-moss hover:bg-fern border border-reseda/60 text-white flex items-center gap-1.5 transition"><span>${cat.emoji}</span><span>${escapeHtml(cat.name)}</span><span class="opacity-75">✕</span></button>` : ''; }).join('')}</div>` : ''}
           </div>
           <div class="flex flex-col sm:flex-row gap-3">
-            <input type="text" value="${escapeHtml(state.categorySearch)}" oninput="updateCategorySearchPreserveScroll(this.value)" placeholder="ابحث عن فئة..." class="flex-1 px-4 py-3 rounded-xl bg-pakistan border border-reseda/40 text-white placeholder-white/45 focus:outline-none focus:border-reseda" />
+            <input id="create-cat-search-input" type="text" value="${escapeHtml(state.categorySearch)}" oninput="updateCategorySearchNoFlicker(this.value)" placeholder="ابحث عن فئة..." class="flex-1 px-4 py-3 rounded-xl bg-pakistan border border-reseda/40 text-white placeholder-white/45 focus:outline-none focus:border-reseda" />
             <div class="flex flex-wrap gap-1.5">${groupTabs.map((tab) => `<button type="button" onclick="setCategoryGroupFilterPreserveScroll('${tab.id}')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 ${state.categoryGroupFilter === tab.id ? 'bg-fern border-reseda text-white' : 'bg-pakistan border-reseda/30 text-white/75 hover:text-white'}"><span>${tab.emoji}</span><span>${tab.label}</span></button>`).join('')}</div>
           </div>
-          ${groupedSections.length === 0 ? `<div class="card-surface p-10 text-center space-y-2"><div class="text-3xl">🔍</div><div class="font-display-yama text-lg">لا توجد فئات مطابقة لبحثك</div></div>` : `<div class="space-y-10">${groupedSections.map(({ group, items }) => `<section class="space-y-4">${renderGroupSectionHeader(group, items.length)}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${items.map((cat) => { const isSelected = state.selectedCategorySlugs.includes(cat.slug); const limitReached = !isSelected && count >= MAX_CATEGORIES_COUNT; const stats = getCategoryQuestionStats(cat.slug); const exhausted = isCategoryExhausted(cat.slug); return `<button type="button" ${limitReached ? 'disabled' : ''} onclick="toggleCategorySelectionPreserveScroll('${cat.slug}')" class="text-right p-5 rounded-2xl border transition flex flex-col justify-between gap-3 ${isSelected ? 'category-selected text-white' : limitReached ? 'card-surface text-white opacity-50 cursor-not-allowed' : 'card-surface text-white'}"><div class="space-y-2"><div class="flex items-center justify-between gap-2"><span class="text-2xl">${cat.emoji}</span><span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg ${isSelected ? 'bg-fern text-white border border-reseda' : 'bg-pakistan text-white/80 border border-reseda/30'}">${isSelected ? '✓ مختارة' : group.shortLabel}</span></div><div class="font-display-yama text-lg text-white">${escapeHtml(cat.name)}</div><p class="text-xs text-white/75 leading-relaxed">${escapeHtml(cat.desc)}</p></div><div class="flex items-center justify-between pt-2 border-t border-reseda/20 text-xs gap-2"><span class="text-white/75">سُئل <strong>${stats.played}</strong> / ${stats.total} • متبقٍ ${stats.remaining}</span><span class="font-bold shrink-0 ${isSelected ? 'text-white' : exhausted ? 'text-amber-300' : 'text-reseda'}">${isSelected ? 'إلغاء' : limitReached ? 'اكتمل الحد' : exhausted ? '🔄 ريسيت واختيار' : 'اختر'}</span></div></button>`; }).join('')}</div></section>`).join('')}</div>`}
+          <div id="create-categories-results">${renderCreateCategoriesListHtml()}</div>
         </div>
       `;
     }
@@ -2268,6 +2372,7 @@
       if (idx >= 0) {
         preserveScrollRun(() => {
           state.selectedCategorySlugs.splice(idx, 1);
+          saveSetupDraft();
         });
         return;
       }
@@ -2289,6 +2394,7 @@
             if (!state.selectedCategorySlugs.includes(slug) && state.selectedCategorySlugs.length < MAX_CATEGORIES_COUNT) {
               state.selectedCategorySlugs.push(slug);
             }
+            saveSetupDraft();
             state.confirmDialog = null;
             render();
             requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
@@ -2301,20 +2407,21 @@
 
       preserveScrollRun(() => {
         state.selectedCategorySlugs.push(slug);
+        saveSetupDraft();
       });
     }
     function clearSelectedCategoriesPreserveScroll() {
-      preserveScrollRun(() => { state.selectedCategorySlugs = []; });
-    }
-    function updateCategorySearchPreserveScroll(val) {
-      const savedY = window.scrollY;
-      state.categorySearch = val;
-      render();
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: savedY, behavior: 'auto' });
-        const input = document.querySelector('input[placeholder^="ابحث عن فئة"]');
-        if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+      preserveScrollRun(() => {
+        state.selectedCategorySlugs = [];
+        saveSetupDraft();
       });
+    }
+
+    /* ===== 5) تحديث نتائج البحث فقط بدون إعادة رسم حقل الإدخال (يمنع اختفاء الكيبورد بالجوال) ===== */
+    function updateCategorySearchNoFlicker(val) {
+      state.categorySearch = val;
+      const box = document.getElementById('create-categories-results');
+      if (box) box.innerHTML = renderCreateCategoriesListHtml();
     }
 
     function renderStep2Teams() {
@@ -2338,7 +2445,7 @@
             </div>
             <textarea
               rows="2"
-              oninput="state.randomPlayersInput = this.value"
+              oninput="state.randomPlayersInput = this.value; saveSetupDraft();"
               placeholder="مثال: يوسف، خالد، عمر، سعد، فيصل"
               class="w-full px-3.5 py-2.5 rounded-xl bg-deepbg border border-reseda/45 text-white placeholder-white/40 focus:outline-none focus:border-reseda text-sm"
             >${escapeHtml(state.randomPlayersInput || '')}</textarea>
@@ -2395,13 +2502,14 @@
         score: 0,
         selectedLifelines: [],
       });
+      saveSetupDraft();
       render();
     }
-    function removeTeam() { if (state.teams.length <= 2) return; state.teams.pop(); render(); }
-    function updateTeamName(teamId, val) { const t = state.teams.find((x) => x.id === teamId); if (t) t.name = val; }
-    function updateTeamMembers(teamId, val) { const t = state.teams.find((x) => x.id === teamId); if (t) t.members = val; }
-    function updateTeamEmoji(teamId, emoji) { const t = state.teams.find((x) => x.id === teamId); if (t) { t.emoji = emoji; render(); } }
-    function updateTeamPalette(teamId, paletteIndex) { const t = state.teams.find((x) => x.id === teamId); if (t) { t.paletteIndex = paletteIndex; render(); } }
+    function removeTeam() { if (state.teams.length <= 2) return; state.teams.pop(); saveSetupDraft(); render(); }
+    function updateTeamName(teamId, val) { const t = state.teams.find((x) => x.id === teamId); if (t) { t.name = val; saveSetupDraft(); } }
+    function updateTeamMembers(teamId, val) { const t = state.teams.find((x) => x.id === teamId); if (t) { t.members = val; saveSetupDraft(); } }
+    function updateTeamEmoji(teamId, emoji) { const t = state.teams.find((x) => x.id === teamId); if (t) { t.emoji = emoji; saveSetupDraft(); render(); } }
+    function updateTeamPalette(teamId, paletteIndex) { const t = state.teams.find((x) => x.id === teamId); if (t) { t.paletteIndex = paletteIndex; saveSetupDraft(); render(); } }
 
     function toggleTeamLifeline(teamId, lifelineId) {
       const team = state.teams.find((t) => t.id === teamId);
@@ -2413,6 +2521,7 @@
       } else {
         team.selectedLifelines.push(lifelineId);
       }
+      saveSetupDraft();
       render();
     }
 
@@ -2420,6 +2529,7 @@
       const team = state.teams.find((t) => t.id === teamId);
       if (!team) return;
       team.selectedLifelines = selectAll ? LIFELINE_CATALOG.map((lf) => lf.id) : [];
+      saveSetupDraft();
       render();
     }
 
@@ -2439,7 +2549,7 @@
                 type="text"
                 maxlength="40"
                 value="${escapeHtml(state.gameTitle || '')}"
-                oninput="state.gameTitle = this.value"
+                oninput="state.gameTitle = this.value; saveSetupDraft();"
                 placeholder="مثال: سهرة الخميس، تحدي الديوانية، بطولة الأصدقاء..."
                 class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white placeholder-white/40 focus:outline-none focus:border-reseda text-sm sm:text-base font-bold"
               />
@@ -2505,7 +2615,7 @@
       `;
     }
 
-    function setSettingField(key, value) { state.settings[key] = value; state.db.settings[key] = value; saveDatabase(state.db); render(); }
+    function setSettingField(key, value) { state.settings[key] = value; state.db.settings[key] = value; saveDatabase(state.db); saveSetupDraft(); render(); }
 
     function renderStep4Summary() {
       const cats = state.selectedCategorySlugs.map((slug) => state.db.categories.find((c) => c.slug === slug)).filter(Boolean);
@@ -2687,7 +2797,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center gap-1.5" style="background: ${currentTurnPal.badgeBg}; border-color: ${currentTurnPal.border}; color: #FFFFFF;"><span>🎯 دور:</span><span>${currentTurnTeam.emoji}</span><span style="color: ${currentTurnPal.hex};">${escapeHtml(currentTurnTeam.name)}</span></span>
               <span class="px-3.5 py-1.5 rounded-xl bg-fern border border-reseda font-display-yama text-sm sm:text-base text-white">${basePts} نقطة ${aq.usedDouble ? `(⚡ دبل لـ ${escapeHtml(doubleOwner?.name || '')}: ${basePts * 2})` : ''}</span>
-              ${aq.timeLeft !== null ? `<div class="flex items-center gap-1.5"><div id="question-timer-display" class="px-3.5 py-1.5 rounded-xl bg-pakistan border border-reseda/50 font-display-yama text-base sm:text-lg ${isUrgent ? 'timer-urgent' : ''}">${formatSeconds(aq.timeLeft)}</div>${!aq.answerRevealed ? `<button type="button" onclick="togglePauseQuestionTimer()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-moss hover:bg-fern border border-reseda/40 text-white">${aq.paused ? 'استئناف' : 'إيقاف'}</button>` : ''}</div>` : `<span class="px-3 py-1.5 rounded-xl bg-pakistan border border-reseda/30 text-xs text-white/75">وقت مفتوح</span>`}
+              ${aq.timeLeft !== null ? `<div class="flex items-center gap-1.5"><div id="question-timer-display" dir="ltr" class="px-3.5 py-1.5 rounded-xl bg-pakistan border border-reseda/50 font-display-yama text-base sm:text-lg tabular-nums ${isUrgent ? 'timer-urgent' : ''}">${formatSeconds(aq.timeLeft)}</div>${!aq.answerRevealed ? `<button type="button" onclick="togglePauseQuestionTimer()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-moss hover:bg-fern border border-reseda/40 text-white">${aq.paused ? 'استئناف' : 'إيقاف'}</button>` : ''}</div>` : `<span class="px-3 py-1.5 rounded-xl bg-pakistan border border-reseda/30 text-xs text-white/75">وقت مفتوح</span>`}
             </div>
           </div>
 
@@ -2847,11 +2957,47 @@
       `;
     }
 
-    function renderCategoriesLibraryView() {
-      const qTerm = state.categorySearch.trim().toLowerCase();
-      const groupTabs = getCategoryGroupTabs();
-      const filtered = state.db.categories.filter((cat) => (state.categoryGroupFilter === 'all' || cat.group === state.categoryGroupFilter) && (!qTerm || cat.name.toLowerCase().includes(qTerm)));
+    function renderLibraryCategoriesListHtml() {
+      const filtered = getFilteredCategoriesForCurrentTab();
       const groupedSections = getGroupedCategories(filtered);
+
+      if (groupedSections.length === 0) {
+        return `<div class="card-surface p-10 text-center space-y-2"><div class="text-3xl">${state.categoryGroupFilter === 'favorites' ? '⭐' : '🔍'}</div><div class="font-display-yama text-lg">${state.categoryGroupFilter === 'favorites' && !state.categorySearch.trim() ? 'لم تضف أي فئة إلى المفضلة بعد' : 'لا توجد فئات مطابقة لبحثك'}</div></div>`;
+      }
+
+      return `<div class="space-y-10">${groupedSections.map(({ group, items }) => `
+        <section class="space-y-4">
+          ${renderGroupSectionHeader(group, items.length)}
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${items.map((cat) => {
+              const stats = getCategoryQuestionStats(cat.slug);
+              const exhausted = isCategoryExhausted(cat.slug);
+              const isFav = isFavoriteCategory(cat.slug);
+              return `
+                <div class="card-surface relative p-5 flex flex-col justify-between gap-4">
+                  <button type="button" onclick="toggleFavoriteCategory('${cat.slug}', event)" title="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}" aria-label="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}" class="absolute top-3.5 left-3.5 z-10 w-8 h-8 rounded-lg flex items-center justify-center text-base border transition ${isFav ? 'bg-amber-500/20 border-amber-400/70 text-amber-300' : 'bg-deepbg/55 border-reseda/25 text-white/45 hover:text-amber-300 hover:border-amber-400/50'}">${isFav ? '★' : '☆'}</button>
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between pl-10">
+                      <span class="text-2xl">${cat.emoji}</span>
+                      <span class="text-xs px-2.5 py-1 rounded-lg bg-pakistan border border-reseda/30 font-bold">${group.shortLabel}</span>
+                    </div>
+                    <h3 class="font-display-yama text-lg">${escapeHtml(cat.name)}</h3>
+                    <p class="text-xs text-white/75 leading-relaxed">${escapeHtml(cat.desc)}</p>
+                  </div>
+                  <div class="flex items-center justify-between pt-2 border-t border-reseda/20 text-xs text-white/70">
+                    <span>سُئل <strong>${stats.played}</strong> / ${stats.total} • متبقٍ ${stats.remaining}</span>
+                    <button type="button" onclick="quickSelectCategoryAndCreate('${cat.slug}')" class="font-bold ${exhausted ? 'text-amber-300' : 'text-reseda'} hover:text-white transition">${exhausted ? '🔄 ريسيت واختيار ←' : 'اختيار ←'}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `).join('')}</div>`;
+    }
+
+    function renderCategoriesLibraryView() {
+      const groupTabs = getCategoryGroupTabs();
       return `
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-4">
@@ -2859,23 +3005,18 @@
             <button type="button" onclick="openCreateGame()" class="px-5 py-3 rounded-xl font-display-yama bg-fern hover:bg-reseda border border-reseda/70 text-white transition">ابدأ النزال الآن</button>
           </div>
           <div class="flex flex-col sm:flex-row gap-3">
-            <input type="text" value="${escapeHtml(state.categorySearch)}" oninput="updateLibrarySearch(this.value)" placeholder="ابحث في الفئات..." class="flex-1 px-4 py-3 rounded-xl bg-pakistan border border-reseda/40 text-white placeholder-white/45 focus:outline-none focus:border-reseda" />
+            <input id="library-cat-search-input" type="text" value="${escapeHtml(state.categorySearch)}" oninput="updateLibrarySearchNoFlicker(this.value)" placeholder="ابحث في الفئات..." class="flex-1 px-4 py-3 rounded-xl bg-pakistan border border-reseda/40 text-white placeholder-white/45 focus:outline-none focus:border-reseda" />
             <div class="flex flex-wrap gap-1.5">${groupTabs.map((tab) => `<button type="button" onclick="setCategoryGroupFilterPreserveScroll('${tab.id}')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 ${state.categoryGroupFilter === tab.id ? 'bg-fern border-reseda text-white' : 'bg-pakistan border-reseda/30 text-white/75 hover:text-white'}"><span>${tab.emoji}</span><span>${tab.label}</span></button>`).join('')}</div>
           </div>
-          ${groupedSections.length === 0 ? `<div class="card-surface p-10 text-center space-y-2"><div class="text-3xl">🔍</div><div class="font-display-yama text-lg">لا توجد فئات مطابقة لبحثك</div></div>` : `<div class="space-y-10">${groupedSections.map(({ group, items }) => `<section class="space-y-4">${renderGroupSectionHeader(group, items.length)}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${items.map((cat) => { const stats = getCategoryQuestionStats(cat.slug); const exhausted = isCategoryExhausted(cat.slug); return `<div class="card-surface p-5 flex flex-col justify-between gap-4"><div class="space-y-2"><div class="flex items-center justify-between"><span class="text-2xl">${cat.emoji}</span><span class="text-xs px-2.5 py-1 rounded-lg bg-pakistan border border-reseda/30 font-bold">${group.shortLabel}</span></div><h3 class="font-display-yama text-lg">${escapeHtml(cat.name)}</h3><p class="text-xs text-white/75 leading-relaxed">${escapeHtml(cat.desc)}</p></div><div class="flex items-center justify-between pt-2 border-t border-reseda/20 text-xs text-white/70"><span>سُئل <strong>${stats.played}</strong> / ${stats.total} • متبقٍ ${stats.remaining}</span><button type="button" onclick="quickSelectCategoryAndCreate('${cat.slug}')" class="font-bold ${exhausted ? 'text-amber-300' : 'text-reseda'} hover:text-white transition">${exhausted ? '🔄 ريسيت واختيار ←' : 'اختيار ←'}</button></div></div>`; }).join('')}</div></section>`).join('')}</div>`}
+          <div id="library-categories-results">${renderLibraryCategoriesListHtml()}</div>
         </main>
       `;
     }
 
-    function updateLibrarySearch(val) {
-      const savedY = window.scrollY;
+    function updateLibrarySearchNoFlicker(val) {
       state.categorySearch = val;
-      render();
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: savedY, behavior: 'auto' });
-        const input = document.querySelector('input[placeholder^="ابحث في الفئات"]');
-        if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
-      });
+      const box = document.getElementById('library-categories-results');
+      if (box) box.innerHTML = renderLibraryCategoriesListHtml();
     }
 
     function renderHistoryView() {
@@ -2921,6 +3062,28 @@
         closeConfirm();
         showToast('تم مسح سجل النزالات.', 'info');
       });
+    }
+
+    function renderResetCategoriesListHtml() {
+      const term = (state.resetSearch || '').trim().toLowerCase();
+      const list = state.db.categories
+        .filter((c) => !term || c.name.toLowerCase().includes(term))
+        .map((c) => ({ cat: c, stats: getCategoryQuestionStats(c.slug) }))
+        .sort((a, b) => b.stats.played - a.stats.played);
+      if (!list.length) return `<div class="col-span-full text-center text-xs text-white/60 py-4">لا توجد فئة مطابقة للبحث</div>`;
+      return list.map(({ cat, stats }) => {
+        const isChecked = state.resetSelectedSlugs.includes(cat.slug);
+        return `<button type="button" onclick="toggleResetCategory('${cat.slug}')" class="p-2.5 rounded-xl border text-right flex items-center justify-between gap-2 transition ${isChecked ? 'bg-fern border-reseda text-white shadow' : 'bg-deepbg/65 border-reseda/25 text-white/85 hover:bg-moss'}">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-base shrink-0">${cat.emoji}</span>
+            <span class="text-xs font-bold truncate">${escapeHtml(cat.name)}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] ${isChecked ? 'text-white/90' : 'text-white/60'}">متبقي ${stats.remaining} سؤال</span>
+            <span class="text-xs font-bold">${isChecked ? '✓' : '+'}</span>
+          </div>
+        </button>`;
+      }).join('');
     }
 
     function renderGeneralSettingsView() {
@@ -2974,33 +3137,13 @@
                   id="reset-cat-search-input"
                   type="text"
                   value="${escapeHtml(state.resetSearch || '')}"
-                  oninput="updateResetSearch(this.value)"
+                  oninput="updateResetSearchNoFlicker(this.value)"
                   placeholder="ابحث باسم الفئة المراد تصفيرها..."
                   class="w-full px-3.5 py-2.5 rounded-xl bg-deepbg border border-reseda/45 text-white text-sm placeholder-white/40 focus:outline-none focus:border-reseda"
                 />
 
-                <div class="max-h-56 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1">
-                  ${(() => {
-                    const term = (state.resetSearch || '').trim().toLowerCase();
-                    const list = state.db.categories
-                      .filter((c) => !term || c.name.toLowerCase().includes(term))
-                      .map((c) => ({ cat: c, stats: getCategoryQuestionStats(c.slug) }))
-                      .sort((a, b) => b.stats.played - a.stats.played);
-                    if (!list.length) return `<div class="col-span-full text-center text-xs text-white/60 py-4">لا توجد فئة مطابقة للبحث</div>`;
-                    return list.map(({ cat, stats }) => {
-                      const isChecked = state.resetSelectedSlugs.includes(cat.slug);
-                      return `<button type="button" onclick="toggleResetCategory('${cat.slug}')" class="p-2.5 rounded-xl border text-right flex items-center justify-between gap-2 transition ${isChecked ? 'bg-fern border-reseda text-white shadow' : 'bg-deepbg/65 border-reseda/25 text-white/85 hover:bg-moss'}">
-                        <div class="flex items-center gap-2 min-w-0">
-                          <span class="text-base shrink-0">${cat.emoji}</span>
-                          <span class="text-xs font-bold truncate">${escapeHtml(cat.name)}</span>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                          <span class="text-[11px] ${isChecked ? 'text-white/90' : 'text-white/60'}">متبقي ${stats.remaining} سؤال</span>
-                          <span class="text-xs font-bold">${isChecked ? '✓' : '+'}</span>
-                        </div>
-                      </button>`;
-                    }).join('');
-                  })()}
+                <div id="reset-categories-results" class="max-h-56 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1">
+                  ${renderResetCategoriesListHtml()}
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-reseda/20">
@@ -3033,30 +3176,27 @@
       showToast('تمت استعادة الإعدادات للافتراضي.', 'success');
     }
 
-    function updateResetSearch(val) {
+    function updateResetSearchNoFlicker(val) {
       state.resetSearch = val;
-      render();
-      requestAnimationFrame(() => {
-        const input = document.getElementById('reset-cat-search-input');
-        if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
-      });
+      const box = document.getElementById('reset-categories-results');
+      if (box) box.innerHTML = renderResetCategoriesListHtml();
     }
 
     function toggleResetCategory(slug) {
       const idx = state.resetSelectedSlugs.indexOf(slug);
       if (idx >= 0) state.resetSelectedSlugs.splice(idx, 1);
       else state.resetSelectedSlugs.push(slug);
-      render();
+      preserveScrollRun(() => {});
     }
 
     function selectAllResetCategories() {
       state.resetSelectedSlugs = state.db.categories.map((c) => c.slug);
-      render();
+      preserveScrollRun(() => {});
     }
 
     function clearResetSelection() {
       state.resetSelectedSlugs = [];
-      render();
+      preserveScrollRun(() => {});
     }
 
     function resetPlayedQuestionsHistory() {
@@ -3138,6 +3278,7 @@
     state.settings = { ...state.settings, ...state.db.settings };
     state.siteSettings = { ...DEFAULT_SITE_SETTINGS, ...(state.db.siteSettings || {}) };
     applySiteSettings(state.siteSettings);
+    restoreSetupDraft();
     restoreActiveGameSession();
     render();
     initGoogleAuth();
