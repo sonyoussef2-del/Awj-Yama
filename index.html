@@ -500,9 +500,10 @@
       { id: 'religion', title: 'فئات الدين والتاريخ الإسلامي', shortLabel: 'الدين', emoji: '🕌', desc: 'القرآن الكريم، السيرة، الصحابة والتابعون، الحديث والعقيدة، والتاريخ الإسلامي' },
       { id: 'sports', title: 'فئات الرياضة وكرة القدم', shortLabel: 'الرياضة', emoji: '⚽', desc: 'الأندية والمنتخب السعودي، الدوريات والأندية الأوروبية، البطولات الكبرى، والرياضات الفردية' },
       { id: 'games', title: 'فئات ألعاب الفيديو', shortLabel: 'ألعاب الفيديو', emoji: '🎮', desc: 'ألعاب القصة والمغامرات، التصويب، القتال، الموبا، الجلسات الجماعية، وأجهزة الألعاب' },
-      { id: 'anime', title: 'فئات الأنمي والمانجا', shortLabel: 'الأنمي والمانجا', emoji: '🌸', desc: 'أشهر الأنميات، المانجا، الإيسيكاي، استوديو غيبلي، وأنميات الطفولة' },
-      { id: 'series', title: 'فئات المسلسلات', shortLabel: 'المسلسلات', emoji: '📺', desc: 'المسلسلات العالمية والعربية وأعمال الرسوم المتحركة' },
-      { id: 'general', title: 'فئات الثقافة والمنوعات', shortLabel: 'ثقافة ومنوعات', emoji: '🌍', desc: 'الجغرافيا والعجائب، العلوم والطبيعة، اللغة والأدب، السينما، السيارات، والألغاز' },
+      { id: 'anime', title: 'فئات الأنمي والمانجا', shortLabel: 'الأنمي والمانجا', emoji: '🌸', desc: 'أشهر الأنميات، المانجا، المانهوات، الإيسيكاي، استوديو غيبلي، وأنميات الطفولة' },
+      { id: 'cartoons', title: 'فئات الكرتون', shortLabel: 'كرتون', emoji: '🎨', desc: 'أشهر أعمال كارتون نيتوورك ونيكولودين وعالم الرسوم المتحركة' },
+      { id: 'series', title: 'فئات المسلسلات', shortLabel: 'المسلسلات', emoji: '📺', desc: 'المسلسلات العالمية والعربية وأعمال الدراما' },
+      { id: 'general', title: 'فئات الثقافة والمنوعات', shortLabel: 'ثقافة ومنوعات', emoji: '🌍', desc: 'الجغرافيا والعجائب، العلوم والطبيعة، السوشال ميديا، الشركات، الترند، والمشاهير' },
     ];
 
     const CATEGORY_NAME_OVERRIDES = {
@@ -572,52 +573,358 @@
       return cat;
     }
 
-    function getCategorySubOrder(cat) {
+   function getCategorySubOrder(cat) {
       const s = (cat.slug || '').toLowerCase();
-      const n = (cat.name || '');
+      const n = (cat.name || '').trim();
+      const has = (...keys) => keys.some((k) => s.includes(k) || n.includes(k));
+
+      // ==================== 1) الدين والتاريخ الإسلامي ====================
       if (cat.group === 'religion') {
-        if (s.includes('quran') || n.includes('قرآن')) return 10;
-        if (s.includes('seerah') || s.includes('prophet') || s.includes('mothers') || n.includes('سيرة') || n.includes('الأنبياء') || n.includes('أمهات')) return 20;
-        if (s.includes('sahaba') || s.includes('caliph') || s.includes('tabiun') || n.includes('صحابة') || n.includes('خلفاء') || n.includes('تابعين')) return 30;
-        if (s.includes('hadith') || s.includes('aqeedah') || s.includes('fiqh') || n.includes('حديث') || n.includes('عقيدة') || n.includes('فقه')) return 40;
-        if (s.includes('ethics') || s.includes('duaa') || s.includes('months') || n.includes('أخلاق') || n.includes('أذكار') || n.includes('أشهر')) return 50;
-        return 60;
+        if (has('who-am-i', 'من أنا')) return 260;
+
+        // القرآن وعلومه
+        if (has('quran', 'القرآن', 'قرآن', 'تفسير', 'سور')) return 100;
+
+        // السيرة والأنبياء وأمهات المؤمنين
+        if (has('seerah', 'السيرة', 'سيرة')) return 110;
+        if (has('ghazwat', 'غزوات')) return 112;
+        if (has('mothers', 'أمهات المؤمنين')) return 114;
+        if (has('prophet', 'الأنبياء', 'أنبياء')) return 116;
+
+        // الصحابة والخلفاء والتابعون
+        if (has('caliph', 'خلفاء', 'الراشد')) return 120;
+        if (has('sahaba', 'صحابة', 'الصحابة', 'المبشر')) return 122;
+        if (has('tabiun', 'تابعين', 'التابعين')) return 124;
+
+        // الحديث والعقيدة والفقه
+        if (has('hadith', 'حديث', 'الحديث')) return 130;
+        if (has('aqeedah', 'عقيدة', 'العقيدة')) return 132;
+        if (has('fiqh', 'فقه', 'الفقه', 'عبادات')) return 134;
+
+        // الأذكار والأخلاق والمناسبات
+        if (has('duaa', 'أذكار', 'أدعية')) return 140;
+        if (has('ethics', 'أخلاق', 'الأخلاق')) return 142;
+        if (has('months', 'أشهر', 'رمضان', 'الحج')) return 144;
+
+        // التاريخ الإسلامي والخلافة والمعالم
+        if (has('islamic-history', 'التاريخ الإسلامي', 'تاريخ إسلامي')) return 150;
+        if (has('ottoman', 'abbasid', 'خلافة', 'أموي', 'عباسي', 'أندلس')) return 152;
+        if (has('معارك', 'فتوحات', 'مساجد', 'علماء')) return 154;
+
+        return 190;
       }
+
+      // ==================== 2) الرياضة وكرة القدم ====================
       if (cat.group === 'sports') {
-        if (s.includes('saudi') || s.includes('hilal') || s.includes('nassr') || s.includes('ittihad') || s.includes('ahli') || n.includes('السعودي') || n.includes('الهلال') || n.includes('النصر') || n.includes('الاتحاد') || n.includes('الأهلي')) return 10;
-        if (s.includes('premier') || s.includes('la-liga') || s.includes('serie-a') || s.includes('bundesliga') || n.includes('الدوري')) return 20;
-        if (s.includes('real-madrid') || s.includes('barcelona') || s.includes('liverpool') || s.includes('manchester') || s.includes('bayern') || s.includes('milan') || n.includes('ريال') || n.includes('برشلونة') || n.includes('ليفربول') || n.includes('مانشستر') || n.includes('بايرن') || n.includes('ميلانو')) return 30;
-        if (s.includes('world-cup') || s.includes('champions') || s.includes('euro') || s.includes('asian') || s.includes('afcon') || n.includes('كأس') || n.includes('أبطال') || n.includes('يورو') || n.includes('آسيا')) return 40;
-        if (s.includes('stadium') || s.includes('manager') || s.includes('football') || n.includes('ملاعب') || n.includes('مدرب')) return 50;
-        return 60;
+        // فئة من أنا في نهاية القسم الكروي
+        if (has('who-am-i', 'من أنا')) return 225;
+
+        // استثناء الملاعب والمدربين والقوانين أولاً حتى لا تختلط بالأندية
+        if (has('manager', 'coach', 'مدرب')) return 205;
+        if (has('stadium', 'ملاعب', 'ملعب')) return 210;
+        if (has('referee', 'تحكيم', 'قوانين')) return 212;
+        if (has('legend', 'ballon', 'أساطير', 'ذهبية', 'هداف')) return 202;
+
+        // الكرة السعودية: المنتخب ثم الدوري ثم الأندية السعودية متتالية
+        if (has('saudi-national', 'المنتخب السعودي')) return 101;
+        if (has('saudi-league', 'الدوري السعودي', 'روشن')) return 102;
+        if (has('hilal', 'الهلال')) return 111;
+        if (has('nassr', 'النصر')) return 112;
+        if (has('ittihad', 'الاتحاد')) return 113;
+        if (has('ahli', 'الأهلي') && !has('egypt', 'المصري')) return 114;
+        if (has('shabab', 'الشباب')) return 115;
+        if (has('ettifaq', 'الاتفاق')) return 116;
+        if (has('taawoun', 'التعاون')) return 117;
+        if (has('fateh', 'الفتح')) return 118;
+        if (has('qadsiah', 'القادسية')) return 119;
+        if (has('saudi', 'السعودي')) return 120;
+
+        // الدوريات الأوروبية الكبرى معاً
+        if (has('premier', 'الإنجليزي')) return 131;
+        if (has('la-liga', 'الإسباني')) return 132;
+        if (has('serie-a', 'الإيطالي')) return 133;
+        if (has('bundesliga', 'الألماني')) return 134;
+        if (has('ligue-1', 'الفرنسي')) return 135;
+        if (has('الدوري', 'league')) return 138;
+
+        // الأندية الأوروبية مرتبة حسب الدوري (إسبانيا ← إنجلترا ← إيطاليا ← ألمانيا/فرنسا)
+        if (has('real-madrid', 'ريال مدريد')) return 141;
+        if (has('barcelona', 'برشلونة')) return 142;
+        if (has('atletico', 'أتلتيكو')) return 143;
+        if (has('liverpool', 'ليفربول')) return 146;
+        if (has('manchester-united', 'مانشستر يونايتد')) return 147;
+        if (has('manchester-city', 'مانشستر سيتي')) return 148;
+        if (has('manchester', 'مانشستر')) return 149;
+        if (has('arsenal', 'أرسنال')) return 150;
+        if (has('chelsea', 'تشيلسي')) return 151;
+        if (has('tottenham', 'توتنهام')) return 152;
+        if (has('milan', 'ميلان', 'inter', 'إنتر')) return 155;
+        if (has('juventus', 'يوفنتوس')) return 156;
+        if (has('roma', 'روما', 'napoli', 'نابولي')) return 157;
+        if (has('bayern', 'بايرن')) return 160;
+        if (has('dortmund', 'دورتموند')) return 161;
+        if (has('psg', 'باريس')) return 162;
+
+        // البطولات الكبرى (عالمية ← أوروبية ← قارية وعربية)
+        if (has('world-cup', 'كأس العالم', 'المونديال')) return 171;
+        if (has('champions', 'أبطال أوروبا')) return 172;
+        if (has('euro', 'يورو')) return 173;
+        if (has('copa', 'كوبا')) return 174;
+        if (has('asian', 'آسيا')) return 175;
+        if (has('afcon', 'الأفريقية', 'العربية')) return 176;
+        if (has('كأس', 'بطولات')) return 178;
+
+        // كرة القدم العامة
+        if (has('football', 'soccer', 'كرة القدم', 'كروي')) return 215;
+
+        // الرياضات الأخرى مرتبة معاً
+        if (has('basketball', 'nba', 'السلة')) return 241;
+        if (has('tennis', 'تنس', 'التنس')) return 245;
+        if (has('boxing', 'ufc', 'ملاكمة', 'قتالية', 'wwe', 'مصارعة')) return 250;
+        if (has('f1', 'formula', 'فورمولا')) return 255;
+        if (has('olympic', 'أولمبي')) return 260;
+        if (has('chess', 'شطرنج', 'الشطرنج')) return 265;
+
+        return 290;
       }
+
+      // ==================== 3) ألعاب الفيديو ====================
       if (cat.group === 'games') {
-        if (s.includes('minecraft') || s.includes('roblox') || s.includes('among') || s.includes('party') || n.includes('ماينكرافت') || n.includes('روبلوكس') || n.includes('جلسات')) return 10;
-        if (s.includes('fifa') || s.includes('racing') || s.includes('mario') || s.includes('sonic') || s.includes('pokemon') || n.includes('كرة القدم') || n.includes('سباق')) return 20;
-        if (s.includes('valorant') || s.includes('cod') || s.includes('fortnite') || s.includes('pubg') || s.includes('league') || s.includes('street-fighter') || n.includes('تصويب') || n.includes('قتال') || n.includes('موبا')) return 30;
-        if (s.includes('witcher') || s.includes('last-of-us') || s.includes('assassins') || s.includes('uncharted') || s.includes('cyberpunk') || s.includes('skyrim') || s.includes('metal-gear') || s.includes('final-fantasy') || s.includes('gta') || s.includes('rdr') || s.includes('elden') || s.includes('god-of-war')) return 40;
-        if (s.includes('horror') || s.includes('resident') || n.includes('رعب')) return 50;
-        return 60;
+        if (has('who-am-i', 'من أنا')) return 270;
+
+        // ألعاب الجلسات والساندبوكس
+        if (has('minecraft', 'ماينكرافت')) return 101;
+        if (has('roblox', 'روبلوكس')) return 102;
+        if (has('among', 'party', 'جلسات', 'فول')) return 104;
+
+        // نينتندو والمنصات الكلاسيكية
+        if (has('mario', 'ماريو')) return 111;
+        if (has('zelda', 'زيلدا')) return 112;
+        if (has('pokemon', 'بوكيمون')) return 113;
+        if (has('sonic', 'سونيك')) return 114;
+        if (has('crash', 'كراش')) return 115;
+
+        // الباتل رويال والتصويب والحرب
+        if (has('fortnite', 'فورتنايت')) return 121;
+        if (has('pubg', 'ببجي')) return 122;
+        if (has('باتل رويال')) return 123;
+        if (has('cod', 'كول أوف ديوتي', 'ألعاب الحرب')) return 125;
+        if (has('valorant', 'cs', 'كاونتر', 'التصويب', 'overwatch', 'apex')) return 127;
+
+        // ألعاب العالم المفتوح والآر بي جي
+        if (has('gta', 'قراند')) return 141;
+        if (has('rdr', 'ريد ديد')) return 142;
+        if (has('العالم المفتوح')) return 143;
+        if (has('witcher', 'ويتشر')) return 145;
+        if (has('skyrim', 'elderscrolls', 'سكايرم')) return 146;
+        if (has('cyberpunk', 'سايبربانك')) return 147;
+        if (has('assassins', 'أساسنز')) return 148;
+
+        // ألعاب القصة والأكشن والمغامرات
+        if (has('god-of-war', 'قود أوف وار', 'إله الحرب')) return 161;
+        if (has('last-of-us', 'لاست أوف أس')) return 162;
+        if (has('uncharted', 'tomb', 'المغامرات')) return 163;
+        if (has('metal-gear', 'ميتال غير')) return 164;
+        if (has('final-fantasy', 'فاينل فانتسي')) return 165;
+        if (has('spider', 'سبايدرمان')) return 166;
+        if (has('ghost', 'تسوشيما')) return 167;
+
+        // ألعاب السولز والرعب
+        if (has('elden', 'souls', 'سولز', 'sekiro', 'bloodborne')) return 181;
+        if (has('resident', 'ريزدنت')) return 185;
+        if (has('silent-hill', 'horror', 'رعب', 'fnaf')) return 187;
+
+        // ألعاب القتال والموبا والرياضة والسباقات
+        if (has('street-fighter', 'tekken', 'mortal', 'القتال')) return 201;
+        if (has('league', 'dota', 'الموبا')) return 205;
+        if (has('fifa', 'ea-fc', 'كرة القدم')) return 210;
+        if (has('racing', 'سباق', 'forza', 'need-for-speed')) return 212;
+
+        // الأجهزة وتاريخ الألعاب
+        if (has('playstation', 'xbox', 'أجهزة الألعاب')) return 230;
+
+        return 250;
       }
+
+      // ==================== 4) الأنمي والمانجا ====================
       if (cat.group === 'anime') {
-        if (s.includes('vagabond') || s.includes('berserk') || s.includes('monster') || n.includes('مانجا')) return 10;
-        if (s.includes('one-piece') || s.includes('naruto') || s.includes('dragon-ball') || s.includes('bleach') || s.includes('hunter') || s.includes('conan') || s.includes('aot') || s.includes('attack')) return 20;
-        if (s.includes('jujutsu') || s.includes('demon') || s.includes('solo-leveling') || s.includes('frieren') || s.includes('dr-stone') || s.includes('tokyo') || s.includes('death-note')) return 30;
-        if (s.includes('re-zero') || s.includes('slime') || s.includes('gintama') || s.includes('cowboy') || s.includes('evangelion')) return 40;
-        if (s.includes('slam-dunk') || s.includes('captain') || s.includes('ghibli') || s.includes('blue-lock') || s.includes('haikyuu')) return 50;
-        return 60;
+        if (has('who-am-i', 'من أنا')) return 270;
+
+        // الأنميات الطويلة والكلاسيكية الكبرى
+        if (has('one-piece', 'ون بيس')) return 101;
+        if (has('naruto', 'ناروتو')) return 102;
+        if (has('bleach', 'بليتش')) return 103;
+        if (has('dragon-ball', 'دراغون بول')) return 104;
+        if (has('hunter', 'هانتر', 'القناص')) return 105;
+        if (has('conan', 'كونان')) return 106;
+        if (has('gintama', 'غينتاما')) return 107;
+
+        // الشونين الحديث والأكشن
+        if (has('aot', 'attack', 'العمالقة')) return 121;
+        if (has('jujutsu', 'جوجوتسو')) return 122;
+        if (has('demon', 'قاتل الشياطين')) return 123;
+        if (has('my-hero', 'أكاديمية بطلي')) return 124;
+        if (has('solo-leveling', 'سولو')) return 125;
+        if (has('tokyo', 'طوكيو')) return 126;
+        if (has('chainsaw', 'المنشار', 'black-clover', 'one-punch')) return 127;
+
+        // الغموض والنفسي والفانتازيا العميقة
+        if (has('death-note', 'مذكرة الموت')) return 141;
+        if (has('code-geass', 'كود غياس')) return 142;
+        if (has('fullmetal', 'الكيميائي')) return 143;
+        if (has('monster', 'مونستر')) return 144;
+        if (has('steins', 'شتاينز')) return 145;
+        if (has('frieren', 'فريرين')) return 146;
+        if (has('dr-stone', 'دكتور ستون')) return 147;
+        if (has('evangelion', 'إيفانجليون', 'cowboy', 'كاوبوي')) return 148;
+
+        // الإيسيكاي
+        if (has('re-zero', 'ري زيرو')) return 161;
+        if (has('slime', 'isekai', 'إيسيكاي')) return 162;
+
+        // أنميات الرياضة
+        if (has('blue-lock', 'بلو لوك')) return 181;
+        if (has('haikyuu', 'هايكيو')) return 182;
+        if (has('slam-dunk', 'سلام دانك')) return 183;
+        if (has('kuroko', 'كوروكو', 'hajime', 'إيبو')) return 184;
+
+        // غيبلي وأنميات الطفولة
+        if (has('ghibli', 'غيبلي')) return 201;
+        if (has('captain', 'سبيستون', 'الطفولة')) return 205;
+
+        // المانجا والمانهوات
+        if (has('berserk', 'بيرسيرك')) return 221;
+        if (has('vinland', 'فينلاند')) return 222;
+        if (has('vagabond', 'kingdom', 'مانجا')) return 223;
+        if (has('manhwa', 'مانهوا')) return 225;
+
+        return 250;
       }
+
+      // ==================== 5) الكرتون ====================
+      if (cat.group === 'cartoons') {
+        if (has('who-am-i', 'من أنا')) return 260;
+
+        // القنوات العامة
+        if (has('cartoon-network', 'كارتون نيتوورك')) return 101;
+        if (has('nickelodeon', 'نيكولودين')) return 102;
+
+        // أعمال كارتون نيتوورك معاً
+        if (has('gumball', 'غامبول')) return 111;
+        if (has('adventure-time', 'وقت المغامرة')) return 112;
+        if (has('regular-show', 'العرض العادي')) return 113;
+        if (has('ben-10', 'بن 10')) return 114;
+        if (has('we-bare-bears', 'الدببة الثلاثة')) return 115;
+        if (has('steven-universe', 'ستيفن')) return 116;
+
+        // أعمال نيكولودين وديزني التلفزيونية
+        if (has('spongebob', 'سبونج بوب')) return 131;
+        if (has('avatar', 'أفاتار')) return 132;
+        if (has('gravity-falls', 'غرافيتي فولز')) return 133;
+
+        // الكلاسيكيات
+        if (has('tom-and-jerry', 'توم وجيري')) return 151;
+        if (has('looney', 'لوني تونز', 'scooby', 'سكوبي')) return 153;
+
+        // أفلام الرسوم المتحركة (ديزني وبيكسار)
+        if (has('disney', 'ديزني')) return 171;
+        if (has('pixar', 'بيكسار')) return 172;
+
+        return 200;
+      }
+
+      // ==================== 6) المسلسلات ====================
       if (cat.group === 'series') {
-        if (s === 'general-tv-series') return 10;
-        if (s === 'bab-al-hara') return 20;
-        return 30;
+        if (has('who-am-i', 'من أنا')) return 260;
+
+        // عام
+        if (has('general-tv-series', 'مسلسلات عامة')) return 101;
+
+        // المسلسلات العالمية (دراما وجريمة وإثارة)
+        if (has('breaking-bad', 'بريكنغ باد')) return 111;
+        if (has('better-call-saul', 'سول')) return 112;
+        if (has('game-of-thrones', 'صراع العروش')) return 113;
+        if (has('prison-break', 'بريزون بريك')) return 114;
+        if (has('la-casa', 'كاسا', 'البروفيسور')) return 115;
+        if (has('peaky', 'بيكي')) return 116;
+        if (has('vikings', 'فايكنغز')) return 117;
+        if (has('stranger', 'سترينجر')) return 118;
+        if (has('walking-dead', 'الموتى')) return 119;
+        if (has('squid', 'الحبار')) return 120;
+        if (has('dexter', 'ديكستر', 'sherlock', 'شيرلوك', 'dark', 'دارك', 'the-boys', 'lost')) return 122;
+
+        // الكوميديا العالمية
+        if (has('friends', 'فريندز')) return 141;
+        if (has('office', 'ذا أوفيس')) return 142;
+        if (has('himym', 'قابلت أمكما', 'big-bang', 'بيغ بانغ')) return 143;
+
+        // المسلسلات العربية والخليجية
+        if (has('tash', 'طاش')) return 161;
+        if (has('bab-al-hara', 'باب الحارة')) return 162;
+        if (has('شباب البومب', 'خليجي', 'عربي')) return 165;
+
+        return 190;
       }
-      if (s.includes('saudi') || s.includes('gulf') || s.includes('arab') || s.includes('geography') || s.includes('wonders') || s.includes('rivers') || n.includes('جغرافيا') || n.includes('دول')) return 10;
-      if (s.includes('history') || n.includes('تاريخ')) return 20;
-      if (s.includes('science') || s.includes('space') || s.includes('physics') || s.includes('math') || s.includes('medicine') || s.includes('tech') || s.includes('weather') || s.includes('dinosaur') || s.includes('plant') || s.includes('insect') || s.includes('animal')) return 30;
-      if (s.includes('arabic-language') || s.includes('poetry') || n.includes('لغة') || n.includes('شعر')) return 40;
-      if (s.includes('movies') || s.includes('food') || s.includes('cars') || s.includes('brands')) return 50;
-      return 60;
+
+      // ==================== 7) الثقافة والمنوعات ====================
+      if (has('who-am-i', 'من أنا')) return 260;
+
+      // اللغة والأدب والأمثال أولاً (حتى لا تتداخل كلمة arab مع الجغرافيا)
+      if (has('arabic-language', 'اللغة العربية', 'لغة')) return 191;
+      if (has('poetry', 'الشعر', 'شعر')) return 193;
+      if (has('proverb', 'أمثال', 'الأمثال')) return 195;
+      if (has('literature', 'أدب', 'كتب', 'روايات')) return 197;
+
+      // السعودية ومناطقها الأربع وشركاتها متتالية
+      if (has('saudi-history', 'تاريخ السعودية')) return 101;
+      if (has('saudi-western', 'المنطقة الغربية')) return 102;
+      if (has('saudi-eastern', 'المنطقة الشرقية')) return 103;
+      if (has('saudi-southern', 'المنطقة الجنوبية')) return 104;
+      if (has('saudi-northern', 'المنطقة الشمالية')) return 105;
+      if (has('saudi-companies', 'شركات سعودية')) return 106;
+      if (has('saudi', 'السعودية')) return 108;
+
+      // الخليج والعالم العربي والجغرافيا
+      if (has('gulf', 'الخليج')) return 121;
+      if (has('arab', 'العالم العربي', 'عربي')) return 122;
+      if (has('flags', 'أعلام', 'capitals', 'عواصم')) return 124;
+      if (has('geography', 'جغرافيا', 'دول')) return 126;
+      if (has('wonders', 'عجائب', 'معالم')) return 128;
+      if (has('rivers', 'أنهار', 'جبال', 'بحار')) return 130;
+
+      // التاريخ والحضارات
+      if (has('history', 'تاريخ', 'حضارات', 'فراعنة')) return 145;
+
+      // العلوم والطبيعة والفضاء والطب والتقنية
+      if (has('science', 'علوم', 'العلوم')) return 161;
+      if (has('space', 'فضاء', 'فلك')) return 163;
+      if (has('physics', 'فيزياء')) return 165;
+      if (has('chemistry', 'كيمياء')) return 166;
+      if (has('math', 'رياضيات')) return 167;
+      if (has('medicine', 'طب', 'جسم')) return 169;
+      if (has('tech', 'تقنية', 'حاسوب', 'برمجة')) return 171;
+      if (has('weather', 'طقس', 'مناخ')) return 173;
+      if (has('animal', 'حيوانات')) return 175;
+      if (has('dinosaur', 'ديناصورات')) return 176;
+      if (has('insect', 'حشرات', 'بحرية')) return 177;
+      if (has('plant', 'نباتات')) return 178;
+
+      // السينما والسوشال ميديا والترند والمشاهير
+      if (has('movies', 'cinema', 'سينما', 'أفلام')) return 211;
+      if (has('marvel', 'dc', 'الأبطال الخارقون')) return 213;
+      if (has('social-media', 'سوشال ميديا')) return 215;
+      if (has('internet-trends', 'ترند')) return 216;
+      if (has('celebrities', 'مشاهير')) return 217;
+
+      // الطعام والسيارات والأعمال
+      if (has('food', 'طعام', 'أكلات', 'مطبخ')) return 231;
+      if (has('cars', 'motors', 'سيارات')) return 233;
+      if (has('brands', 'economy', 'العلامات التجارية', 'اقتصاد')) return 235;
+
+      // الألغاز والذكاء
+      if (has('riddles', 'logic', 'ألغاز', 'ذكاء')) return 250;
+
+      return 240;
     }
 
     function getGroupedCategories(categoriesList) {
@@ -797,7 +1104,6 @@
         .replace(/"/g, '\x26quot;')
         .replace(/'/g, '\x26#39;');
     }
-
     const initialDb = loadDatabase();
     const state = {
       db: initialDb,
@@ -1024,13 +1330,21 @@
     }
 
     function showToast(message, type = 'info') {
+      const savedY = window.scrollY;
       state.toast = { message, type };
       if (toastTimeoutId) clearTimeout(toastTimeoutId);
       render();
-      toastTimeoutId = setTimeout(() => { state.toast = null; render(); }, 4000);
+      requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
+      toastTimeoutId = setTimeout(() => {
+        const y = window.scrollY;
+        state.toast = null;
+        render();
+        requestAnimationFrame(() => window.scrollTo({ top: y, behavior: 'auto' }));
+      }, 4000);
     }
 
     function openConfirm(title, message, confirmLabel, onConfirm, cancelLabel = 'إلغاء', requiredCode = '') {
+      const savedY = window.scrollY;
       state.confirmDialog = {
         title,
         message,
@@ -1041,8 +1355,14 @@
         typedCode: '',
       };
       render();
+      requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
     }
-    function closeConfirm() { state.confirmDialog = null; render(); }
+    function closeConfirm() {
+      const savedY = window.scrollY;
+      state.confirmDialog = null;
+      render();
+      requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
+    }
 
     function updateConfirmCodeInput(val) {
       if (!state.confirmDialog) return;
@@ -1748,8 +2068,7 @@
                 </div>
               </div>
               <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-8 max-w-5xl">
-                <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1"><div class="font-display-yama text-xl sm:text-2xl text-white">${catTotal} فئة</div><div class="text-xs text-white/70">تغطي الدين، الرياضة، الألعاب، الأنمي، والمسلسلات</div></div>
-                <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1"><div class="font-display-yama text-xl sm:text-2xl text-white">${totalQuestions.toLocaleString('en-US')} سؤال</div><div class="text-xs text-white/70">متجددة وتُسحب عشوائياً بدون تكرار</div></div>
+<div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1"><div class="font-display-yama text-xl sm:text-2xl text-white">${catTotal} فئة</div><div class="text-xs text-white/70">تغطي الدين، الرياضة، الألعاب، الأنمي، المسلسلات، والكرتون</div></div>                <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1"><div class="font-display-yama text-xl sm:text-2xl text-white">${totalQuestions.toLocaleString('en-US')} سؤال</div><div class="text-xs text-white/70">متجددة وتُسحب عشوائياً بدون تكرار</div></div>
                 <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1"><div class="font-display-yama text-xl sm:text-2xl text-white">2 - 6 فرق</div><div class="text-xs text-white/70">تخصيص كامل للأسماء والأعضاء والألوان</div></div>
                 <div class="p-4 rounded-2xl bg-pakistan/80 border border-reseda/30 space-y-1"><div class="font-display-yama text-xl sm:text-2xl text-white">200 / 400 / 600</div><div class="text-xs text-white/70">مع خواص الدبل ومنع الخصم والاتصال</div></div>
               </div>
@@ -1809,12 +2128,33 @@
     }
 
     function quickSelectCategoryAndCreate(slug) {
-      if (!state.selectedCategorySlugs.includes(slug)) {
-        if (state.selectedCategorySlugs.length >= MAX_CATEGORIES_COUNT) state.selectedCategorySlugs.shift();
-        state.selectedCategorySlugs.push(slug);
+      const proceedSelect = () => {
+        if (!state.selectedCategorySlugs.includes(slug)) {
+          if (state.selectedCategorySlugs.length >= MAX_CATEGORIES_COUNT) state.selectedCategorySlugs.shift();
+          state.selectedCategorySlugs.push(slug);
+        }
+        state.setupStep = 1;
+        navigateTo('create');
+      };
+
+      const cat = state.db.categories.find((c) => c.slug === slug);
+      if (cat && !state.selectedCategorySlugs.includes(slug) && isCategoryExhausted(slug)) {
+        openConfirm(
+          `انتهت أسئلة فئة ${cat.emoji} ${cat.name}`,
+          `خلصت جميع الأسئلة المتاحة في فئة «${cat.name}». إذا اخترتها الآن، سيتم عمل ريسيت (تصفير) لجميع أسئلتها لتبدأ من جديد. هل تريد المتابعة؟`,
+          'نعم، تصفير واختيار الفئة',
+          () => {
+            resetSingleCategoryPlayedQuestions(slug);
+            state.confirmDialog = null;
+            proceedSelect();
+            showToast(`🔄 تم تصفير أسئلة فئة «${cat.name}» واختيارها بنجاح.`, 'success');
+          },
+          'إلغاء'
+        );
+        return;
       }
-      state.setupStep = 1;
-      navigateTo('create');
+
+      proceedSelect();
     }
 
     function renderCreateGameView() {
@@ -1852,6 +2192,35 @@
       return { total, played, remaining };
     }
 
+    function isCategoryExhausted(slug) {
+      const catQuestions = state.db.questions.filter((q) => q.categoryId === slug && q.status === 'published');
+      if (!catQuestions.length) return false;
+      const playedSet = new Set(state.db.playedQuestionIds || []);
+      const stats = getCategoryQuestionStats(slug);
+      if (stats.total > 0 && stats.remaining === 0) return true;
+      for (const diff of ['easy', 'medium', 'hard']) {
+        const diffPool = catQuestions.filter((q) => q.difficulty === diff);
+        if (diffPool.length >= 2) {
+          const unseenCount = diffPool.filter((q) => !playedSet.has(q.id)).length;
+          if (unseenCount < 2) return true;
+        }
+      }
+      return false;
+    }
+
+    function resetSingleCategoryPlayedQuestions(slug) {
+      const idsToRemove = new Set(
+        state.db.questions
+          .filter((q) => q.categoryId === slug)
+          .map((q) => q.id)
+      );
+      if (!idsToRemove.size) return;
+      state.db.playedQuestionIds = (state.db.playedQuestionIds || []).filter((id) => !idsToRemove.has(id));
+      state.db.lastGameQuestionIds = (state.db.lastGameQuestionIds || []).filter((id) => !idsToRemove.has(id));
+      saveDatabase(state.db);
+      syncPlayedQuestionsToCloud();
+    }
+
     function renderGroupSectionHeader(grp, count) {
       return `<div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-reseda/35"><div class="flex items-center gap-3"><span class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-moss/90 border border-reseda/50 flex items-center justify-center text-xl sm:text-2xl shrink-0">${grp.emoji}</span><div><h2 class="font-display-yama text-lg sm:text-2xl text-white">${grp.title}</h2><p class="text-xs text-white/65">${grp.desc}</p></div></div><span class="px-3 py-1 rounded-xl bg-pakistan border border-reseda/35 text-xs font-bold text-reseda shrink-0">${count} ${count === 1 ? 'فئة' : 'فئات'}</span></div>`;
     }
@@ -1880,7 +2249,7 @@
             <input type="text" value="${escapeHtml(state.categorySearch)}" oninput="updateCategorySearchPreserveScroll(this.value)" placeholder="ابحث عن فئة..." class="flex-1 px-4 py-3 rounded-xl bg-pakistan border border-reseda/40 text-white placeholder-white/45 focus:outline-none focus:border-reseda" />
             <div class="flex flex-wrap gap-1.5">${groupTabs.map((tab) => `<button type="button" onclick="setCategoryGroupFilterPreserveScroll('${tab.id}')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 ${state.categoryGroupFilter === tab.id ? 'bg-fern border-reseda text-white' : 'bg-pakistan border-reseda/30 text-white/75 hover:text-white'}"><span>${tab.emoji}</span><span>${tab.label}</span></button>`).join('')}</div>
           </div>
-          ${groupedSections.length === 0 ? `<div class="card-surface p-10 text-center space-y-2"><div class="text-3xl">🔍</div><div class="font-display-yama text-lg">لا توجد فئات مطابقة لبحثك</div></div>` : `<div class="space-y-10">${groupedSections.map(({ group, items }) => `<section class="space-y-4">${renderGroupSectionHeader(group, items.length)}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${items.map((cat) => { const isSelected = state.selectedCategorySlugs.includes(cat.slug); const limitReached = !isSelected && count >= MAX_CATEGORIES_COUNT; const stats = getCategoryQuestionStats(cat.slug); return `<button type="button" ${limitReached ? 'disabled' : ''} onclick="toggleCategorySelectionPreserveScroll('${cat.slug}')" class="text-right p-5 rounded-2xl border transition flex flex-col justify-between gap-3 ${isSelected ? 'category-selected text-white' : limitReached ? 'card-surface text-white opacity-50 cursor-not-allowed' : 'card-surface text-white'}"><div class="space-y-2"><div class="flex items-center justify-between gap-2"><span class="text-2xl">${cat.emoji}</span><span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg ${isSelected ? 'bg-fern text-white border border-reseda' : 'bg-pakistan text-white/80 border border-reseda/30'}">${isSelected ? '✓ مختارة' : group.shortLabel}</span></div><div class="font-display-yama text-lg text-white">${escapeHtml(cat.name)}</div><p class="text-xs text-white/75 leading-relaxed">${escapeHtml(cat.desc)}</p></div><div class="flex items-center justify-between pt-2 border-t border-reseda/20 text-xs gap-2"><span class="text-white/75">سُئل <strong>${stats.played}</strong> / ${stats.total} • متبقٍ ${stats.remaining}</span><span class="font-bold shrink-0 ${isSelected ? 'text-white' : 'text-reseda'}">${isSelected ? 'إلغاء' : limitReached ? 'اكتمل الحد' : 'اختر'}</span></div></button>`; }).join('')}</div></section>`).join('')}</div>`}
+          ${groupedSections.length === 0 ? `<div class="card-surface p-10 text-center space-y-2"><div class="text-3xl">🔍</div><div class="font-display-yama text-lg">لا توجد فئات مطابقة لبحثك</div></div>` : `<div class="space-y-10">${groupedSections.map(({ group, items }) => `<section class="space-y-4">${renderGroupSectionHeader(group, items.length)}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${items.map((cat) => { const isSelected = state.selectedCategorySlugs.includes(cat.slug); const limitReached = !isSelected && count >= MAX_CATEGORIES_COUNT; const stats = getCategoryQuestionStats(cat.slug); const exhausted = isCategoryExhausted(cat.slug); return `<button type="button" ${limitReached ? 'disabled' : ''} onclick="toggleCategorySelectionPreserveScroll('${cat.slug}')" class="text-right p-5 rounded-2xl border transition flex flex-col justify-between gap-3 ${isSelected ? 'category-selected text-white' : limitReached ? 'card-surface text-white opacity-50 cursor-not-allowed' : 'card-surface text-white'}"><div class="space-y-2"><div class="flex items-center justify-between gap-2"><span class="text-2xl">${cat.emoji}</span><span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg ${isSelected ? 'bg-fern text-white border border-reseda' : 'bg-pakistan text-white/80 border border-reseda/30'}">${isSelected ? '✓ مختارة' : group.shortLabel}</span></div><div class="font-display-yama text-lg text-white">${escapeHtml(cat.name)}</div><p class="text-xs text-white/75 leading-relaxed">${escapeHtml(cat.desc)}</p></div><div class="flex items-center justify-between pt-2 border-t border-reseda/20 text-xs gap-2"><span class="text-white/75">سُئل <strong>${stats.played}</strong> / ${stats.total} • متبقٍ ${stats.remaining}</span><span class="font-bold shrink-0 ${isSelected ? 'text-white' : exhausted ? 'text-amber-300' : 'text-reseda'}">${isSelected ? 'إلغاء' : limitReached ? 'اكتمل الحد' : exhausted ? '🔄 ريسيت واختيار' : 'اختر'}</span></div></button>`; }).join('')}</div></section>`).join('')}</div>`}
         </div>
       `;
     }
@@ -1895,17 +2264,43 @@
       preserveScrollRun(() => { state.categoryGroupFilter = groupId; });
     }
     function toggleCategorySelectionPreserveScroll(slug) {
-      preserveScrollRun(() => {
-        const idx = state.selectedCategorySlugs.indexOf(slug);
-        if (idx >= 0) {
+      const idx = state.selectedCategorySlugs.indexOf(slug);
+      if (idx >= 0) {
+        preserveScrollRun(() => {
           state.selectedCategorySlugs.splice(idx, 1);
-        } else {
-          if (state.selectedCategorySlugs.length >= MAX_CATEGORIES_COUNT) {
-            showToast(`يُسمح باختيار حد أقصى ${MAX_CATEGORIES_COUNT} فئات.`, 'error');
-            return;
-          }
-          state.selectedCategorySlugs.push(slug);
-        }
+        });
+        return;
+      }
+
+      if (state.selectedCategorySlugs.length >= MAX_CATEGORIES_COUNT) {
+        showToast(`يُسمح باختيار حد أقصى ${MAX_CATEGORIES_COUNT} فئات.`, 'error');
+        return;
+      }
+
+      const cat = state.db.categories.find((c) => c.slug === slug);
+      if (cat && isCategoryExhausted(slug)) {
+        const savedY = window.scrollY;
+        openConfirm(
+          `انتهت أسئلة فئة ${cat.emoji} ${cat.name}`,
+          `خلصت جميع الأسئلة المتاحة في فئة «${cat.name}». إذا اخترتها الآن، سيتم عمل ريسيت (تصفير) لجميع أسئلتها لتبدأ من جديد. هل تريد المتابعة؟`,
+          'نعم، تصفير واختيار الفئة',
+          () => {
+            resetSingleCategoryPlayedQuestions(slug);
+            if (!state.selectedCategorySlugs.includes(slug) && state.selectedCategorySlugs.length < MAX_CATEGORIES_COUNT) {
+              state.selectedCategorySlugs.push(slug);
+            }
+            state.confirmDialog = null;
+            render();
+            requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
+            showToast(`🔄 تم تصفير أسئلة فئة «${cat.name}» واختيارها بنجاح.`, 'success');
+          },
+          'إلغاء'
+        );
+        return;
+      }
+
+      preserveScrollRun(() => {
+        state.selectedCategorySlugs.push(slug);
       });
     }
     function clearSelectedCategoriesPreserveScroll() {
@@ -2467,7 +2862,7 @@
             <input type="text" value="${escapeHtml(state.categorySearch)}" oninput="updateLibrarySearch(this.value)" placeholder="ابحث في الفئات..." class="flex-1 px-4 py-3 rounded-xl bg-pakistan border border-reseda/40 text-white placeholder-white/45 focus:outline-none focus:border-reseda" />
             <div class="flex flex-wrap gap-1.5">${groupTabs.map((tab) => `<button type="button" onclick="setCategoryGroupFilterPreserveScroll('${tab.id}')" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 ${state.categoryGroupFilter === tab.id ? 'bg-fern border-reseda text-white' : 'bg-pakistan border-reseda/30 text-white/75 hover:text-white'}"><span>${tab.emoji}</span><span>${tab.label}</span></button>`).join('')}</div>
           </div>
-          ${groupedSections.length === 0 ? `<div class="card-surface p-10 text-center space-y-2"><div class="text-3xl">🔍</div><div class="font-display-yama text-lg">لا توجد فئات مطابقة لبحثك</div></div>` : `<div class="space-y-10">${groupedSections.map(({ group, items }) => `<section class="space-y-4">${renderGroupSectionHeader(group, items.length)}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${items.map((cat) => { const stats = getCategoryQuestionStats(cat.slug); return `<div class="card-surface p-5 flex flex-col justify-between gap-4"><div class="space-y-2"><div class="flex items-center justify-between"><span class="text-2xl">${cat.emoji}</span><span class="text-xs px-2.5 py-1 rounded-lg bg-pakistan border border-reseda/30 font-bold">${group.shortLabel}</span></div><h3 class="font-display-yama text-lg">${escapeHtml(cat.name)}</h3><p class="text-xs text-white/75 leading-relaxed">${escapeHtml(cat.desc)}</p></div><div class="flex items-center justify-between pt-2 border-t border-reseda/20 text-xs text-white/70"><span>سُئل <strong>${stats.played}</strong> / ${stats.total} • متبقٍ ${stats.remaining}</span><button type="button" onclick="quickSelectCategoryAndCreate('${cat.slug}')" class="font-bold text-reseda hover:text-white transition">اختيار ←</button></div></div>`; }).join('')}</div></section>`).join('')}</div>`}
+          ${groupedSections.length === 0 ? `<div class="card-surface p-10 text-center space-y-2"><div class="text-3xl">🔍</div><div class="font-display-yama text-lg">لا توجد فئات مطابقة لبحثك</div></div>` : `<div class="space-y-10">${groupedSections.map(({ group, items }) => `<section class="space-y-4">${renderGroupSectionHeader(group, items.length)}<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${items.map((cat) => { const stats = getCategoryQuestionStats(cat.slug); const exhausted = isCategoryExhausted(cat.slug); return `<div class="card-surface p-5 flex flex-col justify-between gap-4"><div class="space-y-2"><div class="flex items-center justify-between"><span class="text-2xl">${cat.emoji}</span><span class="text-xs px-2.5 py-1 rounded-lg bg-pakistan border border-reseda/30 font-bold">${group.shortLabel}</span></div><h3 class="font-display-yama text-lg">${escapeHtml(cat.name)}</h3><p class="text-xs text-white/75 leading-relaxed">${escapeHtml(cat.desc)}</p></div><div class="flex items-center justify-between pt-2 border-t border-reseda/20 text-xs text-white/70"><span>سُئل <strong>${stats.played}</strong> / ${stats.total} • متبقٍ ${stats.remaining}</span><button type="button" onclick="quickSelectCategoryAndCreate('${cat.slug}')" class="font-bold ${exhausted ? 'text-amber-300' : 'text-reseda'} hover:text-white transition">${exhausted ? '🔄 ريسيت واختيار ←' : 'اختيار ←'}</button></div></div>`; }).join('')}</div></section>`).join('')}</div>`}
         </main>
       `;
     }
@@ -2735,6 +3130,10 @@
       }
       root.innerHTML = renderHeader() + bodyContent + renderFooter() + renderToastAndConfirm();
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.confirmDialog) closeConfirm();
+    });
 
     state.settings = { ...state.settings, ...state.db.settings };
     state.siteSettings = { ...DEFAULT_SITE_SETTINGS, ...(state.db.siteSettings || {}) };
