@@ -1404,33 +1404,25 @@
 
     function pickRandomCategoriesPreserveScroll() {
       const targetCount = Math.max(MIN_CATEGORIES_COUNT, Math.min(MAX_CATEGORIES_COUNT, Number(state.randomPickCount) || 6));
-      let pool = state.db.categories.filter((cat) => {
-        if (state.categoryGroupFilter === 'favorites') return isFavoriteCategory(cat.slug);
-        if (state.categoryGroupFilter !== 'all') return cat.group === state.categoryGroupFilter;
-        return true;
-      });
-      if (pool.length < targetCount) pool = [...state.db.categories];
-
+      const pool = [...state.db.categories];
       const freshPool = pool.filter((c) => !isCategoryExhausted(c.slug));
       const sourcePool = freshPool.length >= targetCount ? freshPool : pool;
 
-      let picked = [];
-      if (state.categoryGroupFilter === 'all') {
-        const byGroup = new Map();
-        for (const c of shuffleArray(sourcePool)) {
-          if (!byGroup.has(c.group)) byGroup.set(c.group, []);
-          byGroup.get(c.group).push(c);
+      const byGroup = new Map();
+      for (const c of shuffleArray(sourcePool)) {
+        const g = c.group || 'general';
+        if (!byGroup.has(g)) byGroup.set(g, []);
+        byGroup.get(g).push(c);
+      }
+
+      const picked = [];
+      const groupKeys = shuffleArray(Array.from(byGroup.keys()));
+      while (picked.length < targetCount && groupKeys.some((k) => byGroup.get(k).length > 0)) {
+        for (const k of groupKeys) {
+          if (picked.length >= targetCount) break;
+          const list = byGroup.get(k);
+          if (list && list.length > 0) picked.push(list.shift());
         }
-        const groupKeys = shuffleArray(Array.from(byGroup.keys()));
-        while (picked.length < targetCount && groupKeys.some((k) => byGroup.get(k).length > 0)) {
-          for (const k of groupKeys) {
-            if (picked.length >= targetCount) break;
-            const list = byGroup.get(k);
-            if (list && list.length > 0) picked.push(list.shift());
-          }
-        }
-      } else {
-        picked = shuffleArray(sourcePool).slice(0, targetCount);
       }
 
       if (!picked.length) {
@@ -1442,7 +1434,7 @@
         state.selectedCategorySlugs = picked.map((c) => c.slug);
         saveSetupDraft();
       });
-      showToast(`🎲 تم اختيار تشكيلة عشوائية من ${picked.length} ${picked.length === 1 ? 'فئة' : 'فئات'}!`, 'success');
+      showToast(`🎲 تم اختيار ${picked.length} ${picked.length === 1 ? 'فئة' : 'فئات'} عشوائية منوعة من جميع الأقسام!`, 'success');
     }
 
     /* ===== ميزة تقسيم اللاعبين عشوائياً على الفرق ===== */
@@ -2068,7 +2060,11 @@
     }
 
     function toggleThemeQuick() { setSiteSettingField('theme', state.siteSettings.theme === 'light' ? 'dark' : 'light'); }
-    function openCreateGame() { navigateTo('create'); }
+  function openCreateGame() {
+  state.categoryGroupFilter = 'all';
+  state.categorySearch = '';
+  navigateTo('create');
+}
     function getGroupArabicLabel(groupId) { const found = CATEGORY_GROUPS_ORDER.find((g) => g.id === groupId); return found ? found.shortLabel : 'منوعات'; }
 
     function getCategoryGroupTabs() {
