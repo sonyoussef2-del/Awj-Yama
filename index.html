@@ -340,6 +340,43 @@
       background: #E5E7EB !important;
       color: #6B7280 !important;
     }
+    /* إصلاح ألوان التمرير (Hover) والتنقل في الوضع الفاتح */
+    html[data-theme="light"] .hover\:text-white:hover {
+      color: #111827 !important;
+    }
+    html[data-theme="light"] .hover\:bg-pakistan:hover {
+      background-color: color-mix(in srgb, var(--accent-reseda) 22%, #FFFFFF) !important;
+      color: #111827 !important;
+    }
+    html[data-theme="light"] .hover\:bg-pakistan:hover * {
+      color: #111827 !important;
+    }
+    html[data-theme="light"] .hover\:bg-moss:hover {
+      background-color: var(--surface-moss) !important;
+      color: #FFFFFF !important;
+    }
+    html[data-theme="light"] .hover\:bg-moss:hover * {
+      color: #FFFFFF !important;
+    }
+    html[data-theme="light"] .hover\:bg-fern:hover {
+      background-color: var(--accent-fern) !important;
+      color: #FFFFFF !important;
+    }
+    html[data-theme="light"] .hover\:bg-fern:hover * {
+      color: #FFFFFF !important;
+    }
+    html[data-theme="light"] .hover\:bg-reseda:hover {
+      background-color: var(--accent-reseda) !important;
+      color: #FFFFFF !important;
+    }
+    html[data-theme="light"] .hover\:bg-reseda:hover * {
+      color: #FFFFFF !important;
+    }
+    html[data-theme="light"] .hover\:bg-red-950:hover,
+    html[data-theme="light"] .hover\:bg-red-900:hover,
+    html[data-theme="light"] .hover\:bg-red-800:hover {
+      color: #FFFFFF !important;
+    }
 
     @keyframes pulseWarning {
       0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
@@ -1862,6 +1899,34 @@
       render();
     }
 
+    function isAutoWikiImageAllowed(aq) {
+      if (!aq) return false;
+      const cat = state.db.categories.find((c) => c.slug === aq.categorySlug);
+      const group = cat?.group || '';
+      const slug = String(aq.categorySlug || '').toLowerCase();
+      const name = String(aq.categoryName || '').trim();
+      const fullText = `${aq.question?.questionText || ''} ${aq.question?.correctAnswer || ''}`;
+
+      // حظر قاطع لفئات الدين والأنمي والألعاب والكرتون والمسلسلات وأي نص يخص الأنبياء أو الدين
+      if (['religion', 'anime', 'games', 'cartoons', 'series'].includes(group)) return false;
+      if (/(عليه السلام|صلى الله|ﷺ|النبي|الرسول|الصحابي|سورة|غزوة|الخليفة|أم المؤمنين)/.test(fullText)) return false;
+
+      // استثناء فئات اللغة والأدب والتاريخ والشركات والقوانين حتى لا تختلط بكلمات مثل "السعودية" أو "العربي"
+      if (/(language|poetry|proverb|literature|history|companies|referee|chess|اللغة|الشعر|الأمثال|أدب|تاريخ|شركات|تحكيم|قوانين|شطرنج)/i.test(`${slug} ${name}`)) return false;
+
+      // 1) السماح لفئات الأعلام والدول والعواصم والمناطق
+      const isGeoAllowed = /(flag|flags|countr|capital|geograph|region|saudi-western|saudi-eastern|saudi-southern|saudi-northern|gulf|arab|أعلام|علم|دول|عواصم|جغرافيا|منطقة|مناطق|الخليج|العالم العربي)/i.test(`${slug} ${name}`);
+      if (isGeoAllowed) return true;
+
+      // 2) السماح لفئات اللاعبين والأندية والمنتخبات داخل قسم الرياضة فقط
+      if (group === 'sports') {
+        const isSportsAllowed = /(player|legend|ballon|who-am-i|letters|club|national|league|hilal|nassr|ittihad|ahli|shabab|ettifaq|taawoun|fateh|qadsiah|real-madrid|barcelona|atletico|liverpool|manchester|arsenal|chelsea|tottenham|milan|inter|juventus|roma|napoli|bayern|dortmund|psg|premier|la-liga|serie-a|bundesliga|ligue-1|world-cup|champions|euro|copa|asian|afcon|football|soccer|لاعب|أساطير|ذهبية|هداف|من أنا|حروف|نادي|أندية|منتخب|الدوري|الهلال|النصر|الاتحاد|الأهلي|الشباب|الاتفاق|التعاون|الفتح|القادسية|ريال مدريد|برشلونة|أتلتيكو|ليفربول|مانشستر|أرسنال|تشيلسي|توتنهام|ميلان|إنتر|يوفنتوس|روما|نابولي|بايرن|دورتموند|باريس|كأس العالم|أبطال أوروبا|يورو|كوبا|آسيا|كرة القدم)/i.test(`${slug} ${name}`);
+        if (isSportsAllowed) return true;
+      }
+
+      return false;
+    }
+
     function revealQuestionAnswer() {
       if (!state.activeQuestion || state.activeQuestion.answerRevealed) return;
       state.activeQuestion.answerRevealed = true;
@@ -1871,6 +1936,7 @@
 
       if (
         state.siteSettings.autoWikiImages !== false &&
+        isAutoWikiImageAllowed(state.activeQuestion) &&
         !state.activeQuestion.question.answerImage &&
         !state.activeQuestion.wikiImage
       ) {
