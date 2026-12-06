@@ -392,7 +392,7 @@
       color: #fca5a5 !important;
     }
 
-    /* ===== شريط التمرير ===== */
+    /* ===== شريط التمرير والقوائم ===== */
     ::-webkit-scrollbar { width: 9px; height: 9px; }
     ::-webkit-scrollbar-track { background: var(--bg-deep); }
     ::-webkit-scrollbar-thumb { background: var(--surface-moss); border-radius: 9999px; }
@@ -410,8 +410,8 @@
     input[type="checkbox"] {
       accent-color: var(--accent-fern);
     }
-    input[type="date"] { color-scheme: dark; }
-    html[data-theme="light"] input[type="date"] { color-scheme: light; }
+    select { color-scheme: dark; }
+    html[data-theme="light"] select { color-scheme: light; }
   </style>
 </head>
 <body class="mountain-backdrop min-h-screen text-white">
@@ -1131,7 +1131,7 @@
       toast: null,
       confirmDialog: null,
       authModalOpen: false,
-      authMode: 'login', // 'login' | 'signup' | 'verify' | 'forgot' | 'reset'
+      authMode: 'login',
       authName: '',
       authEmail: '',
       authPassword: '',
@@ -1338,8 +1338,7 @@
       );
     }
 
-
-  /* ===== نافذة تسجيل الدخول وإنشاء الحساب (Google + إيميل وباسوورد + OTP) ===== */
+    /* ===== نافذة تسجيل الدخول وإنشاء الحساب (Google + إيميل وباسوورد + OTP) ===== */
     function openAuthModal(initialMode = 'login') {
       if (!supabaseClient) {
         showToast('إعدادات Supabase غير مضافة بعد.', 'error');
@@ -1375,11 +1374,31 @@
       render();
     }
 
+    function updateBirthDatePart(part, val) {
+      const [y = '', m = '', d = ''] = (state.authBirthDate || '').split('-');
+      const nextY = part === 'y' ? val : y;
+      const nextM = part === 'm' ? val : m;
+      const nextD = part === 'd' ? val : d;
+      state.authBirthDate = (nextY || nextM || nextD) ? `${nextY}-${nextM}-${nextD}` : '';
+    }
+
+    function validateEmailWithCom(email) {
+      if (!email) return 'أدخل البريد الإلكتروني أولاً.';
+      if (/\s/.test(email)) return 'البريد الإلكتروني لا يجب أن يحتوي على مسافات.';
+      if (!email.includes('@')) return 'يجب أن يحتوي البريد الإلكتروني على علامة (@).';
+      if (!email.endsWith('.com')) return 'يجب أن ينتهي البريد الإلكتروني بـ (.com) مثل: name@gmail.com';
+      if (!/^[^\s@]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.com$/i.test(email)) {
+        return 'صيغة البريد الإلكتروني غير صحيحة، اكتبها مثل: name@gmail.com';
+      }
+      return '';
+    }
+
     async function handleEmailLogin() {
       const email = (state.authEmail || '').trim().toLowerCase();
       const password = state.authPassword || '';
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        state.authError = 'أدخل بريداً إلكترونياً صحيحاً.';
+      const emailErr = validateEmailWithCom(email);
+      if (emailErr) {
+        state.authError = emailErr;
         render();
         return;
       }
@@ -1404,7 +1423,7 @@
           } else if (msg.includes('invalid login credentials')) {
             state.authError = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
           } else {
-            state.authError = 'تعذر تسجيل الدخول، حاول مجدداً.';
+            state.authError = `خطأ: ${error.message || 'تعذر تسجيل الدخول'}`;
           }
         } else {
           state.authModalOpen = false;
@@ -1430,8 +1449,9 @@
         render();
         return;
       }
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        state.authError = 'أدخل بريداً إلكترونياً صحيحاً.';
+      const emailErr = validateEmailWithCom(email);
+      if (emailErr) {
+        state.authError = emailErr;
         render();
         return;
       }
@@ -1446,7 +1466,7 @@
       render();
       try {
         const meta = { full_name: fullName };
-        if (birthDate) meta.birth_date = birthDate;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) meta.birth_date = birthDate;
 
         const { data, error } = await supabaseClient.auth.signUp({
           email,
@@ -1454,7 +1474,7 @@
           options: { data: meta },
         });
 
-      if (error) {
+        if (error) {
           console.error('Supabase signup error:', error);
           const msg = (error.message || '').toLowerCase();
           state.authError = msg.includes('already registered')
@@ -1540,8 +1560,9 @@
 
     async function sendPasswordResetCode() {
       const email = (state.authEmail || '').trim().toLowerCase();
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        state.authError = 'أدخل بريدك الإلكتروني المسجّل.';
+      const validationErr = validateEmailWithCom(email);
+      if (validationErr) {
+        state.authError = validationErr;
         render();
         return;
       }
@@ -1550,9 +1571,23 @@
       state.authError = '';
       render();
       try {
+        const { data: exists, error: checkErr } = await supabaseClient.rpc('check_email_exists', {
+          p_email: email,
+        });
+        if (checkErr) {
+          state.authError = 'تعذر التحقق من البريد الإلكتروني، تأكد من تشغيل كود SQL في Supabase.';
+          return;
+        }
+        if (!exists) {
+          state.authError = 'لا يوجد إيميل مسجّل بهذا العنوان.';
+          return;
+        }
+
         const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
         if (error) {
-          state.authError = 'تعذر إرسال رمز الاستعادة، انتظر دقيقة وحاول مجدداً.';
+          state.authError = error.message?.toLowerCase().includes('rate limit')
+            ? 'تم إرسال عدة محاولات مؤخراً، انتظر دقيقة ثم أعد المحاولة.'
+            : 'تعذر إرسال رمز الاستعادة، انتظر دقيقة وحاول مجدداً.';
         } else {
           state.authMode = 'reset';
           state.authOtp = '';
@@ -1643,17 +1678,17 @@
       let formHtml = '';
       if (mode === 'login') {
         formHtml = `
-          <form onsubmit="event.preventDefault(); handleEmailLogin();" class="space-y-3">
+          <form novalidate onsubmit="event.preventDefault(); handleEmailLogin();" class="space-y-3">
             <div>
               <label class="block text-xs text-white/75 mb-1.5">البريد الإلكتروني</label>
-              <input type="email" dir="ltr" required value="${escapeHtml(state.authEmail)}" oninput="state.authEmail = this.value" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
+              <input type="email" dir="ltr" value="${escapeHtml(state.authEmail)}" oninput="state.authEmail = this.value" placeholder="name@gmail.com" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
             </div>
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label class="text-xs text-white/75">كلمة المرور</label>
                 <button type="button" onclick="state.authShowPassword = !state.authShowPassword; render();" class="text-[11px] font-bold text-reseda hover:text-white">${state.authShowPassword ? 'إخفاء' : 'إظهار'}</button>
               </div>
-              <input type="${pwdType}" dir="ltr" required minlength="6" value="${escapeHtml(state.authPassword)}" oninput="state.authPassword = this.value" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
+              <input type="${pwdType}" dir="ltr" value="${escapeHtml(state.authPassword)}" oninput="state.authPassword = this.value" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
             </div>
             ${errorBox}
             <button type="submit" ${state.authLoading ? 'disabled' : ''} class="w-full py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition disabled:opacity-50">${state.authLoading ? 'جاري الدخول...' : 'دخول ✓'}</button>
@@ -1663,26 +1698,46 @@
           </form>
         `;
       } else if (mode === 'signup') {
+        const [bYear = '', bMonth = '', bDay = ''] = (state.authBirthDate || '').split('-');
+        const currentYear = new Date().getFullYear();
+        const days = Array.from({ length: 31 }, (_, i) => String(i + 1).padStart(2, '0'));
+        const months = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+        const years = Array.from({ length: 90 }, (_, i) => String(currentYear - 6 - i));
         formHtml = `
-          <form onsubmit="event.preventDefault(); handleEmailSignup();" class="space-y-3">
+          <form novalidate onsubmit="event.preventDefault(); handleEmailSignup();" class="space-y-3">
             <div>
               <label class="block text-xs text-white/75 mb-1.5">اسم الحساب</label>
-              <input type="text" required minlength="2" maxlength="40" value="${escapeHtml(state.authName)}" oninput="state.authName = this.value" placeholder="مثال: يوسف" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white placeholder-white/40 focus:outline-none focus:border-reseda" />
+              <input type="text" maxlength="40" value="${escapeHtml(state.authName)}" oninput="state.authName = this.value" placeholder="مثال: يوسف" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white placeholder-white/40 focus:outline-none focus:border-reseda" />
             </div>
             <div>
               <label class="block text-xs text-white/75 mb-1.5">البريد الإلكتروني</label>
-              <input type="email" dir="ltr" required value="${escapeHtml(state.authEmail)}" oninput="state.authEmail = this.value" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
+              <input type="email" dir="ltr" value="${escapeHtml(state.authEmail)}" oninput="state.authEmail = this.value" placeholder="name@gmail.com" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
+              <div class="text-[11px] text-white/55 mt-1">يشترط أن يحتوي البريد على (@) وينتهي بـ (.com)</div>
             </div>
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label class="text-xs text-white/75">كلمة المرور (6 أحرف فأكثر)</label>
                 <button type="button" onclick="state.authShowPassword = !state.authShowPassword; render();" class="text-[11px] font-bold text-reseda hover:text-white">${state.authShowPassword ? 'إخفاء' : 'إظهار'}</button>
               </div>
-              <input type="${pwdType}" dir="ltr" required minlength="6" value="${escapeHtml(state.authPassword)}" oninput="state.authPassword = this.value" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
+              <input type="${pwdType}" dir="ltr" value="${escapeHtml(state.authPassword)}" oninput="state.authPassword = this.value" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
             </div>
             <div>
               <label class="block text-xs text-white/75 mb-1.5">تاريخ الميلاد <span class="text-white/45">(اختياري)</span></label>
-<input type="date" dir="rtl" value="${escapeHtml(state.authBirthDate)}" oninput="state.authBirthDate = this.value" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-right focus:outline-none focus:border-reseda" />            </div>
+              <div dir="ltr" class="grid grid-cols-3 gap-2">
+                <select onchange="updateBirthDatePart('d', this.value)" class="px-3 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-center text-sm font-bold focus:outline-none focus:border-reseda">
+                  <option value="">DD</option>
+                  ${days.map((d) => `<option value="${d}" ${bDay === d ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+                <select onchange="updateBirthDatePart('m', this.value)" class="px-3 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-center text-sm font-bold focus:outline-none focus:border-reseda">
+                  <option value="">MM</option>
+                  ${months.map((m) => `<option value="${m}" ${bMonth === m ? 'selected' : ''}>${m}</option>`).join('')}
+                </select>
+                <select onchange="updateBirthDatePart('y', this.value)" class="px-3 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-center text-sm font-bold focus:outline-none focus:border-reseda">
+                  <option value="">YYYY</option>
+                  ${years.map((y) => `<option value="${y}" ${bYear === y ? 'selected' : ''}>${y}</option>`).join('')}
+                </select>
+              </div>
+            </div>
             ${errorBox}
             <button type="submit" ${state.authLoading ? 'disabled' : ''} class="w-full py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition disabled:opacity-50">${state.authLoading ? 'جاري إنشاء الحساب...' : 'إنشاء الحساب ✓'}</button>
           </form>
@@ -1702,11 +1757,14 @@
         `;
       } else if (mode === 'forgot') {
         formHtml = `
-          <form onsubmit="event.preventDefault(); sendPasswordResetCode();" class="space-y-3">
+          <form novalidate onsubmit="event.preventDefault(); sendPasswordResetCode();" class="space-y-3">
             <div class="text-xs text-white/80 leading-relaxed">أدخل بريدك الإلكتروني المسجّل وسنرسل لك رمزاً من 6 أرقام لتعيين كلمة مرور جديدة.</div>
-            <input type="email" dir="ltr" required value="${escapeHtml(state.authEmail)}" oninput="state.authEmail = this.value" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
+            <div>
+              <input type="email" dir="ltr" value="${escapeHtml(state.authEmail)}" oninput="state.authEmail = this.value" placeholder="name@gmail.com" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
+              <div class="text-[11px] text-white/55 mt-1">يشترط أن يحتوي البريد على (@) وينتهي بـ (.com)</div>
+            </div>
             ${errorBox}
-            <button type="submit" ${state.authLoading ? 'disabled' : ''} class="w-full py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition disabled:opacity-50">${state.authLoading ? 'جاري الإرسال...' : 'إرسال رمز الاستعادة ✉️'}</button>
+            <button type="submit" ${state.authLoading ? 'disabled' : ''} class="w-full py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition disabled:opacity-50">${state.authLoading ? 'جاري التحقق والإرسال...' : 'إرسال رمز الاستعادة ✉️'}</button>
             <div class="text-center pt-1">
               <button type="button" onclick="switchAuthMode('login')" class="text-xs text-white/70 hover:text-white underline">العودة لتسجيل الدخول</button>
             </div>
@@ -2335,18 +2393,13 @@
       const name = String(aq.categoryName || '').trim();
       const fullText = `${aq.question?.questionText || ''} ${aq.question?.correctAnswer || ''}`;
 
-      // حظر قاطع لفئات الدين والأنمي والألعاب والكرتون والمسلسلات وأي نص يخص الأنبياء أو الدين
       if (['religion', 'anime', 'games', 'cartoons', 'series'].includes(group)) return false;
       if (/(عليه السلام|صلى الله|ﷺ|النبي|الرسول|الصحابي|سورة|غزوة|الخليفة|أم المؤمنين)/.test(fullText)) return false;
-
-      // استثناء فئات اللغة والأدب والتاريخ والشركات والقوانين حتى لا تختلط بكلمات مثل "السعودية" أو "العربي"
       if (/(language|poetry|proverb|literature|history|companies|referee|chess|اللغة|الشعر|الأمثال|أدب|تاريخ|شركات|تحكيم|قوانين|شطرنج)/i.test(`${slug} ${name}`)) return false;
 
-      // 1) السماح لفئات الأعلام والدول والعواصم والمناطق
       const isGeoAllowed = /(flag|flags|countr|capital|geograph|region|saudi-western|saudi-eastern|saudi-southern|saudi-northern|gulf|arab|أعلام|علم|دول|عواصم|جغرافيا|منطقة|مناطق|الخليج|العالم العربي)/i.test(`${slug} ${name}`);
       if (isGeoAllowed) return true;
 
-      // 2) السماح لفئات اللاعبين والأندية والمنتخبات داخل قسم الرياضة فقط
       if (group === 'sports') {
         const isSportsAllowed = /(player|legend|ballon|who-am-i|letters|club|national|league|hilal|nassr|ittihad|ahli|shabab|ettifaq|taawoun|fateh|qadsiah|real-madrid|barcelona|atletico|liverpool|manchester|arsenal|chelsea|tottenham|milan|inter|juventus|roma|napoli|bayern|dortmund|psg|premier|la-liga|serie-a|bundesliga|ligue-1|world-cup|champions|euro|copa|asian|afcon|football|soccer|لاعب|أساطير|ذهبية|هداف|من أنا|حروف|نادي|أندية|منتخب|الدوري|الهلال|النصر|الاتحاد|الأهلي|الشباب|الاتفاق|التعاون|الفتح|القادسية|ريال مدريد|برشلونة|أتلتيكو|ليفربول|مانشستر|أرسنال|تشيلسي|توتنهام|ميلان|إنتر|يوفنتوس|روما|نابولي|بايرن|دورتموند|باريس|كأس العالم|أبطال أوروبا|يورو|كوبا|آسيا|كرة القدم)/i.test(`${slug} ${name}`);
         if (isSportsAllowed) return true;
