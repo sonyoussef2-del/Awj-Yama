@@ -351,18 +351,22 @@
     html[data-theme="light"] .hover\:bg-pakistan:hover * {
       color: #111827 !important;
     }
-    html[data-theme="light"] .hover\:bg-moss:hover {
+    html[data-theme="light"] .hover\:bg-moss:hover,
+    html[data-theme="light"] .bg-moss:hover {
       background-color: var(--surface-moss) !important;
       color: #FFFFFF !important;
     }
-    html[data-theme="light"] .hover\:bg-moss:hover * {
+    html[data-theme="light"] .hover\:bg-moss:hover *,
+    html[data-theme="light"] .bg-moss:hover * {
       color: #FFFFFF !important;
     }
-    html[data-theme="light"] .hover\:bg-fern:hover {
+    html[data-theme="light"] .hover\:bg-fern:hover,
+    html[data-theme="light"] .bg-fern:hover {
       background-color: var(--accent-fern) !important;
       color: #FFFFFF !important;
     }
-    html[data-theme="light"] .hover\:bg-fern:hover * {
+    html[data-theme="light"] .hover\:bg-fern:hover *,
+    html[data-theme="light"] .bg-fern:hover * {
       color: #FFFFFF !important;
     }
     html[data-theme="light"] .hover\:bg-reseda:hover {
@@ -406,6 +410,8 @@
     input[type="checkbox"] {
       accent-color: var(--accent-fern);
     }
+    input[type="date"] { color-scheme: dark; }
+    html[data-theme="light"] input[type="date"] { color-scheme: light; }
   </style>
 </head>
 <body class="mountain-backdrop min-h-screen text-white">
@@ -986,7 +992,7 @@
         }));
       } catch (err) {}
     }
-/* ===== 1) حفظ واستعادة مسودة إعداد النزال تلقائياً ===== */
+    /* ===== 1) حفظ واستعادة مسودة إعداد النزال تلقائياً ===== */
     function saveSetupDraft() {
       try {
         localStorage.setItem(STORAGE_KEYS.SETUP_DRAFT, JSON.stringify({
@@ -1124,6 +1130,16 @@
       selectedHistoryId: null,
       toast: null,
       confirmDialog: null,
+      authModalOpen: false,
+      authMode: 'login', // 'login' | 'signup' | 'verify' | 'forgot' | 'reset'
+      authName: '',
+      authEmail: '',
+      authPassword: '',
+      authBirthDate: '',
+      authOtp: '',
+      authShowPassword: false,
+      authLoading: false,
+      authError: '',
     };
 
     let timerIntervalId = null;
@@ -1220,7 +1236,7 @@
     }
 
     async function redeemPackageCode() {
-      if (!state.user) { showToast('سجّل دخولك بحساب Google أولاً لتفعيل كود الباقة على حسابك.', 'error'); return; }
+      if (!state.user) { showToast('سجّل دخولك أولاً لتفعيل كود الباقة على حسابك.', 'error'); return; }
       if (!supabaseClient) { showToast('إعدادات Supabase غير مضافة بعد.', 'error'); return; }
       const code = (state.codeInput || '').trim().toUpperCase();
       if (!code) { showToast('أدخل كود الباقة أولاً.', 'error'); return; }
@@ -1264,7 +1280,8 @@
           if (nextUser && nextUser.id !== lastSyncedUserId) {
             lastSyncedUserId = nextUser.id;
             if (event === 'SIGNED_IN') {
-              showToast(`أهلاً ${nextUser.user_metadata?.full_name || 'بك'}! تم ربط رصيدك وسجل نزالاتك بحسابك.`, 'success');
+              const displayName = nextUser.user_metadata?.full_name || nextUser.email?.split('@')[0] || 'بك';
+              showToast(`أهلاً ${displayName}! تم ربط رصيدك وسجل نزالاتك بحسابك.`, 'success');
             }
             await loadCloudUserData(nextUser);
           } else if (!nextUser && event === 'SIGNED_OUT') {
@@ -1288,6 +1305,7 @@
       if (window.location.protocol === 'file:') { showToast('شغّل الموقع عبر Live Server أو سيرفر محلي (localhost) لتفعيل الدخول بقوقل.', 'error'); return; }
       const startLogin = async () => {
         state.confirmDialog = null;
+        state.authModalOpen = false;
         saveSetupDraft();
         saveActiveGameSession();
         const { error } = await supabaseClient.auth.signInWithOAuth({
@@ -1318,6 +1336,416 @@
         async () => { closeConfirm(); await supabaseClient.auth.signOut(); },
         'إلغاء'
       );
+    }
+
+
+  /* ===== نافذة تسجيل الدخول وإنشاء الحساب (Google + إيميل وباسوورد + OTP) ===== */
+    function openAuthModal(initialMode = 'login') {
+      if (!supabaseClient) {
+        showToast('إعدادات Supabase غير مضافة بعد.', 'error');
+        return;
+      }
+      const savedY = window.scrollY;
+      state.authModalOpen = true;
+      state.authMode = initialMode;
+      state.authPassword = '';
+      state.authOtp = '';
+      state.authShowPassword = false;
+      state.authError = '';
+      state.authLoading = false;
+      render();
+      requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
+    }
+
+    function closeAuthModal() {
+      const savedY = window.scrollY;
+      state.authModalOpen = false;
+      state.authLoading = false;
+      state.authError = '';
+      state.authPassword = '';
+      state.authOtp = '';
+      render();
+      requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
+    }
+
+    function switchAuthMode(mode) {
+      state.authMode = mode;
+      state.authError = '';
+      state.authOtp = '';
+      render();
+    }
+
+    async function handleEmailLogin() {
+      const email = (state.authEmail || '').trim().toLowerCase();
+      const password = state.authPassword || '';
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        state.authError = 'أدخل بريداً إلكترونياً صحيحاً.';
+        render();
+        return;
+      }
+      if (password.length < 6) {
+        state.authError = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.';
+        render();
+        return;
+      }
+      if (state.authLoading) return;
+      state.authLoading = true;
+      state.authError = '';
+      render();
+      try {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          const msg = (error.message || '').toLowerCase();
+          if (msg.includes('email not confirmed')) {
+            await supabaseClient.auth.resend({ type: 'signup', email });
+            state.authMode = 'verify';
+            state.authError = '';
+            showToast('الحساب غير مفعّل بعد — أرسلنا لك رمز التحقق من 6 أرقام على بريدك ✉️', 'info');
+          } else if (msg.includes('invalid login credentials')) {
+            state.authError = 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+          } else {
+            state.authError = 'تعذر تسجيل الدخول، حاول مجدداً.';
+          }
+        } else {
+          state.authModalOpen = false;
+          state.authPassword = '';
+          state.authError = '';
+        }
+      } catch (err) {
+        state.authError = 'حدث خطأ في الاتصال، حاول مجدداً.';
+      } finally {
+        state.authLoading = false;
+        render();
+      }
+    }
+
+    async function handleEmailSignup() {
+      const fullName = (state.authName || '').trim();
+      const email = (state.authEmail || '').trim().toLowerCase();
+      const password = state.authPassword || '';
+      const birthDate = (state.authBirthDate || '').trim();
+
+      if (fullName.length < 2) {
+        state.authError = 'أدخل اسم الحساب (حرفان على الأقل).';
+        render();
+        return;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        state.authError = 'أدخل بريداً إلكترونياً صحيحاً.';
+        render();
+        return;
+      }
+      if (password.length < 6) {
+        state.authError = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.';
+        render();
+        return;
+      }
+      if (state.authLoading) return;
+      state.authLoading = true;
+      state.authError = '';
+      render();
+      try {
+        const meta = { full_name: fullName };
+        if (birthDate) meta.birth_date = birthDate;
+
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: { data: meta },
+        });
+
+      if (error) {
+          console.error('Supabase signup error:', error);
+          const msg = (error.message || '').toLowerCase();
+          state.authError = msg.includes('already registered')
+            ? 'هذا البريد مسجّل مسبقاً، انتقل لتسجيل الدخول.'
+            : msg.includes('rate limit')
+            ? 'تم إرسال عدة محاولات مؤخراً، انتظر دقيقة ثم أعد المحاولة.'
+            : `خطأ: ${error.message || 'تعذر إنشاء الحساب'}`;
+        } else if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          state.authError = 'هذا البريد مسجّل مسبقاً، جرّب تسجيل الدخول.';
+        } else if (data?.session) {
+          state.authModalOpen = false;
+          state.authPassword = '';
+          state.authError = '';
+        } else {
+          state.authMode = 'verify';
+          state.authOtp = '';
+          showToast('تم إنشاء الحساب! أرسلنا رمز التحقق من 6 أرقام إلى بريدك ✉️', 'success');
+        }
+      } catch (err) {
+        console.error('Signup exception:', err);
+        state.authError = `حدث خطأ في الاتصال: ${err?.message || 'حاول مجدداً.'}`;
+      } finally {
+        state.authLoading = false;
+        render();
+      }
+    }
+
+    async function verifySignupOtp() {
+      const email = (state.authEmail || '').trim().toLowerCase();
+      const token = (state.authOtp || '').replace(/\D/g, '').trim();
+      if (token.length < 6) {
+        state.authError = 'أدخل رمز التحقق المكوّن من 6 أرقام.';
+        render();
+        return;
+      }
+      if (state.authLoading) return;
+      state.authLoading = true;
+      state.authError = '';
+      render();
+      try {
+        const { error } = await supabaseClient.auth.verifyOtp({
+          email,
+          token,
+          type: 'signup',
+        });
+        if (error) {
+          state.authError = 'الرمز غير صحيح أو انتهت صلاحيته، أعد المحاولة.';
+        } else {
+          state.authModalOpen = false;
+          state.authMode = 'login';
+          state.authPassword = '';
+          state.authOtp = '';
+          state.authError = '';
+        }
+      } catch (err) {
+        state.authError = 'حدث خطأ أثناء التحقق، حاول مجدداً.';
+      } finally {
+        state.authLoading = false;
+        render();
+      }
+    }
+
+    async function resendSignupOtp() {
+      const email = (state.authEmail || '').trim().toLowerCase();
+      if (!email || state.authLoading) return;
+      state.authLoading = true;
+      state.authError = '';
+      render();
+      try {
+        const { error } = await supabaseClient.auth.resend({ type: 'signup', email });
+        if (error) {
+          state.authError = 'تعذر إعادة الإرسال حالياً، انتظر دقيقة وحاول مجدداً.';
+        } else {
+          showToast('تمت إعادة إرسال رمز التحقق إلى بريدك ✉️', 'success');
+        }
+      } catch (err) {
+        state.authError = 'حدث خطأ في الاتصال.';
+      } finally {
+        state.authLoading = false;
+        render();
+      }
+    }
+
+    async function sendPasswordResetCode() {
+      const email = (state.authEmail || '').trim().toLowerCase();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        state.authError = 'أدخل بريدك الإلكتروني المسجّل.';
+        render();
+        return;
+      }
+      if (state.authLoading) return;
+      state.authLoading = true;
+      state.authError = '';
+      render();
+      try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+        if (error) {
+          state.authError = 'تعذر إرسال رمز الاستعادة، انتظر دقيقة وحاول مجدداً.';
+        } else {
+          state.authMode = 'reset';
+          state.authOtp = '';
+          state.authPassword = '';
+          showToast('أرسلنا رمز استعادة كلمة المرور إلى بريدك ✉️', 'success');
+        }
+      } catch (err) {
+        state.authError = 'حدث خطأ في الاتصال.';
+      } finally {
+        state.authLoading = false;
+        render();
+      }
+    }
+
+    async function confirmPasswordReset() {
+      const email = (state.authEmail || '').trim().toLowerCase();
+      const token = (state.authOtp || '').replace(/\D/g, '').trim();
+      const newPassword = state.authPassword || '';
+      if (token.length < 6) {
+        state.authError = 'أدخل رمز الاستعادة المكوّن من 6 أرقام.';
+        render();
+        return;
+      }
+      if (newPassword.length < 6) {
+        state.authError = 'كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.';
+        render();
+        return;
+      }
+      if (state.authLoading) return;
+      state.authLoading = true;
+      state.authError = '';
+      render();
+      try {
+        const { error: verifyErr } = await supabaseClient.auth.verifyOtp({
+          email,
+          token,
+          type: 'recovery',
+        });
+        if (verifyErr) {
+          state.authError = 'الرمز غير صحيح أو انتهت صلاحيته.';
+          return;
+        }
+        const { error: updErr } = await supabaseClient.auth.updateUser({ password: newPassword });
+        if (updErr) {
+          state.authError = 'تم التحقق لكن تعذر تحديث كلمة المرور، حاول بكلمة مرور مختلفة.';
+          return;
+        }
+        state.authModalOpen = false;
+        state.authMode = 'login';
+        state.authPassword = '';
+        state.authOtp = '';
+        showToast('تم تحديث كلمة المرور وتسجيل دخولك بنجاح ✓', 'success');
+      } catch (err) {
+        state.authError = 'حدث خطأ أثناء التحديث، حاول مجدداً.';
+      } finally {
+        state.authLoading = false;
+        render();
+      }
+    }
+
+    function renderAuthModal() {
+      if (!state.authModalOpen) return '';
+      const mode = state.authMode || 'login';
+      const pwdType = state.authShowPassword ? 'text' : 'password';
+      const errorBox = state.authError
+        ? `<div class="px-3 py-2 rounded-xl bg-red-950/90 border border-red-500/70 text-red-100 text-xs font-bold">${escapeHtml(state.authError)}</div>`
+        : '';
+
+      const tabsHtml = (mode === 'login' || mode === 'signup')
+        ? `<div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-deepbg/80 border border-reseda/30">
+            <button type="button" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-xs sm:text-sm font-bold transition ${mode === 'login' ? 'bg-fern text-white shadow' : 'text-white/75 hover:text-white'}">تسجيل الدخول</button>
+            <button type="button" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-xs sm:text-sm font-bold transition ${mode === 'signup' ? 'bg-fern text-white shadow' : 'text-white/75 hover:text-white'}">إنشاء حساب جديد</button>
+          </div>`
+        : '';
+
+      const googleSection = (mode === 'login' || mode === 'signup')
+        ? `<button type="button" onclick="closeAuthModal(); signInWithGoogle();" class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-pakistan hover:bg-moss border border-reseda/50 text-white flex items-center justify-center gap-2.5 transition">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-1.4 3.6-5.4 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg>
+            <span>المتابعة بحساب Google</span>
+          </button>
+          <div class="flex items-center gap-3 text-xs text-white/60">
+            <div class="flex-1 h-px bg-reseda/30"></div>
+            <span>أو بالبريد الإلكتروني</span>
+            <div class="flex-1 h-px bg-reseda/30"></div>
+          </div>`
+        : '';
+
+      let formHtml = '';
+      if (mode === 'login') {
+        formHtml = `
+          <form onsubmit="event.preventDefault(); handleEmailLogin();" class="space-y-3">
+            <div>
+              <label class="block text-xs text-white/75 mb-1.5">البريد الإلكتروني</label>
+              <input type="email" dir="ltr" required value="${escapeHtml(state.authEmail)}" oninput="state.authEmail = this.value" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs text-white/75">كلمة المرور</label>
+                <button type="button" onclick="state.authShowPassword = !state.authShowPassword; render();" class="text-[11px] font-bold text-reseda hover:text-white">${state.authShowPassword ? 'إخفاء' : 'إظهار'}</button>
+              </div>
+              <input type="${pwdType}" dir="ltr" required minlength="6" value="${escapeHtml(state.authPassword)}" oninput="state.authPassword = this.value" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
+            </div>
+            ${errorBox}
+            <button type="submit" ${state.authLoading ? 'disabled' : ''} class="w-full py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition disabled:opacity-50">${state.authLoading ? 'جاري الدخول...' : 'دخول ✓'}</button>
+            <div class="text-center pt-1">
+              <button type="button" onclick="switchAuthMode('forgot')" class="text-xs text-white/70 hover:text-white underline">نسيت كلمة المرور؟</button>
+            </div>
+          </form>
+        `;
+      } else if (mode === 'signup') {
+        formHtml = `
+          <form onsubmit="event.preventDefault(); handleEmailSignup();" class="space-y-3">
+            <div>
+              <label class="block text-xs text-white/75 mb-1.5">اسم الحساب</label>
+              <input type="text" required minlength="2" maxlength="40" value="${escapeHtml(state.authName)}" oninput="state.authName = this.value" placeholder="مثال: يوسف" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white placeholder-white/40 focus:outline-none focus:border-reseda" />
+            </div>
+            <div>
+              <label class="block text-xs text-white/75 mb-1.5">البريد الإلكتروني</label>
+              <input type="email" dir="ltr" required value="${escapeHtml(state.authEmail)}" oninput="state.authEmail = this.value" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs text-white/75">كلمة المرور (6 أحرف فأكثر)</label>
+                <button type="button" onclick="state.authShowPassword = !state.authShowPassword; render();" class="text-[11px] font-bold text-reseda hover:text-white">${state.authShowPassword ? 'إخفاء' : 'إظهار'}</button>
+              </div>
+              <input type="${pwdType}" dir="ltr" required minlength="6" value="${escapeHtml(state.authPassword)}" oninput="state.authPassword = this.value" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
+            </div>
+            <div>
+              <label class="block text-xs text-white/75 mb-1.5">تاريخ الميلاد <span class="text-white/45">(اختياري)</span></label>
+<input type="date" dir="rtl" value="${escapeHtml(state.authBirthDate)}" oninput="state.authBirthDate = this.value" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-right focus:outline-none focus:border-reseda" />            </div>
+            ${errorBox}
+            <button type="submit" ${state.authLoading ? 'disabled' : ''} class="w-full py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition disabled:opacity-50">${state.authLoading ? 'جاري إنشاء الحساب...' : 'إنشاء الحساب ✓'}</button>
+          </form>
+        `;
+      } else if (mode === 'verify') {
+        formHtml = `
+          <form onsubmit="event.preventDefault(); verifySignupOtp();" class="space-y-3">
+            <div class="text-xs text-white/80 leading-relaxed">أرسلنا رمز تفعيل من 6 أرقام إلى <strong dir="ltr" class="text-reseda">${escapeHtml(state.authEmail)}</strong> (تحقق من البريد العشوائي Spam إن لم يظهر).</div>
+            <input type="text" dir="ltr" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="${escapeHtml(state.authOtp)}" oninput="state.authOtp = this.value" placeholder="000000" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/50 text-white text-center font-display-yama text-xl tracking-[0.4em] placeholder-white/30 focus:outline-none focus:border-reseda" />
+            ${errorBox}
+            <button type="submit" ${state.authLoading ? 'disabled' : ''} class="w-full py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition disabled:opacity-50">${state.authLoading ? 'جاري التحقق...' : 'تأكيد وتفعيل الحساب ✓'}</button>
+            <div class="flex items-center justify-between text-xs pt-1">
+              <button type="button" onclick="switchAuthMode('signup')" class="text-white/70 hover:text-white underline">تعديل البيانات</button>
+              <button type="button" onclick="resendSignupOtp()" class="text-reseda hover:text-white font-bold">إعادة إرسال الرمز</button>
+            </div>
+          </form>
+        `;
+      } else if (mode === 'forgot') {
+        formHtml = `
+          <form onsubmit="event.preventDefault(); sendPasswordResetCode();" class="space-y-3">
+            <div class="text-xs text-white/80 leading-relaxed">أدخل بريدك الإلكتروني المسجّل وسنرسل لك رمزاً من 6 أرقام لتعيين كلمة مرور جديدة.</div>
+            <input type="email" dir="ltr" required value="${escapeHtml(state.authEmail)}" oninput="state.authEmail = this.value" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
+            ${errorBox}
+            <button type="submit" ${state.authLoading ? 'disabled' : ''} class="w-full py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition disabled:opacity-50">${state.authLoading ? 'جاري الإرسال...' : 'إرسال رمز الاستعادة ✉️'}</button>
+            <div class="text-center pt-1">
+              <button type="button" onclick="switchAuthMode('login')" class="text-xs text-white/70 hover:text-white underline">العودة لتسجيل الدخول</button>
+            </div>
+          </form>
+        `;
+      } else if (mode === 'reset') {
+        formHtml = `
+          <form onsubmit="event.preventDefault(); confirmPasswordReset();" class="space-y-3">
+            <div class="text-xs text-white/80 leading-relaxed">أدخل الرمز المرسل إلى <strong dir="ltr" class="text-reseda">${escapeHtml(state.authEmail)}</strong> ثم اكتب كلمة المرور الجديدة.</div>
+            <input type="text" dir="ltr" inputmode="numeric" maxlength="6" autocomplete="one-time-code" value="${escapeHtml(state.authOtp)}" oninput="state.authOtp = this.value" placeholder="رمز التحقق (6 أرقام)" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/50 text-white text-center font-display-yama text-lg tracking-[0.35em] placeholder-white/30 focus:outline-none focus:border-reseda" />
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs text-white/75">كلمة المرور الجديدة</label>
+                <button type="button" onclick="state.authShowPassword = !state.authShowPassword; render();" class="text-[11px] font-bold text-reseda hover:text-white">${state.authShowPassword ? 'إخفاء' : 'إظهار'}</button>
+              </div>
+              <input type="${pwdType}" dir="ltr" required minlength="6" value="${escapeHtml(state.authPassword)}" oninput="state.authPassword = this.value" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-deepbg border border-reseda/45 text-white text-left placeholder-white/40 focus:outline-none focus:border-reseda" />
+            </div>
+            ${errorBox}
+            <button type="submit" ${state.authLoading ? 'disabled' : ''} class="w-full py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition disabled:opacity-50">${state.authLoading ? 'جاري التحديث...' : 'حفظ كلمة المرور والدخول ✓'}</button>
+            <div class="text-center pt-1">
+              <button type="button" onclick="switchAuthMode('login')" class="text-xs text-white/70 hover:text-white underline">إلغاء والعودة</button>
+            </div>
+          </form>
+        `;
+      }
+
+      return `
+        <div onclick="if (event.target === this) closeAuthModal();" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <div class="card-surface max-w-md w-full p-6 space-y-4 border-reseda max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display-yama text-xl text-white">${mode === 'signup' ? 'إنشاء حساب في أَوْج ⛰️' : mode === 'verify' ? 'تأكيد البريد الإلكتروني ✉️' : mode === 'forgot' || mode === 'reset' ? 'استعادة كلمة المرور 🔑' : 'تسجيل الدخول إلى أَوْج ⛰️'}</h3>
+              <button type="button" onclick="closeAuthModal()" class="w-8 h-8 rounded-lg bg-pakistan hover:bg-moss border border-reseda/35 text-sm font-bold text-white transition">✕</button>
+            </div>
+            ${tabsHtml}
+            ${googleSection}
+            ${formHtml}
+          </div>
+        </div>
+      `;
     }
 
     function showToast(message, type = 'info') {
@@ -1520,9 +1948,9 @@
         if (!state.user) {
           openConfirm(
             'تسجيل الدخول مطلوب لبدء النزال',
-            'سجّل دخولك بحساب Google للحصول على جولة مجانية ترحيبية وحفظ رصيد باقاتك وسجل نزالاتك (مسودة نزالك محفوظة تلقائياً).',
-            'دخول بقوقل الآن',
-            () => { closeConfirm(); signInWithGoogle(); },
+            'سجّل دخولك بحساب Google أو بالبريد الإلكتروني للحصول على جولة مجانية ترحيبية وحفظ رصيد باقاتك وسجل نزالاتك (مسودة نزالك محفوظة تلقائياً).',
+            'تسجيل الدخول الآن',
+            () => { closeConfirm(); openAuthModal(); },
             'لاحقاً'
           );
           return;
@@ -2084,7 +2512,7 @@
               <button type="button" onclick="signOutGoogle()" class="text-[11px] font-bold px-2 py-1 rounded-lg bg-moss hover:bg-red-900 text-white transition">خروج</button>
             </div>
           </div>`
-        : `<button type="button" onclick="signInWithGoogle()" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-pakistan hover:bg-moss border border-reseda/45 text-white flex items-center gap-2 transition"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-1.4 3.6-5.4 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.3H12z"/></svg><span class="hidden sm:inline">دخول بقوقل</span><span class="sm:hidden">دخول</span></button>`;
+        : `<button type="button" onclick="openAuthModal()" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-pakistan hover:bg-moss border border-reseda/45 text-white flex items-center gap-2 transition"><span>👤</span><span class="hidden sm:inline">تسجيل الدخول</span><span class="sm:hidden">دخول</span></button>`;
 
       const compactHeader = state.view === 'board' || state.view === 'question';
       return `
@@ -2126,11 +2554,11 @@
     }
 
     function toggleThemeQuick() { setSiteSettingField('theme', state.siteSettings.theme === 'light' ? 'dark' : 'light'); }
-  function openCreateGame() {
-  state.categoryGroupFilter = 'all';
-  state.categorySearch = '';
-  navigateTo('create');
-}
+    function openCreateGame() {
+      state.categoryGroupFilter = 'all';
+      state.categorySearch = '';
+      navigateTo('create');
+    }
     function getGroupArabicLabel(groupId) { const found = CATEGORY_GROUPS_ORDER.find((g) => g.id === groupId); return found ? found.shortLabel : 'منوعات'; }
 
     function getCategoryGroupTabs() {
@@ -2202,7 +2630,6 @@
         </main>
       `;
     }
-
     function renderPackagesView() {
       const user = state.user;
       const balance = state.cloudLoading ? '...' : (state.gamesBalance ?? 0);
@@ -2210,10 +2637,10 @@
         <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div><h1 class="font-display-yama text-2xl sm:text-4xl">الباقات وشحن الأكواد 🎟️</h1><p class="text-sm text-white/70 mt-1">أدخل كود الباقة لإضافة رصيد جولات جديد فوراً إلى حسابك في أَوْج</p></div>
-            ${user ? `<div class="px-5 py-3 rounded-2xl bg-moss border border-reseda/70 flex items-center gap-3 shadow"><span class="text-2xl">🎟️</span><div><div class="text-[11px] text-white/75">رصيدك الحالي</div><div class="font-display-yama text-xl text-white">${balance} ${Number(balance) === 1 ? 'جولة' : 'جولات'}</div></div></div>` : `<button type="button" onclick="signInWithGoogle()" class="px-5 py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition">سجّل دخولك بقوقل أولاً</button>`}
+            ${user ? `<div class="px-5 py-3 rounded-2xl bg-moss border border-reseda/70 flex items-center gap-3 shadow"><span class="text-2xl">🎟️</span><div><div class="text-[11px] text-white/75">رصيدك الحالي</div><div class="font-display-yama text-xl text-white">${balance} ${Number(balance) === 1 ? 'جولة' : 'جولات'}</div></div></div>` : `<button type="button" onclick="openAuthModal()" class="px-5 py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition">سجّل دخولك أولاً</button>`}
           </div>
           <div class="card-surface p-6 sm:p-8 space-y-4 border-reseda/50">
-            <div class="space-y-1"><h2 class="font-display-yama text-xl sm:text-2xl">عندك كود باقة؟ فعّله الآن</h2><p class="text-xs sm:text-sm text-white/70">${user ? 'اكتب الكود في الخانة التالية واضغط تفعيل (كل كود صالح للاستخدام مرة واحدة فقط).' : 'يجب تسجيل الدخول بحساب Google أولاً حتى نضيف الجولات إلى حسابك.'}</p></div>
+            <div class="space-y-1"><h2 class="font-display-yama text-xl sm:text-2xl">عندك كود باقة؟ فعّله الآن</h2><p class="text-xs sm:text-sm text-white/70">${user ? 'اكتب الكود في الخانة التالية واضغط تفعيل (كل كود صالح للاستخدام مرة واحدة فقط).' : 'يجب تسجيل الدخول بحساب Google أو بالبريد الإلكتروني أولاً حتى نضيف الجولات إلى حسابك.'}</p></div>
             <form onsubmit="event.preventDefault(); redeemPackageCode();" class="flex flex-col sm:flex-row gap-3">
               <input type="text" dir="ltr" value="${escapeHtml(state.codeInput)}" oninput="state.codeInput = this.value" placeholder="مثال: AWJ3-N4K8" ${!user || state.redeemingCode ? 'disabled' : ''} class="flex-1 px-4 py-3.5 rounded-xl bg-deepbg border border-reseda/50 text-white text-center sm:text-left font-bold tracking-widest uppercase placeholder-white/40 focus:outline-none focus:border-reseda disabled:opacity-50" />
               <button type="submit" ${!user || state.redeemingCode ? 'disabled' : ''} class="px-7 py-3.5 rounded-xl font-display-yama text-base bg-fern hover:bg-reseda border border-reseda/80 text-white shadow transition disabled:opacity-50">${state.redeemingCode ? 'جاري التحقق...' : 'تفعيل الكود ✓'}</button>
@@ -3087,12 +3514,12 @@
       return `
         <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-4">
-            <div><h1 class="font-display-yama text-2xl sm:text-4xl">سجل النزالات السابقة</h1><p class="text-sm text-white/70 mt-1">${state.user ? 'مربوط بحسابك في قوقل ومتزامن تلقائياً ☁️' : 'سجّل دخولك بحساب قوقل لحفظ سجل نزالاتك'}</p></div>
+            <div><h1 class="font-display-yama text-2xl sm:text-4xl">سجل النزالات السابقة</h1><p class="text-sm text-white/70 mt-1">${state.user ? 'مربوط بحسابك ومتزامن تلقائياً ☁️' : 'سجّل دخولك لحفظ سجل نزالاتك ومزامنته'}</p></div>
             ${history.length > 0 && !detailGame ? `<button type="button" onclick="confirmClearHistory()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-pakistan hover:bg-red-950 border border-reseda/35 text-white transition">مسح السجل</button>` : ''}
           </div>
           ${
             detailGame ? renderHistoryDetailCard(detailGame)
-            : !state.user && supabaseClient ? `<div class="card-surface p-10 text-center space-y-4"><div class="text-4xl">☁️</div><h2 class="font-display-yama text-xl">سجل النزالات مرتبط بحسابك</h2><button type="button" onclick="signInWithGoogle()" class="px-6 py-3 rounded-xl font-display-yama bg-fern hover:bg-reseda text-white">دخول بقوقل</button></div>`
+            : !state.user && supabaseClient ? `<div class="card-surface p-10 text-center space-y-4"><div class="text-4xl">☁️</div><h2 class="font-display-yama text-xl">سجل النزالات مرتبط بحسابك</h2><button type="button" onclick="openAuthModal()" class="px-6 py-3 rounded-xl font-display-yama bg-fern hover:bg-reseda text-white">تسجيل الدخول</button></div>`
             : history.length === 0 ? `<div class="card-surface p-10 text-center space-y-3"><div class="text-4xl">⛰️</div><h2 class="font-display-yama text-xl">لا توجد نزالات محفوظة بعد</h2><button type="button" onclick="openCreateGame()" class="px-6 py-3 rounded-xl font-display-yama bg-fern hover:bg-reseda text-white">ابدأ النزال</button></div>`
             : `<div class="space-y-4">${history.map((rec) => `<div class="card-surface p-5 space-y-4"><div class="flex flex-wrap items-center justify-between gap-3 border-b border-reseda/25 pb-3"><div>${rec.title ? `<div class="text-xs font-bold text-reseda mb-0.5">⛰️ نزال ${escapeHtml(rec.title)}</div>` : ''}<div class="font-display-yama text-lg text-white">الفائز: ${rec.winners.map((w) => `${w.emoji} ${escapeHtml(w.name)}`).join(' و ')} (${rec.winners[0]?.score ?? 0} نقطة)</div><div class="text-xs text-white/65">${rec.date} • المدة: ${formatDuration(rec.durationSec)} • الأسئلة: ${rec.completedCount}/${rec.totalTiles || rec.completedCount}</div></div><button type="button" onclick="openHistoryDetail('${rec.id}')" class="px-4 py-2 rounded-xl text-xs font-bold bg-moss hover:bg-fern border border-reseda/45 text-white transition">تفاصيل النزال</button></div><div class="flex flex-wrap gap-2">${rec.teams.map((t) => `<span class="px-3 py-1.5 rounded-xl bg-pakistan border border-reseda/30 text-xs font-bold">${t.emoji} ${escapeHtml(t.name)}: ${t.score}</span>`).join('')}</div><div class="flex flex-wrap gap-1.5">${rec.categories.map((c) => `<span class="px-2.5 py-1 rounded-lg bg-deepbg/80 border border-reseda/25 text-xs text-white/80">${c.emoji} ${escapeHtml(c.name)}</span>`).join('')}</div></div>`).join('')}</div>`
           }
@@ -3172,7 +3599,7 @@
             </div>
             <div class="space-y-3 border-t border-reseda/25 pt-5">
               <h2 class="font-display-yama text-lg">تخصيصات العرض وتجربة الاستخدام</h2>
-              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/70 border border-reseda/25 cursor-pointer"><div><div class="font-bold text-sm">عرض صور توضيحية تلقائية للأجوبة (ويكيبيديا)</div><div class="text-xs text-white/70">يجلب صوراً مرخّصة حراً من ويكيميديا عند كشف الإجابة مع توثيق المصدر تلقائياً</div></div><input type="checkbox" ${cfg.autoWikiImages !== false ? 'checked' : ''} onchange="setSiteSettingField('autoWikiImages', this.checked)" class="w-5 h-5" /></label>
+              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/70 border border-reseda/25 cursor-pointer"><div><div class="font-bold text-sm">عرض صور توضيحية تلقائية للأجوبة (الأعلام، الدول، المناطق، اللاعبين والأندية فقط)</div><div class="text-xs text-white/70">يجلب صوراً مرخّصة حراً من ويكيميديا عند كشف الإجابة لهذه الفئات مع توثيق المصدر تلقائياً</div></div><input type="checkbox" ${cfg.autoWikiImages !== false ? 'checked' : ''} onchange="setSiteSettingField('autoWikiImages', this.checked)" class="w-5 h-5" /></label>
               <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/70 border border-reseda/25 cursor-pointer"><div><div class="font-bold text-sm">وضع الشاشات الكبيرة والتلفاز (TV Mode)</div><div class="text-xs text-white/70">توسيع عرض اللوحة لتناسب الشاشات الكبيرة</div></div><input type="checkbox" ${cfg.tvMode ? 'checked' : ''} onchange="setSiteSettingField('tvMode', this.checked)" class="w-5 h-5" /></label>
               <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-pakistan/70 border border-reseda/25 cursor-pointer"><div><div class="font-bold text-sm">تقليل الحركات والأنيميشن</div><div class="text-xs text-white/70">إيقاف الانتقالات لسرعة أكبر</div></div><input type="checkbox" ${cfg.reduceMotion ? 'checked' : ''} onchange="setSiteSettingField('reduceMotion', this.checked)" class="w-5 h-5" /></label>
             </div>
@@ -3330,11 +3757,14 @@
         case 'settings': bodyContent = renderGeneralSettingsView(); break;
         case 'home': default: bodyContent = renderHomeView(); break;
       }
-      root.innerHTML = renderHeader() + bodyContent + renderFooter() + renderToastAndConfirm();
+      root.innerHTML = renderHeader() + bodyContent + renderFooter() + renderToastAndConfirm() + renderAuthModal();
     }
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && state.confirmDialog) closeConfirm();
+      if (e.key === 'Escape') {
+        if (state.confirmDialog) closeConfirm();
+        else if (state.authModalOpen) closeAuthModal();
+      }
     });
 
     state.settings = { ...state.settings, ...state.db.settings };
