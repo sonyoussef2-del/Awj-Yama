@@ -6,6 +6,7 @@
   <title>أَوْج ⛰️ — منصة المسابقات الثقافية الجماعية</title>
   <meta name="description" content="القمة ما توصلها إلا بالتحدي! اجمع فريقك، اختر فئاتك المفضلة، ونازل خصومك الآن." />
   <link rel="canonical" href="https://awj-yama.com/" />
+  <meta name="domain-verification" content="c5523c3a73896be244552d66f8fbf86be2d1a22e63e49b3525945c16ff638a18">
   <!-- وسوم المعاينة لواتساب وتيليقرام وديسكورد (Open Graph) -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://awj-yama.com/" />
@@ -500,13 +501,20 @@
       'رصيد دائم في حسابك مع حفظ ومزامنة السجل',
     ];
 
+    const SUPPORT_PHONE_RAW = '966542366725';
+    const SUPPORT_PHONE_DISPLAY = '+966 54 236 6725';
+
     const PACKAGES_CATALOG = [
       {
         id: 'pack-1',
         name: 'باقة جولة واحدة',
         emoji: '🎯',
         games: 1,
-        badge: 'جولة سريعة',
+        originalPrice: 10,
+        price: 6,
+        discountPercent: 40,
+        amountHalalas: 600,
+        badge: 'خصم 40%',
         desc: 'مثالية لنزال واحد سريع مع الأصدقاء أو العائلة.',
         features: ['جولة واحدة كاملة', ...COMMON_PACKAGE_FEATURES],
       },
@@ -515,7 +523,11 @@
         name: 'باقة 3 جولات',
         emoji: '🔥',
         games: 3,
-        badge: 'الأكثر طلباً',
+        originalPrice: 30,
+        price: 16.5,
+        discountPercent: 45,
+        amountHalalas: 1650,
+        badge: 'الأكثر طلباً • خصم 45%',
         featured: true,
         desc: 'مناسبة لسهرة كاملة من التحدي المتواصل.',
         features: ['3 جولات كاملة', ...COMMON_PACKAGE_FEATURES],
@@ -525,7 +537,11 @@
         name: 'باقة 5 جولات',
         emoji: '👑',
         games: 5,
-        badge: 'أفضل قيمة',
+        originalPrice: 50,
+        price: 25,
+        discountPercent: 50,
+        amountHalalas: 2500,
+        badge: 'أفضل قيمة • خصم 50%',
         desc: 'للجلسات والديوانيات التي لا تتوقف عند جولة واحدة.',
         features: ['5 جولات كاملة', ...COMMON_PACKAGE_FEATURES],
       },
@@ -2683,27 +2699,84 @@
         </main>
       `;
     }
+    function formatSarPrice(val) {
+      return Number.isInteger(val) ? String(val) : Number(val).toFixed(2);
+    }
+
+    function handlePackagePurchaseClick(pkgId) {
+      const pkg = PACKAGES_CATALOG.find((p) => p.id === pkgId);
+      if (!pkg) return;
+      if (!state.user) {
+        openConfirm(
+          'تسجيل الدخول مطلوب قبل الشراء',
+          `سجّل دخولك أولاً حتى نضيف ${pkg.games === 1 ? 'الجولة' : `${pkg.games} جولات`} إلى رصيد حسابك مباشرة بعد الدفع.`,
+          'تسجيل الدخول الآن',
+          () => { closeConfirm(); openAuthModal(); },
+          'إلغاء'
+        );
+        return;
+      }
+      const msg = encodeURIComponent(`السلام عليكم، أرغب بشراء ${pkg.name} (${formatSarPrice(pkg.price)} ريال) لحسابي في أَوْج: ${state.user.email || ''}`);
+      openConfirm(
+        `شراء ${pkg.name} — ${formatSarPrice(pkg.price)} ر.س`,
+        'جاري استكمال تفعيل الدفع المباشر (مدى / Apple Pay). يمكنك حالياً إتمام الطلب فوراً عبر واتساب الدعم لاستلام كود الشحن وتفعيله في حسابك.',
+        'التواصل عبر واتساب 💬',
+        () => {
+          closeConfirm();
+          window.open(`https://wa.me/${SUPPORT_PHONE_RAW}?text=${msg}`, '_blank', 'noopener,noreferrer');
+        },
+        'إغلاق'
+      );
+    }
+
     function renderPackagesView() {
       const user = state.user;
       const balance = state.cloudLoading ? '...' : (state.gamesBalance ?? 0);
       return `
         <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
           <div class="flex flex-wrap items-center justify-between gap-4">
-            <div><h1 class="font-display-yama text-2xl sm:text-4xl">الباقات وشحن الأكواد 🎟️</h1><p class="text-sm text-white/70 mt-1">أدخل كود الباقة لإضافة رصيد جولات جديد فوراً إلى حسابك في أَوْج</p></div>
+            <div><h1 class="font-display-yama text-2xl sm:text-4xl">الباقات والأسعار 🎟️</h1><p class="text-sm text-white/70 mt-1">عروض إطلاق خاصة على جميع باقات الجولات • تُضاف لرصيدك فور التفعيل</p></div>
             ${user ? `<div class="px-5 py-3 rounded-2xl bg-moss border border-reseda/70 flex items-center gap-3 shadow"><span class="text-2xl">🎟️</span><div><div class="text-[11px] text-white/75">رصيدك الحالي</div><div class="font-display-yama text-xl text-white">${balance} ${Number(balance) === 1 ? 'جولة' : 'جولات'}</div></div></div>` : `<button type="button" onclick="openAuthModal()" class="px-5 py-3 rounded-xl font-display-yama text-sm bg-fern hover:bg-reseda border border-reseda/70 text-white transition">سجّل دخولك أولاً</button>`}
           </div>
+
+          <div class="space-y-4">
+            <h2 class="font-display-yama text-xl sm:text-2xl">اختر باقتك</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${PACKAGES_CATALOG.map((pkg) => `
+                <div class="card-surface p-6 flex flex-col justify-between gap-5 ${pkg.featured ? 'border-2 border-reseda shadow-lg' : ''}">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-3xl">${pkg.emoji}</span>
+                      <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${pkg.featured ? 'bg-fern text-white' : 'bg-pakistan text-reseda border border-reseda/30'}">${pkg.badge}</span>
+                    </div>
+                    <h3 class="font-display-yama text-xl text-white">${pkg.name}</h3>
+                    <div class="flex items-baseline gap-2.5 flex-wrap">
+                      <span class="font-display-yama text-3xl text-reseda">${formatSarPrice(pkg.price)} <span class="text-sm text-white/85">ر.س</span></span>
+                      <span class="text-sm text-white/45 line-through">${pkg.originalPrice} ر.س</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300">وفّر ${pkg.discountPercent}%</span>
+                    </div>
+                    <p class="text-xs text-white/75 leading-relaxed">${pkg.desc}</p>
+                    <ul class="space-y-1.5 pt-2 border-t border-reseda/20 text-xs text-white/85">
+                      ${pkg.features.map((f) => `<li class="flex items-center gap-1.5"><span class="text-reseda font-bold">✓</span><span>${f}</span></li>`).join('')}
+                    </ul>
+                  </div>
+                  <button type="button" onclick="handlePackagePurchaseClick('${pkg.id}')" class="w-full py-3 rounded-xl font-display-yama text-sm border transition ${pkg.featured ? 'bg-fern hover:bg-reseda border-reseda text-white shadow' : 'bg-moss hover:bg-fern border-reseda/60 text-white'}">
+                    شراء الباقة (${formatSarPrice(pkg.price)} ر.س)
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+            <div class="text-center text-xs text-white/60">
+              جميع الأسعار بالريال السعودي (SAR) • بخضوعك للشراء فإنك توافق على <a href="./terms.html" class="underline hover:text-white">الشروط والأحكام</a> و<a href="./terms.html#refund" class="underline hover:text-white">سياسة الاسترجاع</a>.
+            </div>
+          </div>
+
           <div class="card-surface p-6 sm:p-8 space-y-4 border-reseda/50">
             <div class="space-y-1"><h2 class="font-display-yama text-xl sm:text-2xl">عندك كود باقة؟ فعّله الآن</h2><p class="text-xs sm:text-sm text-white/70">${user ? 'اكتب الكود في الخانة التالية واضغط تفعيل (كل كود صالح للاستخدام مرة واحدة فقط).' : 'يجب تسجيل الدخول بحساب Google أو بالبريد الإلكتروني أولاً حتى نضيف الجولات إلى حسابك.'}</p></div>
             <form onsubmit="event.preventDefault(); redeemPackageCode();" class="flex flex-col sm:flex-row gap-3">
               <input type="text" dir="ltr" value="${escapeHtml(state.codeInput)}" oninput="state.codeInput = this.value" placeholder="مثال: AWJ3-N4K8" ${!user || state.redeemingCode ? 'disabled' : ''} class="flex-1 px-4 py-3.5 rounded-xl bg-deepbg border border-reseda/50 text-white text-center sm:text-left font-bold tracking-widest uppercase placeholder-white/40 focus:outline-none focus:border-reseda disabled:opacity-50" />
               <button type="submit" ${!user || state.redeemingCode ? 'disabled' : ''} class="px-7 py-3.5 rounded-xl font-display-yama text-base bg-fern hover:bg-reseda border border-reseda/80 text-white shadow transition disabled:opacity-50">${state.redeemingCode ? 'جاري التحقق...' : 'تفعيل الكود ✓'}</button>
             </form>
-          </div>
-          <div class="space-y-4">
-            <h2 class="font-display-yama text-xl sm:text-2xl">الباقات المتوفرة</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              ${PACKAGES_CATALOG.map((pkg) => `<div class="card-surface p-6 flex flex-col justify-between gap-5 ${pkg.featured ? 'border-2 border-reseda shadow-lg' : ''}"><div class="space-y-3"><div class="flex items-center justify-between gap-2"><span class="text-3xl">${pkg.emoji}</span><span class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${pkg.featured ? 'bg-fern text-white' : 'bg-pakistan text-reseda border border-reseda/30'}">${pkg.badge}</span></div><h3 class="font-display-yama text-xl text-white">${pkg.name}</h3><div class="font-display-yama text-3xl text-reseda">${pkg.games} <span class="text-sm text-white/75">${pkg.games === 1 ? 'جولة' : 'جولات'}</span></div><p class="text-xs text-white/75 leading-relaxed">${pkg.desc}</p><ul class="space-y-1.5 pt-2 border-t border-reseda/20 text-xs text-white/85">${pkg.features.map((f) => `<li class="flex items-center gap-1.5"><span class="text-reseda font-bold">✓</span><span>${f}</span></li>`).join('')}</ul></div><div class="text-[11px] text-center py-2 rounded-xl bg-pakistan/80 border border-reseda/25 text-white/70">تُفعّل عبر كود استعمال واحد بالأعلى</div></div>`).join('')}
-            </div>
           </div>
         </main>
       `;
@@ -3780,8 +3853,8 @@
       );
     }
 
-const FREELANCE_CERT_CODE = 'FL-481935436';
-    const FREELANCE_LOGO_SRC = './alwatheqa.PNG';
+    const FREELANCE_CERT_CODE = 'FL-481935436';
+    const FREELANCE_LOGO_SRC = './alwatheqa.png';
 
     function renderFooter() {
       return `
@@ -3789,8 +3862,8 @@ const FREELANCE_CERT_CODE = 'FL-481935436';
           <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start text-right">
 
-              <!-- 1) الهوية والوصف -->
-              <div class="md:col-span-5 space-y-3">
+              <!-- 1) الهوية والتواصل -->
+              <div class="md:col-span-4 space-y-3">
                 <button type="button" onclick="handleNavClick('home')" class="flex items-center gap-3 text-right group">
                   <span class="w-11 h-11 rounded-xl bg-pakistan border border-reseda/45 flex items-center justify-center overflow-hidden shrink-0 group-hover:border-reseda transition">
                     <img src="${SITE_LOGO_SRC}" alt="شعار أَوْج" class="w-full h-full object-contain scale-110" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
@@ -3801,26 +3874,32 @@ const FREELANCE_CERT_CODE = 'FL-481935436';
                     <div class="text-xs text-white/60">منصة المسابقات الثقافية الجماعية</div>
                   </div>
                 </button>
-                <p class="text-xs text-white/65 leading-relaxed max-w-sm">
-                  اجمع فريقك، اختر فئاتك المفضلة، ونازل خصومك في تحدٍ مباشر وممتع للجلسات والديوانيات.
-                </p>
+                
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <a href="https://wa.me/${SUPPORT_PHONE_RAW}" target="_blank" rel="noopener noreferrer" dir="ltr" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pakistan hover:bg-moss border border-reseda/35 text-xs font-bold text-white transition">
+                    <span>💬</span>
+                    <span>${SUPPORT_PHONE_DISPLAY}</span>
+                  </a>
+                </div>
               </div>
 
-              <!-- 2) روابط سريعة -->
-              <div class="md:col-span-3 space-y-3">
-                <div class="font-display-yama text-sm text-white">روابط سريعة</div>
+              <!-- 2) روابط سريعة والسياسات -->
+              <div class="md:col-span-4 space-y-3">
+                <div class="font-display-yama text-sm text-white">روابط مهمة</div>
                 <div class="grid grid-cols-2 gap-y-2 gap-x-4 text-xs">
                   <button type="button" onclick="handleNavClick('home')" class="text-right text-white/70 hover:text-reseda transition">الرئيسية</button>
                   <button type="button" onclick="handleNavClick('library')" class="text-right text-white/70 hover:text-reseda transition">مكتبة الفئات</button>
-                  <button type="button" onclick="handleNavClick('packages')" class="text-right text-white/70 hover:text-reseda transition">الباقات</button>
+                  <button type="button" onclick="handleNavClick('packages')" class="text-right text-white/70 hover:text-reseda transition">الباقات والأسعار</button>
                   <button type="button" onclick="handleNavClick('history')" class="text-right text-white/70 hover:text-reseda transition">سجل النزالات</button>
-                  <button type="button" onclick="handleNavClick('settings')" class="text-right text-white/70 hover:text-reseda transition">الإعدادات</button>
+                  <a href="./terms.html" class="text-right text-white/70 hover:text-reseda transition">الشروط والأحكام</a>
+                  <a href="./terms.html#refund" class="text-right text-white/70 hover:text-reseda transition">سياسة الاسترجاع</a>
                   <a href="./privacy.html" class="text-right text-white/70 hover:text-reseda transition">سياسة الخصوصية</a>
+                  <a href="tel:+${SUPPORT_PHONE_RAW}" class="text-right text-white/70 hover:text-reseda transition">تواصل معنا</a>
                 </div>
               </div>
 
               <!-- 3) بطاقة توثيق العمل الحر -->
-              <div class="md:col-span-4">
+              <div class="md:col-span-4 space-y-3">
                 <div class="p-3.5 rounded-2xl bg-pakistan/75 border border-reseda/35 flex items-center justify-between gap-3">
                   <div class="flex items-center gap-3 min-w-0">
                     <div class="w-16 h-11 rounded-xl bg-white/95 p-1.5 flex items-center justify-center shrink-0 border border-reseda/20 shadow-sm">
@@ -3833,6 +3912,7 @@ const FREELANCE_CERT_CODE = 'FL-481935436';
                     </div>
                     <div class="min-w-0 space-y-0.5">
                       <div class="text-xs font-bold text-white truncate">موثّق بوثيقة العمل الحر</div>
+                      <div class="text-[11px] text-white/60 truncate">برمجة وتطوير المواقع الإلكترونية</div>
                       <div class="allow-select text-xs font-bold text-reseda tracking-wide" dir="ltr">${FREELANCE_CERT_CODE}</div>
                     </div>
                   </div>
@@ -3845,6 +3925,12 @@ const FREELANCE_CERT_CODE = 'FL-481935436';
                     نسخ
                   </button>
                 </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-white/70">
+                  <span class="px-2.5 py-1 rounded-lg bg-pakistan/80 border border-reseda/25 font-bold">مدى</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-pakistan/80 border border-reseda/25 font-bold">Apple Pay</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-pakistan/80 border border-reseda/25 font-bold">Visa</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-pakistan/80 border border-reseda/25 font-bold">Mastercard</span>
+                </div>
               </div>
 
             </div>
@@ -3852,7 +3938,9 @@ const FREELANCE_CERT_CODE = 'FL-481935436';
             <!-- الشريط السفلي للحقوق -->
             <div class="mt-7 pt-5 border-t border-reseda/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
               <span>جميع الحقوق محفوظة © ${new Date().getFullYear()} • أَوْج (يوسف)</span>
-              <div class="flex items-center gap-4">
+              <div class="flex flex-wrap items-center gap-4">
+                <a href="./terms.html" class="hover:text-white underline transition">الشروط والأحكام</a>
+                <a href="./terms.html#refund" class="hover:text-white underline transition">سياسة الاسترجاع</a>
                 <a href="./privacy.html" class="hover:text-white underline transition">سياسة الخصوصية</a>
               </div>
             </div>
