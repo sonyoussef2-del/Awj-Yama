@@ -722,6 +722,39 @@
     const SITE_LOGO_SRC = './logo.png';
     const SITE_BANNER_SRC = './banner.jpeg';
     const SITE_BANNER_MOBILE_SRC = './banner-mobile.png';
+const PACKAGES_BANNER_SRC = './banner-packages.jpg';
+    const PACKAGES_BANNER_MOBILE_SRC = './banner-packages-mobile.jpg';
+    const HISTORY_BANNER_SRC = './banner-history.jpg';
+    const HISTORY_BANNER_MOBILE_SRC = './banner-history-mobile.jpg';
+
+    function scrollToSectionById(sectionId) {
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderPageHeroBanner(desktopSrc, mobileSrc, altText, targetSectionId) {
+      const clickAction = targetSectionId ? `scrollToSectionById('${targetSectionId}')` : '';
+      return `
+        <div ${clickAction ? `onclick="${clickAction}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${clickAction};}"` : ''} aria-label="${escapeHtml(altText)}" class="group relative block w-full ${clickAction ? 'cursor-pointer' : ''} overflow-hidden bg-[#081209] border-0">
+          <img
+            src="${mobileSrc}"
+            alt="${escapeHtml(altText)}"
+            loading="eager"
+            decoding="async"
+            class="block sm:hidden w-full h-auto border-0 outline-none scale-[1.01]"
+            onerror="this.style.display='none'; if(this.nextElementSibling){this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('block');}"
+          />
+          <img
+            src="${desktopSrc}"
+            alt="${escapeHtml(altText)}"
+            loading="eager"
+            decoding="async"
+            class="hidden sm:block w-full h-auto border-0 outline-none transition-transform duration-300 ${clickAction ? 'group-hover:scale-[1.015]' : ''}"
+            onerror="this.parentElement.style.display='none';"
+          />
+        </div>
+      `;
+    }
     const RESET_QUESTIONS_CODE = 'AWJ';
     const SUPABASE_URL = 'https://zwqtzqfpvphsstznwwxl.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_GXaq9kb9icF8VzH4AlRJXA_MVSylABP';
@@ -1453,6 +1486,8 @@
       authShowPassword: false,
       authLoading: false,
       authError: '',
+      showRandomGroupPicker: false,
+      randomSelectedGroups: [],
     };
 
     let timerIntervalId = null;
@@ -2287,6 +2322,12 @@
     }
 
     function pickRandomCategoriesPreserveScroll() {
+      const selectedGroups = Array.isArray(state.randomSelectedGroups) ? state.randomSelectedGroups : [];
+      if (selectedGroups.length > 0) {
+        pickRandomCategoriesByGroupsPreserveScroll();
+        return;
+      }
+
       const targetCount = Math.max(MIN_CATEGORIES_COUNT, Math.min(MAX_CATEGORIES_COUNT, Number(state.randomPickCount) || 6));
       const pool = [...state.db.categories];
       const freshPool = pool.filter((c) => !isCategoryExhausted(c.slug));
@@ -2319,6 +2360,119 @@
         saveSetupDraft();
       });
       showToast(`🎲 تم اختيار ${picked.length} ${picked.length === 1 ? 'فئة' : 'فئات'} عشوائية منوعة من جميع الأقسام!`, 'success');
+    }
+
+    function handleSmartRandomPickPreserveScroll() {
+      pickRandomCategoriesPreserveScroll();
+    }
+/* ===== ميزة الاختيار العشوائي حسب قسم أو أقسام يختارها المستخدم ===== */
+    function getRandomGroupOptions() {
+      const cats = state.db.categories || [];
+      const options = CATEGORY_GROUPS_ORDER
+        .map((grp) => ({
+          id: grp.id,
+          label: grp.shortLabel,
+          emoji: grp.emoji,
+          count: cats.filter((c) => c.group === grp.id).length,
+        }))
+        .filter((g) => g.count > 0);
+
+      const favCount = (state.db.favoriteCategorySlugs || []).filter((slug) => cats.some((c) => c.slug === slug)).length;
+      if (favCount > 0) {
+        options.unshift({ id: 'favorites', label: 'المفضلة', emoji: '⭐', count: favCount });
+      }
+      return options;
+    }
+
+    function getCategoriesInSelectedRandomGroups() {
+      const selected = Array.isArray(state.randomSelectedGroups) ? state.randomSelectedGroups : [];
+      if (!selected.length) return [];
+      const selectedSet = new Set(selected);
+      const includeFav = selectedSet.has('favorites');
+      return (state.db.categories || []).filter(
+        (c) => selectedSet.has(c.group) || (includeFav && isFavoriteCategory(c.slug))
+      );
+    }
+
+    function toggleRandomGroupPickerPreserveScroll() {
+      preserveScrollRun(() => {
+        state.showRandomGroupPicker = !state.showRandomGroupPicker;
+      });
+    }
+
+    function toggleRandomGroupPreserveScroll(groupId) {
+      preserveScrollRun(() => {
+        if (!Array.isArray(state.randomSelectedGroups)) state.randomSelectedGroups = [];
+        const idx = state.randomSelectedGroups.indexOf(groupId);
+        if (idx >= 0) state.randomSelectedGroups.splice(idx, 1);
+        else state.randomSelectedGroups.push(groupId);
+      });
+    }
+
+    function selectAllRandomGroupsPreserveScroll() {
+      preserveScrollRun(() => {
+        state.randomSelectedGroups = getRandomGroupOptions().map((g) => g.id);
+      });
+    }
+
+    function clearRandomGroupsPreserveScroll() {
+      preserveScrollRun(() => {
+        state.randomSelectedGroups = [];
+      });
+    }
+
+    function pickRandomCategoriesByGroupsPreserveScroll() {
+      const selectedGroups = Array.isArray(state.randomSelectedGroups) ? state.randomSelectedGroups : [];
+      if (!selectedGroups.length) {
+        showToast('اختر قسماً واحداً على الأقل للسحب العشوائي.', 'error');
+        return;
+      }
+      function handleSmartRandomPickPreserveScroll() {
+      if (Array.isArray(state.randomSelectedGroups) && state.randomSelectedGroups.length > 0) {
+        pickRandomCategoriesByGroupsPreserveScroll();
+      } else {
+        pickRandomCategoriesPreserveScroll();
+      }
+    }
+
+      const targetCount = Math.max(MIN_CATEGORIES_COUNT, Math.min(MAX_CATEGORIES_COUNT, Number(state.randomPickCount) || 6));
+      const pool = getCategoriesInSelectedRandomGroups();
+
+      if (pool.length < targetCount) {
+        showToast(`الأقسام المحددة تحتوي على ${pool.length} ${pool.length === 1 ? 'فئة' : 'فئات'} فقط، والمطلوب ${targetCount}. أضف قسماً آخر أو قلّل العدد.`, 'error');
+        return;
+      }
+
+      const freshPool = pool.filter((c) => !isCategoryExhausted(c.slug));
+      const sourcePool = freshPool.length >= targetCount ? freshPool : pool;
+
+      // توزيع متوازن بين الأقسام المحددة مثل العشوائي الأساسي
+      const byGroup = new Map();
+      for (const c of shuffleArray(sourcePool)) {
+        const key = selectedGroups.includes(c.group) ? c.group : 'favorites';
+        if (!byGroup.has(key)) byGroup.set(key, []);
+        byGroup.get(key).push(c);
+      }
+
+      const picked = [];
+      const groupKeys = shuffleArray(Array.from(byGroup.keys()));
+      while (picked.length < targetCount && groupKeys.some((k) => byGroup.get(k).length > 0)) {
+        for (const k of groupKeys) {
+          if (picked.length >= targetCount) break;
+          const list = byGroup.get(k);
+          if (list && list.length > 0) picked.push(list.shift());
+        }
+      }
+
+      preserveScrollRun(() => {
+        state.selectedCategorySlugs = picked.map((c) => c.slug);
+        saveSetupDraft();
+      });
+
+      const namesMap = new Map(getRandomGroupOptions().map((g) => [g.id, g.label]));
+      const chosenLabels = selectedGroups.map((id) => namesMap.get(id)).filter(Boolean);
+      const groupsLabelText = chosenLabels.length <= 2 ? chosenLabels.join(' و ') : `${chosenLabels.length} أقسام مختارة`;
+      showToast(`🎯 تم اختيار ${picked.length} ${picked.length === 1 ? 'فئة' : 'فئات'} عشوائياً من (${groupsLabelText})!`, 'success');
     }
 
     /* ===== ميزة تقسيم اللاعبين عشوائياً على الفرق ===== */
@@ -3150,62 +3304,71 @@
       const balance = state.cloudLoading ? '...' : (state.gamesBalance ?? 0);
       const pkgTones = ['neo-tone-0', 'neo-tone-2', 'neo-tone-3'];
       return `
-        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h1 class="font-display-yama text-2xl sm:text-4xl text-white">الباقات والأسعار 🎟️</h1>
-              <p class="text-sm text-white/75 mt-1">عروض إطلاق خاصة على جميع باقات الجولات • تُضاف لرصيدك فور التفعيل</p>
-            </div>
-            ${user ? `<div class="neo-card neo-tone-1 px-5 py-3 flex items-center gap-3"><div class="neo-sticker !w-11 !h-11 !text-xl">🎟️</div><div><div class="neo-subtext text-[11px] font-bold opacity-85">رصيدك الحالي</div><div class="font-display-yama text-xl text-current">${balance} ${Number(balance) === 1 ? 'جولة' : 'جولات'}</div></div></div>` : `<button type="button" onclick="openAuthModal()" class="neo-btn px-5 py-3 font-display-yama text-sm bg-fern hover:bg-reseda text-white">سجّل دخولك أولاً</button>`}
-          </div>
+        <main class="flex-1">
+          ${renderPageHeroBanner(
+            PACKAGES_BANNER_SRC,
+            PACKAGES_BANNER_MOBILE_SRC,
+            'أَوْج — باقات الجولات، اشحن رصيدك ونازل خصومك',
+            'packages-list-section'
+          )}
 
-          <div class="space-y-4">
-            <h2 class="font-display-yama text-xl sm:text-2xl text-white">اختر باقتك</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              ${PACKAGES_CATALOG.map((pkg, idx) => `
-                <div class="neo-card neo-card-interactive ${pkgTones[idx % pkgTones.length]} p-6 flex flex-col justify-between gap-5">
-                  <div class="space-y-4">
-                    <div class="flex items-start justify-between gap-3">
-                      <div class="space-y-1.5">
-                        <span class="neo-pill">${pkg.badge}</span>
-                        <h3 class="font-display-yama text-2xl text-current pt-1">${pkg.name}</h3>
-                      </div>
-                      <div class="neo-sticker">${pkg.emoji}</div>
-                    </div>
-                    <div class="flex items-baseline gap-2.5 flex-wrap">
-                      <span class="font-display-yama text-4xl text-current">${formatSarPrice(pkg.price)} <span class="text-base font-extrabold">ر.س</span></span>
-                      <span class="neo-subtext text-sm opacity-65 line-through font-bold">${pkg.originalPrice} ر.س</span>
-                      <span class="neo-pill">وفّر ${pkg.discountPercent}%</span>
-                    </div>
-                    <p class="neo-subtext text-xs sm:text-sm opacity-85 leading-relaxed">${pkg.desc}</p>
-                    <ul class="space-y-2 pt-3 border-t-2 border-current/20 text-xs sm:text-sm font-bold">
-                      ${pkg.features.map((f) => `<li class="flex items-center gap-2"><span>✓</span><span>${f}</span></li>`).join('')}
-                    </ul>
-                  </div>
-                  <button type="button" onclick="handlePackagePurchaseClick('${pkg.id}')" class="neo-btn w-full py-3.5 px-4 font-display-yama text-sm bg-deepbg hover:bg-pakistan text-white flex items-center justify-between">
-                    <span>شراء الباقة (${formatSarPrice(pkg.price)} ر.س)</span>
-                    <span class="text-lg">‹</span>
-                  </button>
-                </div>
-              `).join('')}
-            </div>
-            <div class="text-center text-xs text-white/65 pt-1">
-              جميع الأسعار بالريال السعودي (SAR) • بخضوعك للشراء فإنك توافق على <a href="./terms.html" class="underline hover:text-white font-bold">الشروط والأحكام</a> و<a href="./terms.html#refund" class="underline hover:text-white font-bold">سياسة الاسترجاع</a>.
-            </div>
-          </div>
-
-          <div class="neo-card neo-tone-1 p-6 sm:p-8 space-y-4">
-            <div class="flex items-center justify-between gap-3 flex-wrap">
-              <div class="space-y-1">
-                <h2 class="font-display-yama text-xl sm:text-2xl text-current">عندك كود باقة؟ فعّله الآن</h2>
-                <p class="neo-subtext text-xs sm:text-sm opacity-85">${user ? 'اكتب الكود في الخانة التالية واضغط تفعيل (كل كود صالح للاستخدام مرة واحدة فقط).' : 'يجب تسجيل الدخول بحساب Google أو بالبريد الإلكتروني أولاً حتى نضيف الجولات إلى حسابك.'}</p>
+          <div id="packages-list-section" class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 class="font-display-yama text-2xl sm:text-4xl text-white">الباقات والأسعار 🎟️</h1>
+                <p class="text-sm text-white/75 mt-1">عروض إطلاق خاصة على جميع باقات الجولات • تُضاف لرصيدك فور التفعيل</p>
               </div>
-              <div class="neo-sticker !w-12 !h-12 !text-2xl hidden sm:inline-flex">🔑</div>
+              ${user ? `<div class="neo-card neo-tone-1 px-5 py-3 flex items-center gap-3"><div class="neo-sticker !w-11 !h-11 !text-xl">🎟️</div><div><div class="neo-subtext text-[11px] font-bold opacity-85">رصيدك الحالي</div><div class="font-display-yama text-xl text-current">${balance} ${Number(balance) === 1 ? 'جولة' : 'جولات'}</div></div></div>` : `<button type="button" onclick="openAuthModal()" class="neo-btn px-5 py-3 font-display-yama text-sm bg-fern hover:bg-reseda text-white">سجّل دخولك أولاً</button>`}
             </div>
-            <form onsubmit="event.preventDefault(); redeemPackageCode();" class="flex flex-col sm:flex-row gap-3">
-              <input type="text" dir="ltr" value="${escapeHtml(state.codeInput)}" oninput="state.codeInput = this.value" placeholder="مثال: AWJ3-N4K8" ${!user || state.redeemingCode ? 'disabled' : ''} class="neo-input flex-1 px-4 py-3.5 text-white text-center sm:text-left font-extrabold tracking-widest uppercase placeholder-white/40 disabled:opacity-50" />
-              <button type="submit" ${!user || state.redeemingCode ? 'disabled' : ''} class="neo-btn px-7 py-3.5 font-display-yama text-base bg-fern hover:bg-reseda text-white">${state.redeemingCode ? 'جاري التحقق...' : 'تفعيل الكود ✓'}</button>
-            </form>
+
+            <div class="space-y-4">
+              <h2 class="font-display-yama text-xl sm:text-2xl text-white">اختر باقتك</h2>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                ${PACKAGES_CATALOG.map((pkg, idx) => `
+                  <div class="neo-card neo-card-interactive ${pkgTones[idx % pkgTones.length]} p-6 flex flex-col justify-between gap-5">
+                    <div class="space-y-4">
+                      <div class="flex items-start justify-between gap-3">
+                        <div class="space-y-1.5">
+                          <span class="neo-pill">${pkg.badge}</span>
+                          <h3 class="font-display-yama text-2xl text-current pt-1">${pkg.name}</h3>
+                        </div>
+                        <div class="neo-sticker">${pkg.emoji}</div>
+                      </div>
+                      <div class="flex items-baseline gap-2.5 flex-wrap">
+                        <span class="font-display-yama text-4xl text-current">${formatSarPrice(pkg.price)} <span class="text-base font-extrabold">ر.س</span></span>
+                        <span class="neo-subtext text-sm opacity-65 line-through font-bold">${pkg.originalPrice} ر.س</span>
+                        <span class="neo-pill">وفّر ${pkg.discountPercent}%</span>
+                      </div>
+                      <p class="neo-subtext text-xs sm:text-sm opacity-85 leading-relaxed">${pkg.desc}</p>
+                      <ul class="space-y-2 pt-3 border-t-2 border-current/20 text-xs sm:text-sm font-bold">
+                        ${pkg.features.map((f) => `<li class="flex items-center gap-2"><span>✓</span><span>${f}</span></li>`).join('')}
+                      </ul>
+                    </div>
+                    <button type="button" onclick="handlePackagePurchaseClick('${pkg.id}')" class="neo-btn w-full py-3.5 px-4 font-display-yama text-sm bg-deepbg hover:bg-pakistan text-white flex items-center justify-between">
+                      <span>شراء الباقة (${formatSarPrice(pkg.price)} ر.س)</span>
+                      <span class="text-lg">‹</span>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="text-center text-xs text-white/65 pt-1">
+                جميع الأسعار بالريال السعودي (SAR) • بخضوعك للشراء فإنك توافق على <a href="./terms.html" class="underline hover:text-white font-bold">الشروط والأحكام</a> و<a href="./terms.html#refund" class="underline hover:text-white font-bold">سياسة الاسترجاع</a>.
+              </div>
+            </div>
+
+            <div class="neo-card neo-tone-1 p-6 sm:p-8 space-y-4">
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div class="space-y-1">
+                  <h2 class="font-display-yama text-xl sm:text-2xl text-current">عندك كود باقة؟ فعّله الآن</h2>
+                  <p class="neo-subtext text-xs sm:text-sm opacity-85">${user ? 'اكتب الكود في الخانة التالية واضغط تفعيل (كل كود صالح للاستخدام مرة واحدة فقط).' : 'يجب تسجيل الدخول بحساب Google أو بالبريد الإلكتروني أولاً حتى نضيف الجولات إلى حسابك.'}</p>
+                </div>
+                <div class="neo-sticker !w-12 !h-12 !text-2xl hidden sm:inline-flex">🔑</div>
+              </div>
+              <form onsubmit="event.preventDefault(); redeemPackageCode();" class="flex flex-col sm:flex-row gap-3">
+                <input type="text" dir="ltr" value="${escapeHtml(state.codeInput)}" oninput="state.codeInput = this.value" placeholder="مثال: AWJ3-N4K8" ${!user || state.redeemingCode ? 'disabled' : ''} class="neo-input flex-1 px-4 py-3.5 text-white text-center sm:text-left font-extrabold tracking-widest uppercase placeholder-white/40 disabled:opacity-50" />
+                <button type="submit" ${!user || state.redeemingCode ? 'disabled' : ''} class="neo-btn px-7 py-3.5 font-display-yama text-base bg-fern hover:bg-reseda text-white">${state.redeemingCode ? 'جاري التحقق...' : 'تفعيل الكود ✓'}</button>
+              </form>
+            </div>
           </div>
         </main>
       `;
@@ -3379,10 +3542,15 @@
       `).join('')}</div>`;
     }
 
-    function renderStep1Categories() {
+   function renderStep1Categories() {
       const count = state.selectedCategorySlugs.length;
       const canProceed = count >= MIN_CATEGORIES_COUNT && count <= MAX_CATEGORIES_COUNT;
       const groupTabs = getCategoryGroupTabs();
+
+      const randomGroups = getRandomGroupOptions();
+      const selectedRandomGroups = Array.isArray(state.randomSelectedGroups) ? state.randomSelectedGroups : [];
+      const randomPoolCount = getCategoriesInSelectedRandomGroups().length;
+      const isRandomGroupEnough = randomPoolCount >= state.randomPickCount;
 
       return `
         <div class="space-y-6">
@@ -3395,15 +3563,80 @@
               </div>
             </div>
 
-            <!-- 2) شريط التشكيلة العشوائية (1 إلى 6 فئات) -->
-            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t-2 border-[var(--neo-rim)]/25">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-extrabold text-current">🎲 تشكيلة عشوائية (عدد الفئات):</span>
-                <div class="flex items-center gap-1.5">
-                  ${[1, 2, 3, 4, 5, 6].map((num) => `<button type="button" onclick="setRandomPickCount(${num})" class="w-9 h-9 rounded-full text-xs font-extrabold border-2 transition ${state.randomPickCount === num ? 'bg-fern border-[var(--neo-rim)] text-white shadow-[0_3px_0_var(--neo-rim)]' : 'bg-deepbg border-[var(--neo-rim-soft)]/50 text-white/80 hover:bg-moss'}">${num}</button>`).join('')}
+            <!-- 2) شريط التشكيلة العشوائية (1 إلى 6 فئات) مع أيقونة الفلتر مدمجة داخل الزر -->
+            <div class="space-y-3 pt-3 border-t-2 border-[var(--neo-rim)]/25">
+              <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-extrabold text-current">🎲 تشكيلة عشوائية (عدد الفئات):</span>
+                  <div class="flex items-center gap-1.5">
+                    ${[1, 2, 3, 4, 5, 6].map((num) => `<button type="button" onclick="setRandomPickCount(${num})" class="w-9 h-9 rounded-full text-xs font-extrabold border-2 transition ${state.randomPickCount === num ? 'bg-fern border-[var(--neo-rim)] text-white shadow-[0_3px_0_var(--neo-rim)]' : 'bg-deepbg border-[var(--neo-rim-soft)]/50 text-white/80 hover:bg-moss'}">${num}</button>`).join('')}
+                  </div>
+                </div>
+                <div class="neo-btn-sm inline-flex items-stretch overflow-hidden bg-moss text-white">
+                  <button
+                    type="button"
+                    onclick="handleSmartRandomPickPreserveScroll()"
+                    class="px-4 py-2 text-xs sm:text-sm font-extrabold hover:bg-fern transition flex items-center gap-1.5"
+                  >
+                    <span>🎲 اختيار ${state.randomPickCount} ${state.randomPickCount === 1 ? 'فئة' : 'فئات'} عشوائياً</span>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="toggleRandomGroupPickerPreserveScroll()"
+                    title="تصفية الأقسام للاختيار العشوائي"
+                    aria-label="فلتر الأقسام للاختيار العشوائي"
+                    class="px-3 py-2 border-r-2 border-[var(--neo-rim)]/45 flex items-center justify-center gap-1 transition ${state.showRandomGroupPicker || selectedRandomGroups.length > 0 ? 'bg-fern hover:bg-reseda text-white' : 'bg-deepbg/35 hover:bg-fern text-white'}"
+                  >
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                    </svg>
+                    ${selectedRandomGroups.length > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-deepbg/80 text-[10px] leading-none font-extrabold text-white">${selectedRandomGroups.length}</span>` : ''}
+                  </button>
                 </div>
               </div>
-              <button type="button" onclick="pickRandomCategoriesPreserveScroll()" class="neo-btn-sm px-4 py-2 text-xs sm:text-sm font-extrabold bg-moss hover:bg-fern text-white">🎲 اختيار ${state.randomPickCount} ${state.randomPickCount === 1 ? 'فئة' : 'فئات'} عشوائياً</button>
+
+              ${state.showRandomGroupPicker ? `
+                <div class="p-4 rounded-2xl bg-deepbg border-2 border-[var(--neo-rim)]/70 space-y-3.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="font-display-yama text-sm sm:text-base text-white">اختر قسماً أو أكثر للسحب العشوائي</div>
+                      <div class="text-xs text-white/70">سيتم اختيار ${state.randomPickCount} ${state.randomPickCount === 1 ? 'فئة' : 'فئات'} بشكل متوازن من الأقسام المحددة فقط</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="selectAllRandomGroupsPreserveScroll()" class="neo-btn-sm px-2.5 py-1 text-[11px] font-extrabold bg-moss hover:bg-fern text-white">الكل</button>
+                      ${selectedRandomGroups.length > 0 ? `<button type="button" onclick="clearRandomGroupsPreserveScroll()" class="neo-btn-sm px-2.5 py-1 text-[11px] font-extrabold bg-pakistan hover:bg-moss text-white">مسح</button>` : ''}
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap gap-2">
+                    ${randomGroups.map((grp) => {
+                      const isActive = selectedRandomGroups.includes(grp.id);
+                      return `
+                        <button type="button" onclick="toggleRandomGroupPreserveScroll('${grp.id}')" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold border-2 flex items-center gap-1.5 transition ${isActive ? 'bg-fern border-[var(--neo-rim)] text-white shadow-[0_3px_0_var(--neo-rim)]' : 'bg-pakistan border-[var(--neo-rim-soft)]/50 text-white/85 hover:bg-moss'}">
+                          <span>${isActive ? '✓' : '+'}</span>
+                          <span>${grp.emoji}</span>
+                          <span>${escapeHtml(grp.label)}</span>
+                          <span class="opacity-75 text-[11px]">(${grp.count})</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  <div class="pt-3 border-t border-[var(--neo-rim)]/25 flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="text-xs font-extrabold ${selectedRandomGroups.length === 0 ? 'text-white/70' : (isRandomGroupEnough ? 'text-reseda' : 'text-amber-400')}">
+                      ${selectedRandomGroups.length === 0
+                        ? 'حدّد قسماً واحداً على الأقل للبدء'
+                        : isRandomGroupEnough
+                        ? `متاح ${randomPoolCount} فئة في الأقسام المحددة ✓`
+                        : `متاح ${randomPoolCount} ${randomPoolCount === 1 ? 'فئة' : 'فئات'} فقط (أضف قسماً أو قلّل العدد إلى ${randomPoolCount})`}
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="toggleRandomGroupPickerPreserveScroll()" class="neo-btn-sm px-3 py-1.5 text-xs font-extrabold bg-pakistan hover:bg-moss text-white">إغلاق</button>
+                      <button type="button" ${!isRandomGroupEnough ? 'disabled' : ''} onclick="pickRandomCategoriesByGroupsPreserveScroll()" class="neo-btn-sm px-4 py-1.5 text-xs sm:text-sm font-extrabold ${isRandomGroupEnough ? 'bg-fern hover:bg-reseda text-white cursor-pointer' : 'bg-pakistan/50 text-white/40'}">🎯 سحب ${state.randomPickCount} من المحدد</button>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
             </div>
 
             ${count > 0 ? `<div class="flex flex-wrap gap-2 pt-3 border-t-2 border-[var(--neo-rim)]/25">${state.selectedCategorySlugs.map((slug) => { const cat = state.db.categories.find((c) => c.slug === slug); return cat ? `<button type="button" onclick="toggleCategorySelectionPreserveScroll('${cat.slug}')" class="neo-pill bg-fern text-white hover:bg-reseda transition cursor-pointer"><span>${cat.emoji}</span><span>${escapeHtml(cat.name)}</span><span class="opacity-85 mr-1">✕</span></button>` : ''; }).join('')}</div>` : ''}
@@ -4084,17 +4317,26 @@ function renderGameBoardView() {
       const history = state.db.gameHistory || [];
       const detailGame = state.selectedHistoryId ? history.find((h) => h.id === state.selectedHistoryId) : null;
       return `
-        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <div><h1 class="font-display-yama text-2xl sm:text-4xl text-white">سجل النزالات السابقة</h1><p class="text-sm text-white/75 mt-1">${state.user ? 'مربوط بحسابك ومتزامن تلقائياً ☁️' : 'سجّل دخولك لحفظ سجل نزالاتك ومزامنته'}</p></div>
-            ${history.length > 0 && !detailGame ? `<button type="button" onclick="confirmClearHistory()" class="neo-btn-sm px-4 py-2.5 text-xs font-extrabold bg-pakistan hover:bg-red-950 text-white">مسح السجل</button>` : ''}
+        <main class="flex-1">
+          ${!detailGame ? renderPageHeroBanner(
+            HISTORY_BANNER_SRC,
+            HISTORY_BANNER_MOBILE_SRC,
+            'أَوْج — سجل النزالات، استعرض انتصاراتك وتاريخ تحدياتك',
+            'history-list-section'
+          ) : ''}
+
+          <div id="history-list-section" class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div><h1 class="font-display-yama text-2xl sm:text-4xl text-white">سجل النزالات السابقة</h1><p class="text-sm text-white/75 mt-1">${state.user ? 'مربوط بحسابك ومتزامن تلقائياً ☁️' : 'سجّل دخولك لحفظ سجل نزالاتك ومزامنته'}</p></div>
+              ${history.length > 0 && !detailGame ? `<button type="button" onclick="confirmClearHistory()" class="neo-btn-sm px-4 py-2.5 text-xs font-extrabold bg-pakistan hover:bg-red-950 text-white">مسح السجل</button>` : ''}
+            </div>
+            ${
+              detailGame ? renderHistoryDetailCard(detailGame)
+              : !state.user && supabaseClient ? `<div class="neo-card neo-tone-0 p-10 text-center space-y-4"><div class="flex justify-center"><div class="neo-sticker !w-16 !h-16 !text-4xl">☁️</div></div><h2 class="font-display-yama text-xl text-current">سجل النزالات مرتبط بحسابك</h2><button type="button" onclick="openAuthModal()" class="neo-btn px-6 py-3 font-display-yama bg-fern hover:bg-reseda text-white">تسجيل الدخول</button></div>`
+              : history.length === 0 ? `<div class="neo-card neo-tone-0 p-10 text-center space-y-4"><div class="flex justify-center"><div class="neo-sticker !w-16 !h-16 !text-4xl">⛰️</div></div><h2 class="font-display-yama text-xl text-current">لا توجد نزالات محفوظة بعد</h2><button type="button" onclick="openCreateGame()" class="neo-btn px-6 py-3 font-display-yama bg-fern hover:bg-reseda text-white">ابدأ النزال ‹</button></div>`
+              : `<div class="space-y-5">${history.map((rec, idx) => `<div class="neo-card neo-tone-${idx % 2} p-5 space-y-4"><div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-current/20 pb-3.5"><div>${rec.title ? `<span class="neo-pill mb-1.5">⛰️ نزال ${escapeHtml(rec.title)}</span>` : ''}<div class="font-display-yama text-lg sm:text-xl text-current">الفائز: ${rec.winners.map((w) => `${w.emoji} ${escapeHtml(w.name)}`).join(' و ')} (${rec.winners[0]?.score ?? 0} نقطة)</div><div class="neo-subtext text-xs font-bold opacity-80 mt-0.5">${rec.date} • المدة: ${formatDuration(rec.durationSec)} • الأسئلة: ${rec.completedCount}/${rec.totalTiles || rec.completedCount}</div></div><button type="button" onclick="openHistoryDetail('${rec.id}')" class="neo-btn-sm px-4 py-2 text-xs font-extrabold bg-deepbg hover:bg-fern text-white flex items-center gap-1.5"><span>تفاصيل النزال</span><span>‹</span></button></div><div class="flex flex-wrap gap-2">${rec.teams.map((t) => `<span class="neo-pill">${t.emoji} ${escapeHtml(t.name)}: ${t.score}</span>`).join('')}</div><div class="flex flex-wrap gap-1.5">${rec.categories.map((c) => `<span class="neo-pill !text-[11px] !py-0.5 opacity-90">${c.emoji} ${escapeHtml(c.name)}</span>`).join('')}</div></div>`).join('')}</div>`
+            }
           </div>
-          ${
-            detailGame ? renderHistoryDetailCard(detailGame)
-            : !state.user && supabaseClient ? `<div class="neo-card neo-tone-0 p-10 text-center space-y-4"><div class="flex justify-center"><div class="neo-sticker !w-16 !h-16 !text-4xl">☁️</div></div><h2 class="font-display-yama text-xl text-current">سجل النزالات مرتبط بحسابك</h2><button type="button" onclick="openAuthModal()" class="neo-btn px-6 py-3 font-display-yama bg-fern hover:bg-reseda text-white">تسجيل الدخول</button></div>`
-            : history.length === 0 ? `<div class="neo-card neo-tone-0 p-10 text-center space-y-4"><div class="flex justify-center"><div class="neo-sticker !w-16 !h-16 !text-4xl">⛰️</div></div><h2 class="font-display-yama text-xl text-current">لا توجد نزالات محفوظة بعد</h2><button type="button" onclick="openCreateGame()" class="neo-btn px-6 py-3 font-display-yama bg-fern hover:bg-reseda text-white">ابدأ النزال ‹</button></div>`
-            : `<div class="space-y-5">${history.map((rec, idx) => `<div class="neo-card neo-tone-${idx % 2} p-5 space-y-4"><div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-current/20 pb-3.5"><div>${rec.title ? `<span class="neo-pill mb-1.5">⛰️ نزال ${escapeHtml(rec.title)}</span>` : ''}<div class="font-display-yama text-lg sm:text-xl text-current">الفائز: ${rec.winners.map((w) => `${w.emoji} ${escapeHtml(w.name)}`).join(' و ')} (${rec.winners[0]?.score ?? 0} نقطة)</div><div class="neo-subtext text-xs font-bold opacity-80 mt-0.5">${rec.date} • المدة: ${formatDuration(rec.durationSec)} • الأسئلة: ${rec.completedCount}/${rec.totalTiles || rec.completedCount}</div></div><button type="button" onclick="openHistoryDetail('${rec.id}')" class="neo-btn-sm px-4 py-2 text-xs font-extrabold bg-deepbg hover:bg-fern text-white flex items-center gap-1.5"><span>تفاصيل النزال</span><span>‹</span></button></div><div class="flex flex-wrap gap-2">${rec.teams.map((t) => `<span class="neo-pill">${t.emoji} ${escapeHtml(t.name)}: ${t.score}</span>`).join('')}</div><div class="flex flex-wrap gap-1.5">${rec.categories.map((c) => `<span class="neo-pill !text-[11px] !py-0.5 opacity-90">${c.emoji} ${escapeHtml(c.name)}</span>`).join('')}</div></div>`).join('')}</div>`
-          }
         </main>
       `;
     }
