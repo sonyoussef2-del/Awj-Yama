@@ -722,7 +722,7 @@
     const SITE_LOGO_SRC = './logo.png';
     const SITE_BANNER_SRC = './banner.jpeg';
     const SITE_BANNER_MOBILE_SRC = './banner-mobile.png';
-const PACKAGES_BANNER_SRC = './banner-packages.jpg';
+    const PACKAGES_BANNER_SRC = './banner-packages.jpg';
     const PACKAGES_BANNER_MOBILE_SRC = './banner-packages-mobile.jpg';
     const HISTORY_BANNER_SRC = './banner-history.jpg';
     const HISTORY_BANNER_MOBILE_SRC = './banner-history-mobile.jpg';
@@ -732,26 +732,45 @@ const PACKAGES_BANNER_SRC = './banner-packages.jpg';
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    function handleBannerImgError(imgEl, desktopSrc, mobileSrc) {
+      if (!imgEl) return;
+      if (imgEl.dataset.fallbackTried) {
+        const wrapper = imgEl.closest('.awj-hero-banner');
+        if (wrapper) wrapper.style.display = 'none';
+        return;
+      }
+      imgEl.dataset.fallbackTried = '1';
+      const fallback = window.innerWidth >= 640 ? mobileSrc : desktopSrc;
+      const pic = imgEl.parentElement;
+      if (pic && pic.tagName === 'PICTURE') {
+        pic.querySelectorAll('source').forEach((s) => s.remove());
+      }
+      if (fallback && fallback !== imgEl.getAttribute('src')) {
+        imgEl.src = fallback;
+      } else {
+        const wrapper = imgEl.closest('.awj-hero-banner');
+        if (wrapper) wrapper.style.display = 'none';
+      }
+    }
+
     function renderPageHeroBanner(desktopSrc, mobileSrc, altText, targetSectionId) {
+      const safeDesktop = desktopSrc || mobileSrc || '';
+      const safeMobile = mobileSrc || desktopSrc || '';
+      if (!safeDesktop && !safeMobile) return '';
       const clickAction = targetSectionId ? `scrollToSectionById('${targetSectionId}')` : '';
       return `
-        <div ${clickAction ? `onclick="${clickAction}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${clickAction};}"` : ''} aria-label="${escapeHtml(altText)}" class="group relative block w-full ${clickAction ? 'cursor-pointer' : ''} overflow-hidden bg-[#081209] border-0">
-          <img
-            src="${mobileSrc}"
-            alt="${escapeHtml(altText)}"
-            loading="eager"
-            decoding="async"
-            class="block sm:hidden w-full h-auto border-0 outline-none scale-[1.01]"
-            onerror="this.style.display='none'; if(this.nextElementSibling){this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('block');}"
-          />
-          <img
-            src="${desktopSrc}"
-            alt="${escapeHtml(altText)}"
-            loading="eager"
-            decoding="async"
-            class="hidden sm:block w-full h-auto border-0 outline-none transition-transform duration-300 ${clickAction ? 'group-hover:scale-[1.015]' : ''}"
-            onerror="this.parentElement.style.display='none';"
-          />
+        <div ${clickAction ? `onclick="${clickAction}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${clickAction};}"` : ''} aria-label="${escapeHtml(altText)}" class="awj-hero-banner group relative block w-full ${clickAction ? 'cursor-pointer' : ''} overflow-hidden bg-[#081209] border-0">
+          <picture>
+            <source media="(min-width: 640px)" srcset="${safeDesktop}" />
+            <img
+              src="${safeMobile}"
+              alt="${escapeHtml(altText)}"
+              loading="eager"
+              decoding="async"
+              class="block w-full h-auto border-0 outline-none transition-transform duration-300 ${clickAction ? 'sm:group-hover:scale-[1.015]' : ''}"
+              onerror="handleBannerImgError(this, '${safeDesktop}', '${safeMobile}')"
+            />
+          </picture>
         </div>
       `;
     }
@@ -1524,15 +1543,17 @@ const PACKAGES_BANNER_SRC = './banner-packages.jpg';
       return true;
     }
 
- async function loadCloudUserData(user) {
+ async function loadCloudUserData(user, silent = false) {
       if (!supabaseClient || !user) return;
-      state.cloudLoading = true;
-      render();
+      if (!silent) {
+        state.cloudLoading = true;
+        render();
+      }
       try {
         const { data: profile, error: profErr } = await supabaseClient.rpc('ensure_user_profile');
         if (profErr) {
           console.error('Supabase ensure_user_profile error:', profErr);
-          showToast('تأكد من تشغيل كود SQL الخاص بالجداول والباقات في Supabase SQL Editor.', 'error');
+          if (!silent) showToast('تأكد من تشغيل كود SQL الخاص بالجداول والباقات في Supabase SQL Editor.', 'error');
         } else if (profile) {
           state.gamesBalance = Number(profile.games_balance ?? 0);
           state.db.playedQuestionIds = Array.isArray(profile.played_question_ids) ? profile.played_question_ids : [];
@@ -1542,7 +1563,7 @@ const PACKAGES_BANNER_SRC = './banner-packages.jpg';
         const { data: histList, error: histErr } = await supabaseClient.rpc('get_game_history');
         if (histErr) {
           console.error('Supabase get_game_history error:', histErr);
-          showToast(`تعذر جلب سجل النزالات: ${histErr.message}`, 'error');
+          if (!silent) showToast(`تعذر جلب سجل النزالات: ${histErr.message}`, 'error');
         } else if (Array.isArray(histList)) {
           state.db.gameHistory = histList.filter(Boolean);
         }
@@ -2244,6 +2265,7 @@ const PACKAGES_BANNER_SRC = './banner-packages.jpg';
     function navigateTo(viewName) {
       stopQuestionTimer();
       state.view = viewName;
+      if (viewName !== 'history') state.selectedHistoryId = null;
       try {
         sessionStorage.setItem(LAST_VIEW_STORAGE_KEY, viewName);
         if (PERSISTENT_VIEWS.includes(viewName)) {
@@ -2257,6 +2279,10 @@ const PACKAGES_BANNER_SRC = './banner-packages.jpg';
       } catch (err) {}
       render();
       window.scrollTo({ top: 0, behavior: 'auto' });
+
+      if ((viewName === 'packages' || viewName === 'history') && state.user && supabaseClient && !state.cloudLoading) {
+        loadCloudUserData(state.user, true);
+      }
     }
 
     function restoreLastView() {
