@@ -296,7 +296,7 @@
       background-color: var(--neo-canvas);
       color: #FFFFFF;
       font-family: 'Bein', 'Cairo', 'Noto Kufi Arabic', sans-serif;
-      overflow-x: hidden;
+      overflow-x: clip;
       scroll-behavior: auto;
     }
     h1, h2, h3, .font-display-yama {
@@ -720,6 +720,8 @@
   <!-- 3) محرك اللعبة الرئيسي -->
   <script>
     const SITE_LOGO_SRC = './logo.png';
+    const SITE_BANNER_SRC = './banner.jpeg';
+    const SITE_BANNER_MOBILE_SRC = './banner-mobile.png';
     const RESET_QUESTIONS_CODE = 'AWJ';
     const SUPABASE_URL = 'https://zwqtzqfpvphsstznwwxl.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_GXaq9kb9icF8VzH4AlRJXA_MVSylABP';
@@ -2950,8 +2952,8 @@
               ${state.game && !state.game.endedAt && state.view !== 'board' && state.view !== 'question' ? `<button type="button" onclick="navigateTo('board')" class="neo-btn-sm px-3 py-2 text-xs sm:text-sm font-extrabold bg-moss hover:bg-fern text-white">العودة للوحة</button>` : ''}
               <button type="button" onclick="toggleThemeQuick()" class="neo-btn-sm p-2 bg-pakistan hover:bg-moss text-white text-sm hidden sm:inline-flex">${isLight ? '☀️' : '🌙'}</button>
               ${authButtonHtml}
-              <button type="button" onclick="handleNavClick('create')" class="neo-btn-sm px-4 py-2 font-display-yama text-xs sm:text-sm bg-fern hover:bg-reseda text-white">ابدأ النزال</button>
-            </div>
+              
+            </div><button type="button" onclick="handleNavClick('create')" class="neo-btn-sm px-4 py-2 font-display-yama text-xs sm:text-sm bg-fern hover:bg-reseda text-white"> العب الآن</button>
           </div>
           <div class="flex lg:hidden items-center justify-around border-t-2 border-[var(--neo-rim)]/30 bg-pakistan px-2 py-2 text-xs font-extrabold">
             <button type="button" onclick="handleNavClick('home')" class="px-2.5 py-1 rounded-full transition ${state.view === 'home' ? 'bg-fern text-white border-2 border-[var(--neo-rim)]' : 'text-white/75'}">الرئيسية</button>
@@ -2986,20 +2988,22 @@
       return tabs;
     }
 
-    function renderHomeView() {
+   function renderHomeView() {
       const catTotal = state.db.categories.length;
       const totalQuestions = state.db.questions.length;
       const latestCats = [...state.db.categories]
         .sort((a, b) => (b.id || 0) - (a.id || 0))
         .slice(0, 8);
       const featuredCats = getGroupedCategories(state.db.categories).flatMap((g) => g.items.slice(0, 2)).slice(0, 12);
+      const desktopBannerSrc = typeof SITE_BANNER_SRC !== 'undefined' ? SITE_BANNER_SRC : './banner.jpg';
+      const mobileBannerSrc = typeof SITE_BANNER_MOBILE_SRC !== 'undefined' ? SITE_BANNER_MOBILE_SRC : desktopBannerSrc;
 
       const renderShowcaseCard = (cat, isNewBadge = false) => {
         return `
-          <div onclick="quickSelectCategoryAndCreate('${cat.slug}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();quickSelectCategoryAndCreate('${cat.slug}');}" class="neo-card neo-card-interactive neo-tone-0 group cursor-pointer p-5 flex items-stretch justify-between gap-4 text-right min-h-[168px]">
+          <div onclick="quickSelectCategoryAndCreate('${cat.slug}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();quickSelectCategoryAndCreate('${cat.slug}');}" class="neo-card neo-card-interactive neo-tone-0 group cursor-pointer p-4 sm:p-5 flex items-stretch justify-between gap-3 sm:gap-4 text-right min-h-[156px] sm:min-h-[168px]">
             <div class="flex flex-col justify-between gap-3 flex-1 min-w-0">
               <div class="space-y-1.5">
-                <h3 class="font-display-yama text-xl sm:text-2xl text-current leading-snug">${escapeHtml(cat.name)}</h3>
+                <h3 class="font-display-yama text-lg sm:text-2xl text-current leading-snug">${escapeHtml(cat.name)}</h3>
                 <p class="neo-subtext text-xs sm:text-sm opacity-85 leading-relaxed line-clamp-2">${escapeHtml(cat.desc)}</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 pt-1">
@@ -3018,52 +3022,54 @@
 
       return `
         <main class="flex-1">
-          <section class="relative overflow-hidden">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-6 sm:pt-12 sm:pb-8 space-y-6">
-              <!-- بطاقة البداية الرئيسية -->
-              <div class="neo-card neo-tone-1 p-6 sm:p-10 relative overflow-hidden">
-                <div class="space-y-5 text-right max-w-4xl">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <span class="neo-pill">⛰️ للجلسات والديوانيات</span>
-                    <span class="neo-pill">أسئلة مفتوحة</span>
-                    <span class="neo-pill">تحدي مباشر</span>
-                  </div>
-                  <h1 class="font-display-yama text-3xl sm:text-5xl lg:text-6xl text-current leading-tight">القمة ما توصلها إلا بالتحدي!</h1>
-                  <p class="neo-subtext text-base sm:text-xl opacity-90 max-w-2xl leading-relaxed">اجمع فريقك، اختر فئاتك المفضلة من بين ${catTotal} مجالاً، ونازل خصومك بسؤالٍ بعد سؤال حتى تبلغ أوج المجد.</p>
-                  <div class="flex flex-wrap items-center gap-3 pt-1">
-                    <button type="button" onclick="openCreateGame()" class="neo-btn px-7 py-4 font-display-yama text-lg sm:text-xl bg-fern hover:bg-reseda text-white flex items-center gap-2.5"><span>ابدأ النزال ⛰️</span><span>‹</span></button>
-                    <button type="button" onclick="navigateTo('packages')" class="neo-btn px-5 py-4 font-extrabold text-base bg-pakistan hover:bg-deepbg text-white">الباقات وشحن الأكواد 🎟️</button>
-                    <button type="button" onclick="navigateTo('library')" class="neo-btn px-5 py-4 font-extrabold text-base bg-pakistan hover:bg-deepbg text-white">استعراض الفئات (${catTotal})</button>
-                  </div>
-                </div>
-              </div>
+          <!-- البنر: مقاس 16:9 للجوال ومقاس 4:1 العريض للكمبيوتر والآيباد -->
+          <div onclick="openCreateGame()" role="button" tabindex="0" aria-label="اصعد إلى القمة - العب الآن" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCreateGame();}" class="group relative block w-full cursor-pointer overflow-hidden bg-[#081209] border-0">
+            <img
+              src="${mobileBannerSrc}"
+              alt="أَوْج — اصعد إلى القمة، العب الآن"
+              loading="eager"
+              decoding="async"
+              class="block sm:hidden w-full h-auto border-0 outline-none scale-[1.01]"
+              onerror="this.style.display='none'; if(this.nextElementSibling){this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('block');}"
+            />
+            <img
+              src="${desktopBannerSrc}"
+              alt="أَوْج — اصعد إلى القمة، العب الآن"
+              loading="eager"
+              decoding="async"
+              class="hidden sm:block w-full h-auto border-0 outline-none transition-transform duration-300 group-hover:scale-[1.015]"
+              onerror="this.parentElement.style.display='none';"
+            />
+          </div>
 
+          <section class="relative overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-6 sm:pt-20 sm:pb-8 space-y-6">
               <!-- بطاقات الإحصائيات -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="neo-card neo-tone-0 p-5 flex items-center justify-between gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+                <div class="neo-card neo-tone-0 p-4 sm:p-5 flex items-center justify-between gap-3">
                   <div class="space-y-1.5">
-                    <div class="font-display-yama text-2xl text-current">${catTotal} فئة</div>
+                    <div class="font-display-yama text-xl sm:text-2xl text-current">${catTotal} فئة</div>
                     <div class="neo-subtext text-xs opacity-80 leading-relaxed">تغطي الدين، الرياضة، الألعاب، الأنمي، الكرتون، والمسلسلات</div>
                   </div>
                   <div class="neo-sticker !w-12 !h-12 !text-2xl">📚</div>
                 </div>
-                <div class="neo-card neo-tone-0 p-5 flex items-center justify-between gap-3">
+                <div class="neo-card neo-tone-0 p-4 sm:p-5 flex items-center justify-between gap-3">
                   <div class="space-y-1.5">
-                    <div class="font-display-yama text-2xl text-current">${totalQuestions.toLocaleString('en-US')} سؤال</div>
+                    <div class="font-display-yama text-xl sm:text-2xl text-current">${totalQuestions.toLocaleString('en-US')} سؤال</div>
                     <div class="neo-subtext text-xs opacity-85 leading-relaxed">متجددة وتُسحب عشوائياً بدون تكرار</div>
                   </div>
                   <div class="neo-sticker !w-12 !h-12 !text-2xl">⚡</div>
                 </div>
-                <div class="neo-card neo-tone-0 p-5 flex items-center justify-between gap-3">
+                <div class="neo-card neo-tone-0 p-4 sm:p-5 flex items-center justify-between gap-3">
                   <div class="space-y-1.5">
-                    <div class="font-display-yama text-2xl text-current">2 - 6 فرق</div>
+                    <div class="font-display-yama text-xl sm:text-2xl text-current">2 - 6 فرق</div>
                     <div class="neo-subtext text-xs leading-relaxed">تخصيص كامل للأسماء والأعضاء والألوان</div>
                   </div>
                   <div class="neo-sticker !w-12 !h-12 !text-2xl">👥</div>
                 </div>
-                <div class="neo-card neo-tone-0 p-5 flex items-center justify-between gap-3">
+                <div class="neo-card neo-tone-0 p-4 sm:p-5 flex items-center justify-between gap-3">
                   <div class="space-y-1.5">
-                    <div class="font-display-yama text-2xl text-current">200 / 400 / 600</div>
+                    <div class="font-display-yama text-xl sm:text-2xl text-current">200 / 400 / 600</div>
                     <div class="neo-subtext text-xs opacity-85 leading-relaxed">مع خواص الدبل ومنع الخصم والاتصال</div>
                   </div>
                   <div class="neo-sticker !w-12 !h-12 !text-2xl">🏆</div>
@@ -3072,8 +3078,8 @@
             </div>
           </section>
 
-          <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-2 pb-12 sm:pt-4 sm:pb-16 space-y-12">
-            <div class="neo-card neo-tone-0 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+          <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-2 pb-12 sm:pt-4 sm:pb-16 space-y-10 sm:space-y-12">
+            <div class="neo-card neo-tone-0 p-5 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
               <div class="space-y-2.5 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <h2 class="font-display-yama text-2xl sm:text-3xl text-current">عن أَوْج ⛰️</h2>
@@ -3082,28 +3088,28 @@
                 </div>
                 <p class="neo-subtext text-sm sm:text-lg opacity-85 leading-relaxed">منصة مسابقات جماعية عربية صُممت لتشعل حماس الجلسات العائلية والديوانيات. تعتمد على الأسلوب الكلاسيكي الحر مع خواص مساعدة حماسية، حيث يدير مقدّم النزال اللوحة ويكشف الإجابات ويمنح النقاط للفرق بسلاسة تامة وعلى أي شاشة.</p>
               </div>
-              <button type="button" onclick="openCreateGame()" aria-label="ابدأ النزال" class="neo-circle-btn !w-14 !h-14 !text-2xl shrink-0">‹</button>
+              <button type="button" onclick="openCreateGame()" aria-label="ابدأ النزال" class="neo-circle-btn !w-12 !h-12 sm:!w-14 sm:!h-14 !text-2xl shrink-0">‹</button>
             </div>
 
-            <div class="space-y-5">
+            <div class="space-y-4 sm:space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
-                  <h2 class="font-display-yama text-2xl sm:text-3xl text-white">أحدث الفئات المضافة ✨</h2>
+                  <h2 class="font-display-yama text-xl sm:text-3xl text-white">أحدث الفئات المضافة ✨</h2>
                   <span class="neo-pill bg-fern text-white">جديد</span>
                 </div>
                 <button type="button" onclick="navigateTo('library')" class="neo-btn-sm px-4 py-2 text-xs sm:text-sm font-extrabold bg-pakistan hover:bg-moss text-white">عرض جميع الفئات ‹</button>
               </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                 ${latestCats.map((cat) => renderShowcaseCard(cat, true)).join('')}
               </div>
             </div>
 
-            <div class="space-y-5">
+            <div class="space-y-4 sm:space-y-5">
               <div class="flex flex-wrap items-center justify-between gap-3">
-                <h2 class="font-display-yama text-2xl sm:text-3xl text-white">أبرز الفئات (${catTotal} فئة متاحة)</h2>
+                <h2 class="font-display-yama text-xl sm:text-3xl text-white">أبرز الفئات (${catTotal} فئة متاحة)</h2>
                 <button type="button" onclick="navigateTo('library')" class="neo-btn-sm px-4 py-2 text-xs sm:text-sm font-extrabold bg-pakistan hover:bg-moss text-white">عرض جميع الفئات الـ ${catTotal} ‹</button>
               </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                 ${featuredCats.map((cat) => renderShowcaseCard(cat, false)).join('')}
               </div>
             </div>
@@ -3111,7 +3117,6 @@
         </main>
       `;
     }
-
     function formatSarPrice(val) {
       return Number.isInteger(val) ? String(val) : Number(val).toFixed(2);
     }
@@ -4323,7 +4328,6 @@ function renderGameBoardView() {
 
                 <div class="flex flex-wrap items-center gap-2 pt-1">
                   <a href="https://wa.me/${SUPPORT_PHONE_RAW}" target="_blank" rel="noopener noreferrer" dir="ltr" class="neo-btn-sm inline-flex items-center gap-1.5 px-3.5 py-2 bg-pakistan hover:bg-moss text-xs font-extrabold text-white">
-                    <span>💬</span>
                     <span>${SUPPORT_PHONE_DISPLAY}</span>
                   </a>
                 </div>
@@ -4358,7 +4362,6 @@ function renderGameBoardView() {
                     </div>
                     <div class="min-w-0 space-y-0.5">
                       <div class="text-xs font-extrabold text-current truncate">موثّق بوثيقة العمل الحر</div>
-                      <div class="neo-subtext text-[11px] opacity-70 truncate">برمجة وتطوير المواقع الإلكترونية</div>
                       <div class="allow-select text-xs font-extrabold text-reseda tracking-wide" dir="ltr">${FREELANCE_CERT_CODE}</div>
                     </div>
                   </div>
@@ -4383,7 +4386,7 @@ function renderGameBoardView() {
 
             <!-- الشريط السفلي للحقوق -->
             <div class="mt-7 pt-5 border-t-2 border-[var(--neo-rim)]/25 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold text-white/65">
-              <span>جميع الحقوق محفوظة © ${new Date().getFullYear()} • أَوْج ياما (يوسف)</span>
+              <span>جميع الحقوق محفوظة © ${new Date().getFullYear()} • أَوْج ياما</span>
               <div class="flex flex-wrap items-center gap-4">
                 <a href="./terms.html" class="hover:text-white underline transition">الشروط والأحكام</a>
                 <a href="./terms.html#refund" class="hover:text-white underline transition">سياسة الاسترجاع</a>
