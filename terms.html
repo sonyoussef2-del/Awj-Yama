@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>الشروط والأحكام وسياسة الاسترجاع — أَوْج ⛰️</title>
-  <meta name="description" content="الشروط والأحكام وسياسة الاسترجاع والاستبدال لمنصة أَوْج للمسابقات الثقافية الجماعية." />
+  <title>الشروط والأحكام وسياسة الاسترجاع — أَوْج ياما ⛰️</title>
+  <meta name="description" content="الشروط والأحكام وسياسة الاسترجاع لباقات الجولات الرقمية في منصة أَوْج ياما للمسابقات الثقافية الجماعية." />
   <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Noto+Kufi+Arabic:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     @font-face {
       font-family: 'Bein Black';
@@ -25,146 +26,377 @@
       font-style: normal;
       font-display: swap;
     }
+
     :root {
-      --bg-deep: #071E07;
-      --bg-mid: #0A260B;
-      --surface-pakistan: #0D330E;
-      --surface-moss: #2D531A;
-      --accent-fern: #477023;
-      --accent-reseda: #6E8649;
+      --ink: #0B0F0B;
+      --ivory: #F4E8CF;
+      --gold: #D8B65C;
+      --gold-light: #EED488;
+      --gold-shade: #A8832E;
+      --bg-deep: #101510;
+      --surface-pakistan: #123D2C;
+      --surface-moss: #1A523B;
+      --accent-fern: #246447;
+      --neo-canvas: #0D1510;
+      --neo-halftone: rgba(216, 182, 92, 0.085);
+      --neo-tone-0-bg: #123D2C;
+      --neo-tone-1-bg: #174B36;
+      --neo-shadow: #060906;
     }
+
+    html[data-font-size="sm"] { font-size: 14px; }
+    html[data-font-size="md"] { font-size: 16px; }
+    html[data-font-size="lg"] { font-size: 18px; }
+    html { scroll-behavior: smooth; }
+
+    * { box-sizing: border-box; }
     body {
-      background:
-        radial-gradient(circle at 80% 10%, rgba(110, 134, 73, 0.16) 0%, transparent 45%),
-        radial-gradient(circle at 15% 85%, rgba(71, 112, 35, 0.22) 0%, transparent 50%),
-        linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 55%, var(--bg-deep) 100%);
-      color: #FFFFFF;
-      font-family: 'Bein', 'Cairo', 'Noto Kufi Arabic', sans-serif;
+      margin: 0;
+      background-color: var(--neo-canvas);
+      color: var(--ivory);
+      font-family: 'Bein', 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+      background-image:
+        radial-gradient(circle at 22% 0%, rgba(216, 182, 92, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 95%, rgba(36, 100, 71, 0.22) 0%, transparent 45%),
+        radial-gradient(var(--neo-halftone) 1.5px, transparent 1.5px);
+      background-size: 100% 100%, 100% 100%, 20px 20px;
+      overflow-x: clip;
     }
+
     h1, h2, h3, .font-display-yama {
-      font-family: 'Bein Black', 'Bein', 'Noto Kufi Arabic', 'Cairo', sans-serif;
+      font-family: 'Bein Black', 'Cairo', sans-serif;
       font-weight: 900;
+      text-shadow: 0 2.5px 0 rgba(11, 15, 11, 0.85);
     }
-    .card-surface {
-      background: linear-gradient(145deg, rgba(13, 51, 14, 0.94), rgba(7, 30, 7, 0.96));
-      border: 1px solid rgba(110, 134, 73, 0.35);
-      border-radius: 1.25rem;
+
+    .neo-header {
+      background-color: #0E1710;
+      border-bottom: 3.5px solid var(--ink);
+      box-shadow: 0 3px 0 rgba(216, 182, 92, 0.25);
     }
+    .neo-footer {
+      background-color: #101510;
+      border-top: 4px solid var(--ink);
+      box-shadow: 0 -3px 0 var(--gold);
+    }
+
+    .neo-card {
+      background-color: var(--neo-tone-0-bg);
+      color: var(--ivory);
+      border: 3px solid var(--ink);
+      border-radius: 1.65rem;
+      box-shadow:
+        inset 0 4px 0 rgba(244, 232, 207, 0.14),
+        inset 0 -5px 0 rgba(11, 15, 11, 0.32),
+        0 0 0 1.5px rgba(216, 182, 92, 0.28),
+        5px 6px 0 var(--neo-shadow);
+    }
+    .neo-card-gold {
+      background-color: #1D4D37;
+      border: 3px solid var(--ink);
+      border-radius: 1.65rem;
+      box-shadow:
+        inset 0 5px 0 rgba(238, 212, 136, 0.32),
+        inset 0 -6px 0 rgba(11, 15, 11, 0.35),
+        0 0 0 3px var(--gold),
+        6px 8px 0 var(--neo-shadow);
+    }
+
+    .neo-sticker {
+      width: 3.2rem;
+      height: 3.2rem;
+      border-radius: 1.05rem;
+      background-color: var(--ivory);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: inset 0 3px 0 #FFFDF7, inset 0 -4px 0 #D8C7A4, 3px 4px 0 var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      flex-shrink: 0;
+      transform: rotate(-4deg);
+    }
+
+    .neo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.8rem;
+      border-radius: 9999px;
+      border: 2px solid var(--ink);
+      background-color: #101510;
+      color: var(--ivory);
+      box-shadow: 2px 2px 0 var(--ink);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-shadow: none;
+    }
+    .neo-pill-gold {
+      background-color: var(--gold);
+      color: var(--ink);
+      box-shadow: inset 0 2px 0 var(--gold-light), 2px 3px 0 var(--ink);
+    }
+
+    .neo-btn-sm {
+      border: 2.5px solid var(--ink);
+      border-radius: 0.95rem;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.16), 3px 3px 0 var(--ink);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.13s ease;
+    }
+    .neo-btn-sm:hover {
+      transform: translate(-1px, -2px);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.24), 4px 5px 0 var(--ink);
+    }
+    .neo-btn-sm:active {
+      transform: translate(1.5px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .btn-cartoon-gold {
+      background-color: var(--gold);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      text-shadow: none;
+      box-shadow: inset 0 3px 0 var(--gold-light), inset 0 -3px 0 var(--gold-shade), 3px 4px 0 var(--ink);
+    }
+    .btn-cartoon-gold:hover {
+      background-color: var(--gold-light);
+    }
+
+    .policy-list li {
+      position: relative;
+      padding-right: 1.45rem;
+    }
+    .policy-list li::before {
+      content: '◆';
+      position: absolute;
+      right: 0;
+      top: 0.1rem;
+      color: var(--gold);
+      font-size: 0.75rem;
+    }
+
+    /* الوضع الفاتح (ورق الكوميكس العتيق) */
+    html[data-theme="light"] body {
+      background-color: #F4E8CF;
+      color: var(--ink);
+      background-image:
+        radial-gradient(circle at 22% 0%, rgba(216, 182, 92, 0.25) 0%, transparent 45%),
+        radial-gradient(rgba(18, 61, 44, 0.085) 1.5px, transparent 1.5px);
+    }
+    html[data-theme="light"] h1,
+    html[data-theme="light"] h2,
+    html[data-theme="light"] h3,
+    html[data-theme="light"] .font-display-yama {
+      text-shadow: none;
+      color: var(--ink);
+    }
+    html[data-theme="light"] .neo-header,
+    html[data-theme="light"] .neo-footer {
+      background-color: #FFF9EC;
+      color: var(--ink);
+    }
+    html[data-theme="light"] .neo-card {
+      background-color: #FFF9EC;
+      color: var(--ink);
+      box-shadow: inset 0 4px 0 #FFFFFF, inset 0 -5px 0 rgba(216, 182, 92, 0.28), 5px 6px 0 var(--ink);
+    }
+    html[data-theme="light"] .neo-card-gold {
+      background-color: #FDF1CF;
+      color: var(--ink);
+      box-shadow: inset 0 4px 0 #FFFDF5, inset 0 -5px 0 rgba(168, 131, 46, 0.3), 6px 8px 0 var(--ink);
+    }
+    html[data-theme="light"] .neo-sticker {
+      background-color: var(--gold);
+    }
+    html[data-theme="light"] .text-ivory-muted {
+      color: #2E3B32;
+    }
+    html[data-theme="light"] .policy-list li::before {
+      color: #123D2C;
+    }
+    html[data-theme="light"] .surface-box {
+      background-color: #F4E8CF;
+      color: var(--ink);
+    }
+
+    .text-ivory-muted { color: rgba(244, 232, 207, 0.85); }
+    .surface-box { background-color: #101510; }
+    #refund { scroll-margin-top: 6rem; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- الهيدر -->
-  <header class="sticky top-0 z-40 border-b border-[#6E8649]/25 bg-[#071E07]/90 backdrop-blur-md">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-3">
-      <a href="./index.html" class="flex items-center gap-3">
-        <span class="w-12 h-12 rounded-xl bg-[#0D330E] border border-[#6E8649]/50 flex items-center justify-center overflow-hidden shrink-0">
+  <header class="neo-header sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <a href="./index.html" class="flex items-center gap-2.5 group">
+        <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#123D2C] border-[2.5px] border-[#0B0F0B] shadow-[3px_3px_0_#0B0F0B] flex items-center justify-center overflow-hidden shrink-0 group-hover:-rotate-3 transition">
           <img src="./logo.png" alt="شعار أَوْج" class="w-full h-full object-contain scale-110" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
-          <span style="display:none;" class="text-2xl">⛰️</span>
+          <span style="display:none;" class="text-xl">⛰️</span>
         </span>
         <div>
-          <div class="font-display-yama text-xl text-white leading-tight">أَوْج</div>
-          <div class="text-xs text-white/65">الشروط والأحكام وسياسة الاسترجاع</div>
+          <div class="font-display-yama text-lg sm:text-xl leading-tight">أَوْج ياما</div>
+          <div class="text-[11px] font-bold text-ivory-muted hidden sm:block">الشروط والأحكام وسياسة الاسترجاع</div>
         </div>
       </a>
-      <a href="./index.html" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#477023] hover:bg-[#6E8649] border border-[#6E8649]/70 text-white transition">
-        العودة للمنصة ←
-      </a>
+
+      <div class="flex items-center gap-2">
+        <a href="./privacy.html" class="neo-btn-sm px-3 py-2 text-xs sm:text-sm font-extrabold bg-[#1A523B] hover:bg-[#246447] text-[#F4E8CF] whitespace-nowrap">سياسة الخصوصية</a>
+        <a href="./index.html" class="neo-btn-sm btn-cartoon-gold px-3.5 sm:px-4 py-2 rounded-full font-display-yama text-xs sm:text-sm whitespace-nowrap">العودة للمنصة ‹</a>
+      </div>
     </div>
   </header>
 
-  <!-- المحتوى -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
-    <div class="card-surface p-6 sm:p-8 space-y-3">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2D531A] border border-[#6E8649]/50 text-xs font-bold text-white">
-        <span>📜</span>
-        <span>آخر تحديث: ديسمبر 2026</span>
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-7">
+
+    <!-- بطاقة العنوان والتنقل السريع -->
+    <section class="neo-card p-6 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="space-y-2.5 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="neo-pill neo-pill-gold">📜 وثائق أَوْج الرسمية</span>
+            <span class="neo-pill">آخر تحديث: ديسمبر 2026</span>
+          </div>
+          <h1 class="font-display-yama text-2xl sm:text-4xl leading-snug">الشروط والأحكام وسياسة الاسترجاع</h1>
+          <p class="text-ivory-muted text-sm sm:text-base leading-relaxed">
+            باستخدامك لمنصة <strong>أَوْج ياما (awj-yama.com)</strong> أو شرائك لباقات الجولات الرقمية، فإنك توافق على الشروط الموضحة أدناه لضمان تجربة لعب عادلة وواضحة للجميع.
+          </p>
+        </div>
+        <div class="neo-sticker !w-16 !h-16 !text-3xl hidden sm:inline-flex">⚖️</div>
       </div>
-      <h1 class="font-display-yama text-2xl sm:text-4xl text-white">الشروط والأحكام وسياسة الاسترجاع</h1>
-      <p class="text-sm sm:text-base text-white/80 leading-relaxed">
-        أهلاً بك في منصة <strong>أَوْج (awj-yama.com)</strong>، وهي منصة ويب برمجية تفاعلية للمسابقات الثقافية الجماعية، تُدار وتُطوّر بترخيص رسمي بموجب وثيقة العمل الحر رقم <strong dir="ltr" class="text-[#6E8649]">FL-481935436</strong> في نشاط <strong>برمجة وتطوير المواقع الإلكترونية</strong> بالمملكة العربية السعودية. استخدامك للمنصة أو شرائك لأي من الباقات الرقمية يعني موافقتك الكاملة على البنود التالية:
-      </p>
-    </div>
 
-    <!-- 1. طبيعة الخدمة والمنتجات الرقمية -->
-    <section class="card-surface p-6 sm:p-8 space-y-3">
-      <h2 class="font-display-yama text-xl text-white">1. طبيعة الخدمة وآلية التسليم</h2>
-      <ul class="space-y-2 text-sm text-white/80 leading-relaxed list-disc pr-5">
-        <li>تقدم منصة <strong>أَوْج</strong> خدمات ومنتجات رقمية بالكامل تتمثل في باقات رصيد جولات مسابقات ثقافية عبر الويب، ولا تتضمن شحناً أو توصيلاً مادياً.</li>
-        <li>يُضاف رصيد الجولات <strong>بشكل فوري وتلقائي</strong> إلى حساب المستخدم المسجّل في المنصة بمجرد تأكيد نجاح عملية الدفع الإلكتروني.</li>
-        <li>يبقى رصيد الجولات محفوظاً في حساب المستخدم بشكل دائم دون تاريخ انتهاء صلاحية، ما لم يُغلق الحساب بناءً على طلب المستخدم أو لمخالفة شروط الاستخدام.</li>
+      <div class="flex flex-wrap gap-2 pt-3 border-t-2 border-black/25">
+        <a href="#terms" class="neo-btn-sm px-3.5 py-2 text-xs font-extrabold bg-[#1A523B] hover:bg-[#246447] text-[#F4E8CF]">1. شروط الاستخدام</a>
+        <a href="#packages" class="neo-btn-sm px-3.5 py-2 text-xs font-extrabold bg-[#1A523B] hover:bg-[#246447] text-[#F4E8CF]">2. الباقات والدفع</a>
+        <a href="#refund" class="neo-btn-sm btn-cartoon-gold px-3.5 py-2 text-xs font-extrabold">3. سياسة الاسترجاع والاستبدال</a>
+        <a href="#ip" class="neo-btn-sm px-3.5 py-2 text-xs font-extrabold bg-[#1A523B] hover:bg-[#246447] text-[#F4E8CF]">4. الملكية الفكرية</a>
+      </div>
+    </section>
+
+    <!-- 1) شروط الاستخدام والحساب -->
+    <section id="terms" class="neo-card p-6 sm:p-8 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="neo-sticker">⛰️</span>
+        <h2 class="font-display-yama text-xl sm:text-2xl">أولاً: طبيعة الخدمة واستخدام الحساب</h2>
+      </div>
+      <ul class="policy-list space-y-3 text-sm sm:text-base text-ivory-muted leading-relaxed">
+        <li>تقدم منصة <strong>أَوْج ياما</strong> خدمة رقمية للمسابقات الثقافية الجماعية عبر الويب بنظام الجولات والفرق.</li>
+        <li>يلتزم المستخدم بإدخال بيانات صحيحة عند إنشاء الحساب (سواء عبر البريد الإلكتروني أو حساب Google)، وهو المسؤول عن حفظ سرية بيانات الدخول الخاصة به.</li>
+        <li>يُحظر إساءة استخدام المنصة أو محاولة التلاعب برصيد الجولات أو استخراج قواعد بيانات الأسئلة بوسائل آلية أو إعادة نشرها تجارياً.</li>
+        <li>تحتفظ المنصة بحق إيقاف أو تقييد أي حساب يثبت مخالفته لهذه الشروط أو محاولته التحايل على نظام الباقات أو الأكواد.</li>
       </ul>
     </section>
 
-    <!-- 2. الأسعار والدفع الإلكتروني -->
-    <section class="card-surface p-6 sm:p-8 space-y-3">
-      <h2 class="font-display-yama text-xl text-white">2. الأسعار والدفع الإلكتروني</h2>
-      <ul class="space-y-2 text-sm text-white/80 leading-relaxed list-disc pr-5">
-        <li>تُعرض جميع أسعار الباقات في المنصة بعملة <strong>الريال السعودي (SAR)</strong>.</li>
-        <li>تتم معالجة المدفوعات بشكل آمن ومشفّر عبر بوابات دفع إلكترونية مرخّصة من البنك المركزي السعودي (مدى، Apple Pay، فيزا، ماستركارد)، ولا تحتفظ المنصة بأي بيانات لبطاقات الدفع البنكية.</li>
-        <li>يحق لإدارة المنصة تعديل أسعار الباقات أو إطلاق عروض ترويجية مستقبلاً، ولا يؤثر ذلك على الأرصدة المشتراة مسبقاً.</li>
+    <!-- 2) الباقات والأسعار والدفع -->
+    <section id="packages" class="neo-card p-6 sm:p-8 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="neo-sticker">🎟️</span>
+        <h2 class="font-display-yama text-xl sm:text-2xl">ثانياً: الباقات، الأسعار، وتفعيل الأكواد</h2>
+      </div>
+      <ul class="policy-list space-y-3 text-sm sm:text-base text-ivory-muted leading-relaxed">
+        <li>جميع الأسعار المعروضة في المنصة بالريال السعودي (<strong>SAR</strong>) وتشمل أي خصومات موسمية معلنة وقت الشراء.</li>
+        <li>عند إتمام الدفع أو تفعيل كود الشحن، يُضاف رصيد الجولات <strong>فوراً</strong> إلى حساب المستخدم ويبقى دائماً في الحساب دون تاريخ انتهاء صلاحية ما دامت المنصة قائمة.</li>
+        <li>يُخصم رصيد جولة واحدة فقط عند الضغط على <strong>«ابدأ النزال»</strong> وتوليد لوحة الأسئلة الفعلية؛ ولا يُخصم أي رصيد عند تصفح الفئات أو تجهيز الفرق.</li>
+        <li>كل كود شحن صالح للاستخدام مرة واحدة فقط ولا يمكن نقله بين الحسابات بعد تفعيله.</li>
       </ul>
     </section>
 
-    <!-- 3. سياسة الاسترجاع والإلغاء والاستبدال -->
-    <section id="refund" class="card-surface p-6 sm:p-8 space-y-3 border-[#6E8649]/60">
-      <h2 class="font-display-yama text-xl text-white">3. سياسة الاسترجاع والاستبدال والإلغاء</h2>
-      <p class="text-sm text-white/80 leading-relaxed">
-        نظراً لكون الباقات المباعة في منصة <strong>أَوْج</strong> منتجات رقمية فورية التسليم، تخضع عمليات الاسترجاع للضوابط التالية:
+    <!-- 3) سياسة الاسترجاع والاستبدال (#refund) -->
+    <section id="refund" class="neo-card-gold p-6 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="neo-sticker">💳</span>
+          <div>
+            <span class="neo-pill neo-pill-gold mb-1">متوافق مع نظام التجارة الإلكترونية السعودي</span>
+            <h2 class="font-display-yama text-xl sm:text-2xl">ثالثاً: سياسة الاسترجاع والاستبدال</h2>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-sm sm:text-base text-ivory-muted leading-relaxed">
+        نظراً لأن باقات <strong>أَوْج ياما</strong> عبارة عن <strong>منتجات رقمية</strong> تُسلّم وتُضاف فوراً إلى حساب العميل، تُطبّق عليها ضوابط الاسترجاع التالية بوضوح وشفافية:
       </p>
-      <ul class="space-y-2 text-sm text-white/80 leading-relaxed list-disc pr-5">
-        <li><strong>عدم الاسترجاع بعد الاستخدام:</strong> لا يمكن استرجاع أو استبدال قيمة الباقة بعد البدء في استهلاك أي جولة من رصيد الباقة المشتراة، أو بعد تفعيل كود شحن رقمي على الحساب.</li>
-        <li><strong>الحالات المؤهلة للاسترجاع الكامل:</strong> يحق للعميل طلب استرجاع كامل المبلغ في الحالات التالية:
-          <ul class="list-circle pr-5 mt-1.5 space-y-1 text-white/75">
-            <li>خصم المبلغ من البطاقة أكثر من مرة عن طريق الخطأ لنفس الطلب (الخصم المكرر).</li>
-            <li>تعذّر إضافة رصيد الجولات إلى الحساب بسبب خلل تقني في المنصة ولم تتم معالجته خلال 24 ساعة من الإبلاغ.</li>
-            <li>طلب الإلغاء قبل استخدام أي جولة من الباقة خلال <strong>24 ساعة</strong> من وقت الشراء.</li>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="surface-box p-4 sm:p-5 rounded-2xl border-2 border-[#0B0F0B] space-y-2.5">
+          <div class="font-display-yama text-base text-[#D8B65C]">✅ حالات يحق فيها الاسترجاع الكامل</div>
+          <ul class="policy-list space-y-2 text-xs sm:text-sm text-ivory-muted leading-relaxed">
+            <li>عدم استخدام أي جولة من الباقة المشتراة وتقديم طلب الاسترجاع خلال <strong>7 أيام</strong> من تاريخ الشراء.</li>
+            <li>حدوث خلل تقني مثبت في المنصة أدى إلى خصم مبلغ مكرر أو عدم إضافة الرصيد لحسابك بعد الدفع.</li>
+            <li>عدم صلاحية كود الشحن المرسل لك قبل استخدامه.</li>
           </ul>
-        </li>
-        <li><strong>آلية ومدة إعادة المبلغ:</strong> عند الموافقة على طلب الاسترجاع، يُعاد المبلغ إلى <strong>نفس وسيلة الدفع</strong> المستخدمة في الشراء خلال مدة تتراوح بين <strong>5 إلى 14 يوم عمل</strong> وفقاً لإجراءات البنك المصدر للبطاقة.</li>
-      </ul>
-    </section>
+        </div>
 
-    <!-- 4. الحسابات والملكية الفكرية -->
-    <section class="card-surface p-6 sm:p-8 space-y-3">
-      <h2 class="font-display-yama text-xl text-white">4. الحسابات والاستخدام العادل</h2>
-      <ul class="space-y-2 text-sm text-white/80 leading-relaxed list-disc pr-5">
-        <li>المستخدم مسؤول عن صحة البريد الإلكتروني المسجّل وعن سرية بيانات الدخول الخاصة بحسابه.</li>
-        <li>جميع البرمجيات والتصاميم وتنظيم الفئات والمحتوى داخل منصة <strong>أَوْج</strong> مملوكة لإدارة المنصة، ويُمنع نسخها أو إعادة بيعها أو استغلالها تجارياً دون إذن خطي مسبق.</li>
-        <li>يُحظر أي محاولة لاختراق المنصة أو التلاعب بالأرصدة أو إساءة استخدام الخدمات، ويحق للإدارة إيقاف الحساب المخالف فوراً.</li>
-      </ul>
-    </section>
+        <div class="surface-box p-4 sm:p-5 rounded-2xl border-2 border-[#0B0F0B] space-y-2.5">
+          <div class="font-display-yama text-base text-[#F4E8CF]">❌ حالات لا يشملها الاسترجاع</div>
+          <ul class="policy-list space-y-2 text-xs sm:text-sm text-ivory-muted leading-relaxed">
+            <li>بدء استهلاك الرصيد ولعب جولة واحدة أو أكثر من الباقة المشتراة (يُعد استهلاكاً للمنتج الرقمي).</li>
+            <li>الأكواد التي تم تفعيلها واستهلاك رصيدها بالكامل أو جزئياً داخل الحساب.</li>
+            <li>الجولات المجانية الترحيبية أو الهدايا الترويجية.</li>
+          </ul>
+        </div>
+      </div>
 
-    <!-- 5. التواصل والدعم الفني -->
-    <section class="card-surface p-6 sm:p-8 space-y-3">
-      <h2 class="font-display-yama text-xl text-white">5. الدعم الفني والشكاوى</h2>
-      <p class="text-sm text-white/80 leading-relaxed">
-        في حال وجود أي استفسار أو مشكلة تقنية أو طلب استرجاع، يسعدنا تواصلك معنا عبر البريد الإلكتروني الرسمي مع إرفاق البريد المسجّل في الحساب ورقم العملية، وسنرد عليك خلال 24 ساعة كحد أقصى:
-      </p>
-      <div class="flex flex-wrap items-center gap-3 pt-1 text-sm">
-        <a href="https://wa.me/966542366725" target="_blank" rel="noopener noreferrer" dir="ltr" class="px-4 py-2.5 rounded-xl bg-[#2D531A] hover:bg-[#477023] border border-[#6E8649]/60 font-bold text-white transition">
-          💬 +966 54 236 6725
-        </a>
-        <a href="tel:+966542366725" dir="ltr" class="px-4 py-2.5 rounded-xl bg-[#0D330E] hover:bg-[#2D531A] border border-[#6E8649]/40 font-bold text-white/90 transition">
-          📞 اتصال مباشر
-        </a>
-        <a href="./privacy.html" class="px-4 py-2.5 rounded-xl bg-[#0D330E] hover:bg-[#2D531A] border border-[#6E8649]/40 font-bold text-white/90 transition">
-          سياسة الخصوصية
-        </a>
+      <div class="surface-box p-4 sm:p-5 rounded-2xl border-2 border-[#0B0F0B] space-y-2 text-sm text-ivory-muted leading-relaxed">
+        <div class="font-display-yama text-base text-[#D8B65C]">⏱️ آلية ومدة استرداد المبلغ</div>
+        <p>
+          لتقديم طلب استرجاع، تواصل معنا عبر واتساب الدعم الفني على الرقم <strong dir="ltr" class="text-[#F4E8CF]">+966 54 236 6725</strong> مع إرفاق البريد الإلكتروني المسجّل في المنصة ورقم العملية أو إيصال الدفع. تتم مراجعة الطلب خلال <strong>24 إلى 48 ساعة عمل</strong>، وفي حال الموافقة يُعاد المبلغ إلى نفس وسيلة الدفع الأصلية خلال <strong>3 إلى 7 أيام عمل</strong> (حسب البنك المصدر للبطاقة).
+        </p>
       </div>
     </section>
+
+    <!-- 4) الملكية الفكرية والتعديلات -->
+    <section id="ip" class="neo-card p-6 sm:p-8 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="neo-sticker">🛡️</span>
+        <h2 class="font-display-yama text-xl sm:text-2xl">رابعاً: الملكية الفكرية وحدود المسؤولية</h2>
+      </div>
+      <ul class="policy-list space-y-3 text-sm sm:text-base text-ivory-muted leading-relaxed">
+        <li>جميع حقوق التصميم، والشعار الرسمي لـ <strong>أَوْج ياما</strong>، وشخصية <strong>«ظِل»</strong>، وبنك الأسئلة، والكود البرمجي مملوكة حصرياً للمنصة، ولا يجوز نسخها أو استغلالها تجارياً دون إذن خطي مسبق.</li>
+        <li>نبذل قصارى جهدنا لتدقيق ومراجعة جميع الأسئلة والإجابات دورياً؛ وفي حال وجود أي ملاحظة على سؤال معين نرحب بالإبلاغ عنها لتصحيحها فوراً.</li>
+        <li>تخضع هذه الشروط لأنظمة المملكة العربية السعودية، ويجوز تحديثها عند الحاجة مع توضيح تاريخ آخر تحديث في أعلى الصفحة.</li>
+      </ul>
+    </section>
+
+    <!-- بطاقة التواصل والتوثيق -->
+    <section class="neo-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-16 h-11 rounded-xl bg-white p-1.5 flex items-center justify-center border-2 border-[#0B0F0B] shrink-0">
+          <img src="./alwatheqa.png" alt="شعار وثيقة العمل الحر" class="max-h-full max-w-full object-contain" onerror="this.parentElement.style.display='none';" />
+        </div>
+        <div>
+          <div class="font-display-yama text-base">موثّق بوثيقة العمل الحر • <span dir="ltr" class="text-[#D8B65C]">FL-481935436</span></div>
+          <div class="text-xs text-ivory-muted mt-0.5">هل لديك استفسار حول الشروط أو طلب استرجاع؟ فريق الدعم جاهز لخدمتك.</div>
+        </div>
+      </div>
+      <a href="https://wa.me/966542366725" target="_blank" rel="noopener noreferrer" class="neo-btn-sm btn-cartoon-gold px-5 py-2.5 font-display-yama text-sm whitespace-nowrap">تواصل عبر واتساب 💬</a>
+    </section>
+
   </main>
 
   <!-- الفوتر -->
-  <footer class="border-t border-[#6E8649]/25 bg-[#071E07]/90 py-6 px-4 text-center text-xs text-white/65">
-    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-      <span>جميع الحقوق محفوظة © 2026 • أَوْج (وثيقة عمل حر: <strong dir="ltr" class="text-[#6E8649]">FL-481935436</strong>)</span>
+  <footer class="neo-footer mt-auto py-6 text-xs font-bold text-ivory-muted">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span>جميع الحقوق محفوظة © <span id="year"></span> • أَوْج ياما</span>
       <div class="flex items-center gap-4">
-        <a href="./index.html" class="hover:text-white underline">الرئيسية</a>
-        <a href="./privacy.html" class="hover:text-white underline">سياسة الخصوصية</a>
+        <a href="./index.html" class="hover:underline">الرئيسية</a>
+        <a href="./terms.html" class="hover:underline text-[#D8B65C]">الشروط والأحكام</a>
+        <a href="./privacy.html" class="hover:underline">سياسة الخصوصية</a>
       </div>
     </div>
   </footer>
 
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    try {
+      const saved = JSON.parse(localStorage.getItem('yama_summit_db_v3') || '{}');
+      const cfg = saved.siteSettings || {};
+      if (cfg.theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      if (cfg.fontSize) document.documentElement.setAttribute('data-font-size', cfg.fontSize);
+    } catch (e) {}
+  </script>
 </body>
 </html>
