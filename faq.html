@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الأسئلة الشائعة وطريقة اللعب — أَوْج ياما ⛰️</title>
+  <meta name="description" content="كل ما تحتاج معرفته عن طريقة اللعب، الخواص المساعدة، باقات الجولات، والحسابات في منصة أَوْج ياما للمسابقات الثقافية الجماعية." />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'Bein Black';
+      src: local('Bein Black'), local('BeinBlack'), url('./fonts/Bein-Black.woff2') format('woff2'), url('./fonts/Bein-Black.ttf') format('truetype');
+      font-weight: 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Bein';
+      src: local('Bein'), local('Bein Normal'), url('./fonts/Bein-Normal.woff2') format('woff2'), url('./fonts/Bein-Normal.ttf') format('truetype');
+      font-weight: 400 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --ink: #0B0F0B;
+      --ivory: #F4E8CF;
+      --gold: #D8B65C;
+      --gold-light: #EED488;
+      --gold-shade: #A8832E;
+      --bg-deep: #101510;
+      --surface-pakistan: #123D2C;
+      --surface-moss: #1A523B;
+      --accent-fern: #246447;
+      --neo-canvas: #0D1510;
+      --neo-halftone: rgba(216, 182, 92, 0.085);
+      --neo-tone-0-bg: #123D2C;
+      --neo-tone-1-bg: #174B36;
+      --neo-shadow: #060906;
+    }
+
+    html[data-font-size="sm"] { font-size: 14px; }
+    html[data-font-size="md"] { font-size: 16px; }
+    html[data-font-size="lg"] { font-size: 18px; }
+    html { scroll-behavior: smooth; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: var(--neo-canvas);
+      color: var(--ivory);
+      font-family: 'Bein', 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+      background-image:
+        radial-gradient(circle at 22% 0%, rgba(216, 182, 92, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 95%, rgba(36, 100, 71, 0.22) 0%, transparent 45%),
+        radial-gradient(var(--neo-halftone) 1.5px, transparent 1.5px);
+      background-size: 100% 100%, 100% 100%, 20px 20px;
+      overflow-x: clip;
+    }
+
+    h1, h2, h3, .font-display-yama {
+      font-family: 'Bein Black', 'Cairo', sans-serif;
+      font-weight: 900;
+      text-shadow: 0 2.5px 0 rgba(11, 15, 11, 0.85);
+    }
+
+    .neo-header {
+      background-color: #0E1710;
+      border-bottom: 3.5px solid var(--ink);
+      box-shadow: 0 3px 0 rgba(216, 182, 92, 0.25);
+    }
+    .neo-footer {
+      background-color: #101510;
+      border-top: 4px solid var(--ink);
+      box-shadow: 0 -3px 0 var(--gold);
+    }
+
+    .neo-card {
+      background-color: var(--neo-tone-0-bg);
+      color: var(--ivory);
+      border: 3px solid var(--ink);
+      border-radius: 1.65rem;
+      box-shadow:
+        inset 0 4px 0 rgba(244, 232, 207, 0.14),
+        inset 0 -5px 0 rgba(11, 15, 11, 0.32),
+        0 0 0 1.5px rgba(216, 182, 92, 0.28),
+        5px 6px 0 var(--neo-shadow);
+    }
+    .neo-card-gold {
+      background-color: #1D4D37;
+      border: 3px solid var(--ink);
+      border-radius: 1.65rem;
+      box-shadow:
+        inset 0 5px 0 rgba(238, 212, 136, 0.32),
+        inset 0 -6px 0 rgba(11, 15, 11, 0.35),
+        0 0 0 3px var(--gold),
+        6px 8px 0 var(--neo-shadow);
+    }
+
+    .neo-sticker {
+      width: 3.1rem;
+      height: 3.1rem;
+      border-radius: 1.05rem;
+      background-color: var(--ivory);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: inset 0 3px 0 #FFFDF7, inset 0 -4px 0 #D8C7A4, 3px 4px 0 var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      transform: rotate(-4deg);
+    }
+
+    .neo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.28rem 0.8rem;
+      border-radius: 9999px;
+      border: 2px solid var(--ink);
+      background-color: #101510;
+      color: var(--ivory);
+      box-shadow: 2px 2px 0 var(--ink);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-shadow: none;
+    }
+    .neo-pill-gold {
+      background-color: var(--gold);
+      color: var(--ink);
+      box-shadow: inset 0 2px 0 var(--gold-light), 2px 3px 0 var(--ink);
+    }
+
+    .neo-btn-sm {
+      border: 2.5px solid var(--ink);
+      border-radius: 0.95rem;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.16), 3px 3px 0 var(--ink);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.13s ease, background-color 0.14s ease;
+    }
+    .neo-btn-sm:hover {
+      transform: translate(-1px, -2px);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.24), 4px 5px 0 var(--ink);
+    }
+    .neo-btn-sm:active {
+      transform: translate(1.5px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .btn-cartoon-gold {
+      background-color: var(--gold);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      text-shadow: none;
+      box-shadow: inset 0 3px 0 var(--gold-light), inset 0 -3px 0 var(--gold-shade), 3px 4px 0 var(--ink);
+    }
+    .btn-cartoon-gold:hover {
+      background-color: var(--gold-light);
+    }
+
+    .neo-input {
+      background-color: var(--bg-deep);
+      color: var(--ivory);
+      border: 2.5px solid var(--ink);
+      border-radius: 1.1rem;
+      box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 0 1.5px #2D6B4F, 3px 4px 0 var(--ink);
+      transition: box-shadow 0.15s ease;
+    }
+    .neo-input:focus {
+      outline: none;
+      box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.25), 0 0 0 2.5px var(--gold), 4px 5px 0 var(--ink);
+    }
+
+    /* بطاقة السؤال القابلة للفتح (Accordion) */
+    .faq-item {
+      background-color: var(--neo-tone-0-bg);
+      border: 3px solid var(--ink);
+      border-radius: 1.35rem;
+      box-shadow: inset 0 3px 0 rgba(244, 232, 207, 0.12), 4px 5px 0 var(--neo-shadow);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, background-color 0.15s ease;
+      overflow: hidden;
+    }
+    .faq-item:hover {
+      transform: translate(-1px, -2px);
+      box-shadow: inset 0 3px 0 rgba(244, 232, 207, 0.18), 0 0 0 2px var(--gold), 6px 7px 0 var(--neo-shadow);
+    }
+    .faq-item.is-open {
+      background-color: var(--neo-tone-1-bg);
+      box-shadow: inset 0 3px 0 rgba(238, 212, 136, 0.2), 0 0 0 2.5px var(--gold), 5px 6px 0 var(--neo-shadow);
+    }
+    .faq-chevron {
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 9999px;
+      background-color: var(--gold);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease;
+    }
+    .faq-item.is-open .faq-chevron {
+      transform: rotate(45deg);
+      background-color: var(--ivory);
+    }
+
+    .text-ivory-muted { color: rgba(244, 232, 207, 0.85); }
+    .surface-box { background-color: #101510; }
+
+    /* الوضع الفاتح */
+    html[data-theme="light"] body {
+      background-color: #F4E8CF;
+      color: var(--ink);
+      background-image:
+        radial-gradient(circle at 22% 0%, rgba(216, 182, 92, 0.25) 0%, transparent 45%),
+        radial-gradient(rgba(18, 61, 44, 0.085) 1.5px, transparent 1.5px);
+    }
+    html[data-theme="light"] h1,
+    html[data-theme="light"] h2,
+    html[data-theme="light"] h3,
+    html[data-theme="light"] .font-display-yama {
+      text-shadow: none;
+      color: var(--ink);
+    }
+    html[data-theme="light"] .neo-header,
+    html[data-theme="light"] .neo-footer {
+      background-color: #FFF9EC;
+      color: var(--ink);
+    }
+    html[data-theme="light"] .neo-card,
+    html[data-theme="light"] .faq-item {
+      background-color: #FFF9EC;
+      color: var(--ink);
+      box-shadow: inset 0 4px 0 #FFFFFF, inset 0 -5px 0 rgba(216, 182, 92, 0.25), 5px 6px 0 var(--ink);
+    }
+    html[data-theme="light"] .faq-item.is-open,
+    html[data-theme="light"] .neo-card-gold {
+      background-color: #FDF1CF;
+      color: var(--ink);
+    }
+    html[data-theme="light"] .neo-sticker {
+      background-color: var(--gold);
+    }
+    html[data-theme="light"] .neo-input {
+      background-color: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 3px 4px 0 var(--ink);
+    }
+    html[data-theme="light"] .text-ivory-muted { color: #2E3B32; }
+    html[data-theme="light"] .surface-box {
+      background-color: #F4E8CF;
+      color: var(--ink);
+    }
+    html[data-theme="light"] .tab-idle {
+      background-color: #F4E8CF;
+      color: var(--ink);
+    }
+    .tab-idle {
+      background-color: #1A523B;
+      color: var(--ivory);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- الهيدر -->
+  <header class="neo-header sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <a href="./index.html" class="flex items-center gap-2.5 group">
+        <span class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#123D2C] border-[2.5px] border-[#0B0F0B] shadow-[3px_3px_0_#0B0F0B] flex items-center justify-center overflow-hidden shrink-0 group-hover:-rotate-3 transition">
+          <img src="./logo.png" alt="شعار أَوْج" class="w-full h-full object-contain scale-110" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
+          <span style="display:none;" class="text-xl">⛰️</span>
+        </span>
+        <div>
+          <div class="font-display-yama text-lg sm:text-xl leading-tight">أَوْج ياما</div>
+          <div class="text-[11px] font-bold text-ivory-muted hidden sm:block">الأسئلة الشائعة وطريقة اللعب</div>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <a href="./index.html#packages" class="neo-btn-sm px-3 py-2 text-xs sm:text-sm font-extrabold bg-[#1A523B] hover:bg-[#246447] text-[#F4E8CF] whitespace-nowrap">الباقات 🎟️</a>
+        <a href="./index.html#create" class="neo-btn-sm btn-cartoon-gold px-3.5 sm:px-4 py-2 rounded-full font-display-yama text-xs sm:text-sm whitespace-nowrap">العب الآن ‹</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+
+    <!-- بطاقة المقدمة + البحث -->
+    <section class="neo-card p-6 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="space-y-2.5 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="neo-pill neo-pill-gold">❓ مركز المساعدة</span>
+            <span class="neo-pill">أجوبة سريعة وواضحة</span>
+          </div>
+          <h1 class="font-display-yama text-2xl sm:text-4xl leading-snug">الأسئلة الشائعة وطريقة اللعب</h1>
+          <p class="text-ivory-muted text-sm sm:text-base leading-relaxed">
+            كل ما تحتاج معرفته لتجهيز نزالك الأول في <strong>أَوْج ياما</strong>، استخدام الخواص المساعدة بذكاء، وشحن باقات الجولات.
+          </p>
+        </div>
+        <div class="neo-sticker !w-16 !h-16 !text-3xl hidden sm:inline-flex">💡</div>
+      </div>
+
+      <!-- البحث وتصفية الأقسام -->
+      <div class="space-y-3 pt-2">
+        <input
+          id="faq-search"
+          type="text"
+          placeholder="ابحث في الأسئلة الشائعة (مثال: الدبل، الرصيد، عدد الفرق، الاسترجاع...)"
+          class="neo-input w-full px-4 py-3 text-sm sm:text-base font-bold placeholder-white/45"
+        />
+        <div id="faq-tabs" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- دليل طريقة اللعب المختصر في 4 خطوات -->
+    <section class="neo-card-gold p-5 sm:p-7 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <span class="neo-sticker">⛰️</span>
+          <div>
+            <h2 class="font-display-yama text-lg sm:text-2xl">كيف تلعب في 4 خطوات سريعة؟</h2>
+            <p class="text-xs sm:text-sm text-ivory-muted">تُدار اللعبة من جهاز واحد (جوال، آيباد، لابتوب، أو شاشة تلفاز)</p>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="surface-box p-4 rounded-2xl border-2 border-[#0B0F0B] space-y-1.5">
+          <span class="neo-pill neo-pill-gold">1</span>
+          <div class="font-display-yama text-sm sm:text-base text-[#D8B65C]">اختر الفئات</div>
+          <p class="text-xs text-ivory-muted leading-relaxed">حدّد من فئة واحدة إلى 6 فئات يدوياً أو باستخدام التشكيلة العشوائية.</p>
+        </div>
+        <div class="surface-box p-4 rounded-2xl border-2 border-[#0B0F0B] space-y-1.5">
+          <span class="neo-pill neo-pill-gold">2</span>
+          <div class="font-display-yama text-sm sm:text-base text-[#D8B65C]">جهّز الفرق</div>
+          <p class="text-xs text-ivory-muted leading-relaxed">من فريقين حتى 6 فرق، ويمكنك تقسيم اللاعبين عشوائياً بضغطة زر.</p>
+        </div>
+        <div class="surface-box p-4 rounded-2xl border-2 border-[#0B0F0B] space-y-1.5">
+          <span class="neo-pill neo-pill-gold">3</span>
+          <div class="font-display-yama text-sm sm:text-base text-[#D8B65C]">اختر الخواص والمؤقت</div>
+          <p class="text-xs text-ivory-muted leading-relaxed">فعّل المساعدات لكل فريق (الدبل، منع الخصم، الاتصال، إجابتين) وحدد وقت السؤال.</p>
+        </div>
+        <div class="surface-box p-4 rounded-2xl border-2 border-[#0B0F0B] space-y-1.5">
+          <span class="neo-pill neo-pill-gold">4</span>
+          <div class="font-display-yama text-sm sm:text-base text-[#D8B65C]">ابدأ النزال!</div>
+          <p class="text-xs text-ivory-muted leading-relaxed">اختر النقاط (200 / 400 / 600)، اكشف الإجابة، وامنح النقاط للفريق الفائز.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- قائمة الأسئلة الشائعة -->
+    <section class="space-y-3.5" aria-label="قائمة الأسئلة الشائعة">
+      <div id="faq-list" class="space-y-3.5"></div>
+    </section>
+
+    <!-- بطاقة الدعم -->
+    <section class="neo-card p-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <span class="neo-sticker">💬</span>
+        <div>
+          <div class="font-display-yama text-lg">ما لقيت إجابة لسؤالك؟</div>
+          <div class="text-xs sm:text-sm text-ivory-muted mt-0.5">تواصل معنا مباشرة عبر واتساب الدعم الفني وسنرد عليك بأقرب وقت.</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <a href="https://wa.me/966542366725" target="_blank" rel="noopener noreferrer" class="neo-btn-sm btn-cartoon-gold px-5 py-2.5 font-display-yama text-sm whitespace-nowrap">تواصل عبر واتساب</a>
+        <a href="./index.html" class="neo-btn-sm px-4 py-2.5 text-sm font-extrabold bg-[#1A523B] hover:bg-[#246447] text-[#F4E8CF] whitespace-nowrap">العودة للرئيسية</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- الفوتر -->
+  <footer class="neo-footer mt-auto py-6 text-xs font-bold text-ivory-muted">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span>جميع الحقوق محفوظة © <span id="year"></span> • أَوْج ياما</span>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="./index.html" class="hover:underline">الرئيسية</a>
+        <a href="./faq.html" class="hover:underline text-[#D8B65C]">الأسئلة الشائعة</a>
+        <a href="./terms.html" class="hover:underline">الشروط والأحكام</a>
+        <a href="./terms.html#refund" class="hover:underline">سياسة الاسترجاع</a>
+        <a href="./privacy.html" class="hover:underline">سياسة الخصوصية</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const FAQ_GROUPS = [
+      { id: 'all', label: 'الكل', emoji: '⛰️' },
+      { id: 'gameplay', label: 'طريقة اللعب', emoji: '🎮' },
+      { id: 'lifelines', label: 'الخواص المساعدة', emoji: '⚡' },
+      { id: 'packages', label: 'الباقات والدفع', emoji: '🎟️' },
+      { id: 'account', label: 'الحساب والسجل', emoji: '☁️' },
+    ];
+
+    const FAQ_ITEMS = [
+      {
+        group: 'gameplay',
+        q: 'ما هي منصة أَوْج ياما وكيف تُلعب؟',
+        a: 'أَوْج ياما هي منصة مسابقات ثقافية جماعية عربية مخصصة للجلسات العائلية والديوانيات. يدير مقدّم النزال اللوحة من شاشة واحدة (جوال، آيباد، كمبيوتر، أو تلفاز)، فتختار الفرق الفئات وقيم النقاط (200 سهل، 400 متوسط، 600 صعب)، ثم يكشف المقدّم الإجابة ويحتسب النقاط للفريق الأسرع أو صاحب الإجابة الصحيحة.',
+      },
+      {
+        group: 'gameplay',
+        q: 'كم عدد الفرق والفئات المسموح بها في الجولة الواحدة؟',
+        a: 'يمكنك اللعب من فريقين وحتى 6 فرق في نفس الجولة، واختيار من فئة واحدة وحتى 6 فئات في اللوحة (كل فئة تحتوي على 6 أسئلة موزعة على مستويات 200 و400 و600 نقطة).',
+      },
+      {
+        group: 'gameplay',
+        q: 'هل تتكرر الأسئلة إذا لعبنا نفس الفئة أكثر من مرة؟',
+        a: 'لا تتكرر الأسئلة أبداً ما دامت هناك أسئلة جديدة متبقية في الفئة! تحفظ المنصة تلقائياً سجل الأسئلة التي لعبتها بحسابك وتستبعدها في جولاتك القادمة، وعندما تنتهي جميع أسئلة فئة معينة تنبهك المنصة قبل تصفيرها وإعادة اللعب بها.',
+      },
+      {
+        group: 'gameplay',
+        q: 'هل أستطيع عرض اللعبة على شاشة التلفاز؟',
+        a: 'نعم بالتأكيد! يمكنك ربط جوالك أو اللابتوب بشاشة التلفاز، وتفعيل خيار «وضع الشاشات الكبيرة والتلفاز (TV Mode)» من صفحة الإعدادات لتوسيع عرض اللوحة وجعل الخطوط أوضح لجميع اللاعبين في الغرفة.',
+      },
+      {
+        group: 'lifelines',
+        q: 'كيف أفعّل خاصية الدبل (⚡ x2)؟',
+        a: 'يجب تفعيل خاصية الدبل من لوحة النزال قبل الضغط على السؤال؛ ستجد زر «⚡ دبل x2» أسفل اسم الفريق صاحب الدور الحالي. اضغط عليه ليُضاء بالذهبي ثم اختر السؤال، وتُحتسب النقاط المضاعفة لصاحب الدور فقط إذا أجاب إجابة صحيحة.',
+      },
+      {
+        group: 'lifelines',
+        q: 'ما هي الخواص المساعدة المتوفرة في المنصة؟',
+        a: 'تتوفر 4 خواص يمكنك تفعيل ما تشاء منها لكل فريق أثناء إعداد النزال: (1) ⚡ دبل x2 لمضاعفة نقاط السؤال، (2) 🚫 منع الخصم لحرمان فريق منافس من الإجابة على السؤال الحالي، (3) 📞 اتصال بصديق لإضافة 30 ثانية إضافية للمؤقت، (4) ✌️ إجابتين لمنح الفريق فرصتين للإجابة.',
+      },
+      {
+        group: 'lifelines',
+        q: 'هل يمكن تعديل نقاط فريق يدوياً أثناء اللعب؟',
+        a: 'نعم، إذا كان خيار «السماح بتعديل نقاط الفرق يدوياً للمقدم» مفعّلاً في إعدادات النزال، ستظهر أزرار (+100 / -100) داخل بطاقة كل فريق على لوحة النزال لتصحيح أي خطأ فوراً.',
+      },
+      {
+        group: 'packages',
+        q: 'هل توجد جولة مجانية للتجربة؟',
+        a: 'نعم! عند إنشاء حسابك وتسجيل الدخول للمرة الأولى تحصل على جولة ترحيبية مجانية لتجربة المنصة مع أصدقائك قبل شراء أي باقة.',
+      },
+      {
+        group: 'packages',
+        q: 'متى يُخصم رصيد الجولة؟ وهل لرصيد الجولات تاريخ انتهاء؟',
+        a: 'يُخصم رصيد جولة واحدة فقط عند الضغط على زر «ابدأ النزال» وتجهيز اللوحة الفعلية؛ أما تصفح الفئات وإعداد الفرق فلا يخصم شيئاً. رصيد جولاتك دائم في حسابك ولا ينتهي بمرور الوقت.',
+      },
+      {
+        group: 'packages',
+        q: 'كيف أشتري باقة وأفعّل كود الشحن؟',
+        a: 'انتقل إلى صفحة «الباقات» واختر الباقة المناسبة لك، وعند استلام كود الشحن أدخله في خانة «عندك كود باقة؟ فعّله الآن» واضغط تفعيل، وسيُضاف رصيد الجولات لحسابك فوراً.',
+      },
+      {
+        group: 'packages',
+        q: 'ما هي سياسة الاسترجاع في حال لم أستخدم الباقة؟',
+        a: 'إذا لم تستخدم أي جولة من الباقة المشتراة، يحق لك طلب استرجاع كامل خلال 7 أيام من تاريخ الشراء عبر واتساب الدعم الفني. يمكنك الاطلاع على كافة التفاصيل في صفحة الشروط والأحكام وسياسة الاسترجاع.',
+      },
+      {
+        group: 'account',
+        q: 'ماذا يحدث لو أغلقت المتصفح أو انقطع الإنترنت أثناء النزال؟',
+        a: 'لا تقلق! تحفظ المنصة تلقائياً حالتك الحالية في النزال النشط (النقاط، الدور، الأسئلة المكتملة، وحتى مسودة إعداد النزال)، وبمجرد فتح الموقع مجدداً ستتمكن من متابعة النزال من نفس النقطة.',
+      },
+      {
+        group: 'account',
+        q: 'كيف أصفّر أسئلة فئة معينة لألعبها من جديد؟',
+        a: 'ادخل إلى صفحة «الإعدادات» وانزل إلى قسم «تصفير سجل الأسئلة المستخدمة»، ابحث عن الفئة أو حدد الفئات المطلوبة ثم اضغط تصفير وأكد بالرمز المطلوب (AWJ).',
+      },
+    ];
+
+    let activeGroup = 'all';
+    let searchQuery = '';
+    let openIndex = 0;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTabs() {
+      const wrap = document.getElementById('faq-tabs');
+      wrap.innerHTML = FAQ_GROUPS.map((g) => {
+        const active = activeGroup === g.id;
+        return `
+          <button
+            type="button"
+            onclick="selectFaqGroup('${g.id}')"
+            class="neo-btn-sm px-3.5 py-2 rounded-full text-xs sm:text-sm font-extrabold flex items-center gap-1.5 ${active ? 'btn-cartoon-gold' : 'tab-idle hover:bg-[#246447]'}"
+          >
+            <span>${g.emoji}</span>
+            <span>${g.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderList() {
+      const listEl = document.getElementById('faq-list');
+      const term = searchQuery.trim().toLowerCase();
+      const filtered = FAQ_ITEMS.map((item, idx) => ({ ...item, idx })).filter((item) => {
+        const matchGroup = activeGroup === 'all' || item.group === activeGroup;
+        const matchSearch = !term || item.q.toLowerCase().includes(term) || item.a.toLowerCase().includes(term);
+        return matchGroup && matchSearch;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="neo-card p-10 text-center space-y-2.5">
+            <div class="text-4xl">🔍</div>
+            <div class="font-display-yama text-lg">لا توجد أسئلة مطابقة لبحثك</div>
+            <p class="text-xs sm:text-sm text-ivory-muted">جرّب كلمة بحث أخرى أو تواصل معنا مباشرة عبر واتساب.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item) => {
+        const isOpen = openIndex === item.idx;
+        const grpObj = FAQ_GROUPS.find((g) => g.id === item.group);
+        return `
+          <article class="faq-item ${isOpen ? 'is-open' : ''}">
+            <button
+              type="button"
+              onclick="toggleFaqItem(${item.idx})"
+              aria-expanded="${isOpen ? 'true' : 'false'}"
+              class="w-full p-4 sm:p-5 text-right flex items-center justify-between gap-3 cursor-pointer"
+            >
+              <div class="space-y-1.5 flex-1">
+                <span class="neo-pill !text-[11px] !py-0.5">${grpObj ? `${grpObj.emoji} ${grpObj.label}` : ''}</span>
+                <h3 class="font-display-yama text-base sm:text-lg leading-snug">${escapeHtml(item.q)}</h3>
+              </div>
+              <span class="faq-chevron" aria-hidden="true">+</span>
+            </button>
+            ${
+              isOpen
+                ? `<div class="px-4 sm:px-5 pb-5 pt-1">
+                    <div class="surface-box p-4 rounded-2xl border-2 border-[#0B0F0B] text-sm sm:text-base text-ivory-muted leading-relaxed">
+                      ${escapeHtml(item.a)}
+                    </div>
+                  </div>`
+                : ''
+            }
+          </article>
+        `;
+      }).join('');
+    }
+
+    function selectFaqGroup(id) {
+      activeGroup = id;
+      openIndex = -1;
+      renderTabs();
+      renderList();
+    }
+
+    function toggleFaqItem(idx) {
+      openIndex = openIndex === idx ? -1 : idx;
+      renderList();
+    }
+
+    document.getElementById('faq-search').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderList();
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+    try {
+      const saved = JSON.parse(localStorage.getItem('yama_summit_db_v3') || '{}');
+      const cfg = saved.siteSettings || {};
+      if (cfg.theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      if (cfg.fontSize) document.documentElement.setAttribute('data-font-size', cfg.fontSize);
+    } catch (e) {}
+
+    renderTabs();
+    renderList();
+  </script>
+</body>
+</html>
