@@ -1596,6 +1596,31 @@
       }
     }
 
+    async function loadCategoryQuestionCounts() {
+      if (!supabaseClient) return;
+      try {
+        const { data, error } = await supabaseClient.rpc('get_category_question_counts');
+        if (error || !data || typeof data !== 'object' || Object.keys(data).length === 0) return;
+
+        for (const cat of state.db.categories) {
+          const live = data[cat.slug];
+          cat.stats = live
+            ? {
+                easy: Number(live.easy || 0),
+                medium: Number(live.medium || 0),
+                hard: Number(live.hard || 0),
+                total: Number(live.total || 0),
+              }
+            : { easy: 0, medium: 0, hard: 0, total: 0 };
+        }
+
+        const savedY = window.scrollY;
+        render();
+        requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
+      } catch (err) {
+        console.error('loadCategoryQuestionCounts error:', err);
+      }
+    }
     async function syncPlayedQuestionsToCloud() {
       if (!supabaseClient || !state.user) return;
       try {
@@ -4716,7 +4741,7 @@ function renderGameBoardView() {
       }
     });
 
-    state.settings = { ...state.settings, ...state.db.settings };
+   state.settings = { ...state.settings, ...state.db.settings };
     state.siteSettings = { ...DEFAULT_SITE_SETTINGS, ...(state.db.siteSettings || {}) };
     applySiteSettings(state.siteSettings);
     restoreSetupDraft();
@@ -4724,6 +4749,7 @@ function renderGameBoardView() {
     restoreLastView();
     render();
     initGoogleAuth();
+    loadCategoryQuestionCounts();
   </script>
 </body>
 </html>
