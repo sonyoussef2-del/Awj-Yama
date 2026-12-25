@@ -32,7 +32,7 @@
   <!-- Google Fonts: Cairo & Noto Kufi Arabic -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Noto+Kufi+Arabic:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -68,175 +68,48 @@
       font-display: swap;
     }
 
-    /* ===== 1) الثيم الافتراضي: أَوْج (أخضر غابي متناسق) ===== */
+    /* ===== 1) الثيم الافتراضي: أَوْج الكرتوني (ألوان ظِل والبنرات) ===== */
     :root {
-      --rgb-deepbg: 8 30 9;
-      --rgb-pakistan: 16 50 18;
-      --rgb-moss: 27 71 28;
-      --rgb-fern: 46 102 36;
-      --rgb-reseda: 132 179 87;
+      --rgb-deepbg: 16 21 16;
+      --rgb-pakistan: 18 61 44;
+      --rgb-moss: 26 82 59;
+      --rgb-fern: 36 100 71;
+      --rgb-reseda: 216 182 92;
 
-      --bg-deep: #081E09;
-      --bg-mid: #0C290D;
-      --surface-pakistan: #103212;
-      --surface-moss: #1B471C;
-      --accent-fern: #2E6624;
-      --accent-reseda: #84B357;
+      --ink: #0B0F0B;
+      --ivory: #F4E8CF;
+      --gold: #D8B65C;
+      --gold-light: #EED488;
+      --gold-shade: #A8832E;
 
-      --accent-glow-1: rgba(132, 179, 87, 0.12);
-      --accent-glow-2: rgba(46, 102, 36, 0.16);
+      --bg-deep: #101510;
+      --bg-mid: #132119;
+      --surface-pakistan: #123D2C;
+      --surface-moss: #1A523B;
+      --accent-fern: #246447;
+      --accent-reseda: #D8B65C;
 
-      /* متغيرات الكروت والإطارات من نفس لون الثيم */
-      --neo-canvas: #051406;
-      --neo-tone-0-bg: #0E2B10;
-      --neo-tone-1-bg: #153B17;
-      --neo-tone-2-bg: #1F4E20;
-      --neo-tone-3-bg: #275C25;
-      --neo-rim: #5B8C3B;
-      --neo-rim-hover: #84B357;
-      --neo-rim-soft: #355921;
-      --neo-shadow: #244016;
-      --neo-sticker-bg: #183E19;
-      --neo-pill-bg: rgba(132, 179, 87, 0.14);
-      --neo-pill-text: #DCF2C7;
-      --neo-circle-bg: #081C09;
-      --neo-circle-text: #A8D67A;
-    }
+      --accent-glow-1: rgba(216, 182, 92, 0.14);
+      --accent-glow-2: rgba(36, 100, 71, 0.22);
 
-    /* ===== 2) زمردي ليلي ===== */
-    html[data-accent="emerald"] {
-      --rgb-deepbg: 6 30 25;
-      --rgb-pakistan: 11 48 40;
-      --rgb-moss: 17 69 58;
-      --rgb-fern: 22 104 86;
-      --rgb-reseda: 69 209 172;
-
-      --bg-deep: #061E19;
-      --bg-mid: #092A23;
-      --surface-pakistan: #0B3028;
-      --surface-moss: #11453A;
-      --accent-fern: #166856;
-      --accent-reseda: #45D1AC;
-
-      --accent-glow-1: rgba(69, 209, 172, 0.12);
-      --accent-glow-2: rgba(22, 104, 86, 0.16);
-
-      --neo-canvas: #031411;
-      --neo-tone-0-bg: #0A2B24;
-      --neo-tone-1-bg: #0F3C32;
-      --neo-tone-2-bg: #155245;
-      --neo-tone-3-bg: #196152;
-      --neo-rim: #2EA687;
-      --neo-rim-hover: #45D1AC;
-      --neo-rim-soft: #1E6B57;
-      --neo-shadow: #114034;
-      --neo-sticker-bg: #103F35;
-      --neo-pill-bg: rgba(69, 209, 172, 0.14);
-      --neo-pill-text: #C9F7EA;
-      --neo-circle-bg: #051A15;
-      --neo-circle-text: #6BE3C3;
-    }
-
-    /* ===== 3) أزرق أعماق ===== */
-    html[data-accent="ocean"] {
-      --rgb-deepbg: 9 23 43;
-      --rgb-pakistan: 16 38 69;
-      --rgb-moss: 23 56 102;
-      --rgb-fern: 31 84 153;
-      --rgb-reseda: 102 178 255;
-
-      --bg-deep: #09172B;
-      --bg-mid: #0E213D;
-      --surface-pakistan: #102645;
-      --surface-moss: #173866;
-      --accent-fern: #1F5499;
-      --accent-reseda: #66B2FF;
-
-      --accent-glow-1: rgba(102, 178, 255, 0.12);
-      --accent-glow-2: rgba(31, 84, 153, 0.18);
-
-      --neo-canvas: #050E1C;
-      --neo-tone-0-bg: #0E223D;
-      --neo-tone-1-bg: #143057;
-      --neo-tone-2-bg: #1B4275;
-      --neo-tone-3-bg: #204E8A;
-      --neo-rim: #3E84D1;
-      --neo-rim-hover: #66B2FF;
-      --neo-rim-soft: #255187;
-      --neo-shadow: #14335C;
-      --neo-sticker-bg: #133159;
-      --neo-pill-bg: rgba(102, 178, 255, 0.14);
-      --neo-pill-text: #D6EBFF;
-      --neo-circle-bg: #071426;
-      --neo-circle-text: #7EC0FF;
-    }
-
-    /* ===== 4) ذهبي صحراوي ===== */
-    html[data-accent="amber"] {
-      --rgb-deepbg: 30 21 8;
-      --rgb-pakistan: 46 32 11;
-      --rgb-moss: 71 49 16;
-      --rgb-fern: 117 80 23;
-      --rgb-reseda: 242 190 78;
-
-      --bg-deep: #1E1508;
-      --bg-mid: #2A1E0B;
-      --surface-pakistan: #2E200B;
-      --surface-moss: #473110;
-      --accent-fern: #755017;
-      --accent-reseda: #F2BE4E;
-
-      --accent-glow-1: rgba(242, 190, 78, 0.12);
-      --accent-glow-2: rgba(117, 80, 23, 0.16);
-
-      --neo-canvas: #140E05;
-      --neo-tone-0-bg: #291C0A;
-      --neo-tone-1-bg: #3B280D;
-      --neo-tone-2-bg: #543912;
-      --neo-tone-3-bg: #664516;
-      --neo-rim: #BF8B2A;
-      --neo-rim-hover: #F2BE4E;
-      --neo-rim-soft: #755419;
-      --neo-shadow: #47310D;
-      --neo-sticker-bg: #3D2A0E;
-      --neo-pill-bg: rgba(242, 190, 78, 0.14);
-      --neo-pill-text: #FCEAC2;
-      --neo-circle-bg: #1A1206;
-      --neo-circle-text: #F5CA6B;
-    }
-
-    /* ===== 5) قرمزي ملكي (عنابي عميق متدرج بدون وردي باهت) ===== */
-    html[data-accent="crimson"] {
-      --rgb-deepbg: 33 10 16;
-      --rgb-pakistan: 52 17 27;
-      --rgb-moss: 77 25 40;
-      --rgb-fern: 125 36 60;
-      --rgb-reseda: 240 106 138;
-
-      --bg-deep: #210A10;
-      --bg-mid: #2E0F17;
-      --surface-pakistan: #34111B;
-      --surface-moss: #4D1928;
-      --accent-fern: #7D243C;
-      --accent-reseda: #F06A8A;
-
-      --accent-glow-1: rgba(240, 106, 138, 0.12);
-      --accent-glow-2: rgba(125, 36, 60, 0.18);
-
-      --neo-canvas: #16060A;
-      --neo-tone-0-bg: #2E0E17;
-      --neo-tone-1-bg: #421522;
-      --neo-tone-2-bg: #5C1D2F;
-      --neo-tone-3-bg: #6E2238;
-      --neo-rim: #BD3C5D;
-      --neo-rim-hover: #F06A8A;
-      --neo-rim-soft: #75243A;
-      --neo-shadow: #4A1625;
-      --neo-sticker-bg: #421422;
-      --neo-pill-bg: rgba(240, 106, 138, 0.15);
-      --neo-pill-text: #FFD6E0;
-      --neo-circle-bg: #1C080E;
-      --neo-circle-text: #F788A3;
+      /* متغيرات الكروت الكرتونية ثنائية الأبعاد */
+      --neo-canvas: #0D1510;
+      --neo-halftone: rgba(216, 182, 92, 0.085);
+      --neo-tone-0-bg: #123D2C;
+      --neo-tone-1-bg: #174B36;
+      --neo-tone-2-bg: #1F5B42;
+      --neo-tone-3-bg: #246447;
+      --neo-rim: #0B0F0B;
+      --neo-rim-accent: #D8B65C;
+      --neo-rim-hover: #D8B65C;
+      --neo-rim-soft: #2D6B4F;
+      --neo-shadow: #060906;
+      --neo-sticker-bg: #F4E8CF;
+      --neo-sticker-text: #101510;
+      --neo-pill-bg: #101510;
+      --neo-pill-text: #F4E8CF;
+      --neo-circle-bg: #D8B65C;
+      --neo-circle-text: #101510;
     }
 
     html[data-font-size="sm"] { font-size: 14px; }
@@ -263,7 +136,7 @@
       -webkit-user-select: none;
     }
     input, textarea, select, [contenteditable="true"] {
-      caret-color: var(--accent-reseda) !important;
+      caret-color: var(--gold) !important;
       user-select: text !important;
       -webkit-user-select: text !important;
     }
@@ -282,169 +155,246 @@
       outline: none;
     }
     ::selection {
-      background-color: var(--accent-fern);
-      color: #FFFFFF;
+      background-color: var(--gold);
+      color: var(--ink);
     }
     ::-moz-selection {
-      background-color: var(--accent-fern);
-      color: #FFFFFF;
+      background-color: var(--gold);
+      color: var(--ink);
     }
 
     html, body {
       margin: 0;
       padding: 0;
       background-color: var(--neo-canvas);
-      color: #FFFFFF;
-      font-family: 'Bein', 'Cairo', 'Noto Kufi Arabic', sans-serif;
+      color: var(--ivory);
+      font-family: 'Bein', 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
       overflow-x: clip;
       scroll-behavior: auto;
+      -webkit-font-smoothing: antialiased;
     }
     h1, h2, h3, .font-display-yama {
-      font-family: 'Bein Black', 'Bein', 'Noto Kufi Arabic', 'Cairo', sans-serif;
+      font-family: 'Bein Black', 'Cairo', 'Noto Kufi Arabic', sans-serif;
       font-weight: 900;
       letter-spacing: -0.015em;
+      text-shadow: 0 2.5px 0 rgba(11, 15, 11, 0.85);
     }
 
+    /* خلفية نقاط الكوميكس الكلاسيكية (Halftone) + حبيبات طباعة عتيقة */
     .mountain-backdrop {
       background-color: var(--neo-canvas);
       background-image:
-        radial-gradient(circle at 85% 8%, var(--accent-glow-1) 0%, transparent 40%),
-        radial-gradient(circle at 12% 88%, var(--accent-glow-2) 0%, transparent 45%),
-        radial-gradient(color-mix(in srgb, var(--neo-rim) 14%, transparent) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 26px 26px;
+        radial-gradient(circle at 22% 0%, var(--accent-glow-1) 0%, transparent 45%),
+        radial-gradient(circle at 85% 95%, var(--accent-glow-2) 0%, transparent 45%),
+        radial-gradient(var(--neo-halftone) 1.5px, transparent 1.5px);
+      background-size: 100% 100%, 100% 100%, 20px 20px;
+      position: relative;
+    }
+    .mountain-backdrop::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #app {
+      position: relative;
+      z-index: 1;
     }
 
-    /* ===== نظام كروت أَوْج البارزة بإطارات وظلال من نفس الثيم ===== */
+   /* ===== البنر بعرض الشاشة الكامل مع خط ذهبي خفيف أسفله ===== */
+    .awj-banner-wrap {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .awj-hero-banner {
+      position: relative;
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      background-color: #081209;
+      border: 0;
+      border-bottom: 1.5px solid rgba(216, 182, 92, 0.7);
+      box-shadow: 0 2px 10px rgba(216, 182, 92, 0.14);
+    }
+
+    .awj-hero-banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 0;
+      outline: none;
+      transition: transform 0.3s ease;
+    }
+
+    .awj-hero-banner.is-clickable:hover img {
+      transform: scale(1.015);
+    }
+
+    /* ===== نظام البطاقات الكرتونية (حدود حبر + تظليل Cel-Shading + ظل حاد) ===== */
     .card-surface,
     .neo-card {
       background-color: var(--neo-tone-0-bg);
-      border: 2px solid var(--neo-rim);
-      border-radius: 1.55rem;
-      box-shadow: 0 5px 0 var(--neo-shadow), 3px 5px 0 var(--neo-shadow);
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease;
+      color: var(--ivory);
+      border: 3px solid var(--ink);
+      border-radius: 1.65rem;
+      box-shadow:
+        inset 0 4px 0 rgba(244, 232, 207, 0.14),
+        inset 0 -5px 0 rgba(11, 15, 11, 0.32),
+        0 0 0 1.5px color-mix(in srgb, var(--neo-rim-accent) 28%, transparent),
+        5px 6px 0 var(--neo-shadow);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
     }
     .card-surface-hover:hover,
     .neo-card-interactive:hover {
-      transform: translate(-1.5px, -3px);
-      border-color: var(--neo-rim-hover);
-      box-shadow: 0 8px 0 var(--neo-shadow), 5px 8px 0 var(--neo-shadow);
+      transform: translate(-2px, -4px);
+      box-shadow:
+        inset 0 4px 0 rgba(244, 232, 207, 0.22),
+        inset 0 -5px 0 rgba(11, 15, 11, 0.32),
+        0 0 0 2.5px var(--neo-rim-hover),
+        7px 9px 0 var(--neo-shadow);
     }
     .neo-card-interactive:active {
-      transform: translate(1.5px, 2.5px);
-      box-shadow: 0 2px 0 var(--neo-shadow), 1px 2px 0 var(--neo-shadow);
+      transform: translate(2px, 3px);
+      box-shadow:
+        inset 0 2px 0 rgba(244, 232, 207, 0.1),
+        2px 2px 0 var(--neo-shadow);
     }
 
-    /* تنويعات ألوان الكروت المتدرجة بوضوح وتباين مريح */
-    .neo-tone-0 { background-color: var(--neo-tone-0-bg) !important; color: #FFFFFF !important; }
-    .neo-tone-1 { background-color: var(--neo-tone-1-bg) !important; color: #FFFFFF !important; }
-    .neo-tone-2 { background-color: var(--neo-tone-2-bg) !important; color: #FFFFFF !important; }
-    .neo-tone-3 { background-color: var(--neo-tone-3-bg) !important; color: #FFFFFF !important; }
+    /* درجات البطاقات بأسلوب تلوين الكرتون المسطح */
+    .neo-tone-0 { background-color: var(--neo-tone-0-bg) !important; color: var(--ivory) !important; }
+    .neo-tone-1 { background-color: var(--neo-tone-1-bg) !important; color: var(--ivory) !important; }
+    .neo-tone-2 { background-color: var(--neo-tone-2-bg) !important; color: var(--ivory) !important; }
+    .neo-tone-3 { background-color: var(--neo-tone-3-bg) !important; color: var(--ivory) !important; }
+
+    /* بطاقة ذهبية عتيقة (للباقة المميزة ومنصة التتويج) */
+    .neo-card-gold {
+      background-color: #1D4D37 !important;
+      border: 3px solid var(--ink) !important;
+      box-shadow:
+        inset 0 5px 0 rgba(238, 212, 136, 0.35),
+        inset 0 -6px 0 rgba(11, 15, 11, 0.35),
+        0 0 0 3px var(--gold),
+        6px 8px 0 var(--neo-shadow) !important;
+    }
 
     .neo-subtext {
-      color: rgba(255, 255, 255, 0.8) !important;
+      color: rgba(244, 232, 207, 0.82) !important;
     }
 
-    /* الشارات الدائرية المؤطّرة بلون الثيم */
+    /* الشارات الكرتونية المؤطّرة بالحبر */
     .neo-pill {
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
       padding: 0.28rem 0.8rem;
       border-radius: 9999px;
-      border: 1.5px solid var(--neo-rim);
+      border: 2px solid var(--ink);
       background-color: var(--neo-pill-bg);
       color: var(--neo-pill-text);
+      box-shadow: 2px 2px 0 var(--ink);
       font-size: 0.72rem;
       font-weight: 800;
       line-height: 1.25;
       white-space: nowrap;
+      text-shadow: none !important;
+    }
+    .neo-pill-gold {
+      background-color: var(--gold) !important;
+      color: var(--ink) !important;
+      border-color: var(--ink) !important;
+      box-shadow: inset 0 2px 0 var(--gold-light), 2px 3px 0 var(--ink) !important;
     }
 
-    /* زر السهم الدائري البارز في زاوية البطاقة */
+    /* زر الدائرة الذهبي الكرتوني (+ / ‹) */
     .neo-circle-btn {
-      width: 2.65rem;
-      height: 2.65rem;
+      width: 2.75rem;
+      height: 2.75rem;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       background-color: var(--neo-circle-bg);
-      color: var(--neo-circle-text);
-      border: 2px solid var(--neo-rim);
-      box-shadow: 0 3px 0 var(--neo-shadow);
-      font-size: 1.15rem;
+      color: var(--neo-circle-text) !important;
+      border: 2.5px solid var(--ink);
+      box-shadow: inset 0 2.5px 0 rgba(255, 255, 255, 0.38), 3px 3px 0 var(--ink);
+      font-size: 1.2rem;
       font-weight: 900;
-      transition: transform 0.14s ease, background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      text-shadow: none !important;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.14s ease, box-shadow 0.14s ease;
       flex-shrink: 0;
     }
     .group:hover .neo-circle-btn,
     .neo-circle-btn:hover {
-      transform: scale(1.08);
-      background-color: var(--accent-fern);
-      color: #FFFFFF;
-      border-color: var(--neo-rim-hover);
+      transform: scale(1.12) rotate(-6deg);
+      background-color: var(--ivory);
+      color: var(--ink) !important;
+      box-shadow: inset 0 2.5px 0 #FFFFFF, 4px 5px 0 var(--ink);
     }
 
-    /* مربع الأيقونة بطابع الثيم (بدل المربع الأبيض) */
+    /* ملصق الأيقونة الكرتوني العاجي البارز (يشبه قفازات وعيون ظِل) */
     .neo-sticker {
-      width: 3.4rem;
-      height: 3.4rem;
-      border-radius: 1.1rem;
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 1.15rem;
       background-color: var(--neo-sticker-bg);
-      color: #FFFFFF;
-      border: 2px solid var(--neo-rim);
-      box-shadow: 2px 3px 0 var(--neo-shadow);
+      color: var(--neo-sticker-text);
+      border: 3px solid var(--ink);
+      box-shadow: inset 0 3px 0 #FFFDF7, inset 0 -4px 0 #D8C7A4, 3px 4px 0 var(--ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.7rem;
+      font-size: 1.75rem;
       flex-shrink: 0;
-      transform: rotate(-3deg);
-      transition: transform 0.18s ease, border-color 0.18s ease;
+      transform: rotate(-4deg);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.16s ease;
     }
     .group:hover .neo-sticker,
     .neo-card-interactive:hover .neo-sticker {
-      transform: rotate(2deg) scale(1.06);
-      border-color: var(--neo-rim-hover);
+      transform: rotate(5deg) scale(1.1);
+      background-color: var(--gold);
+      box-shadow: inset 0 3px 0 var(--gold-light), inset 0 -4px 0 var(--gold-shade), 4px 5px 0 var(--ink);
     }
 
-    /* الأزرار البارزة التفاعلية */
+    /* الأزرار الكرتونية التفاعلية */
     .neo-btn {
-      border: 2px solid var(--neo-rim) !important;
-      border-radius: 1rem;
-      box-shadow: 0 4px 0 var(--neo-shadow), 2px 4px 0 var(--neo-shadow);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+      border: 3px solid var(--ink) !important;
+      border-radius: 1.1rem;
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.2), inset 0 -4px 0 rgba(0, 0, 0, 0.24), 4px 5px 0 var(--ink);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background-color 0.14s ease;
     }
     .neo-btn:hover:not(:disabled) {
-      transform: translate(-1px, -2px);
-      border-color: var(--neo-rim-hover) !important;
-      box-shadow: 0 6px 0 var(--neo-shadow), 3px 6px 0 var(--neo-shadow);
+      transform: translate(-1.5px, -3px);
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.28), inset 0 -4px 0 rgba(0, 0, 0, 0.24), 6px 8px 0 var(--ink);
     }
     .neo-btn:active:not(:disabled) {
-      transform: translate(1px, 2px);
-      box-shadow: 0 1px 0 var(--neo-shadow);
+      transform: translate(2px, 3px);
+      box-shadow: 1px 1px 0 var(--ink);
     }
     .neo-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
-      box-shadow: 0 2px 0 var(--neo-shadow);
+      box-shadow: 2px 2px 0 var(--ink);
       transform: none;
     }
 
     .neo-btn-sm {
-      border: 1.75px solid var(--neo-rim);
-      border-radius: 0.85rem;
-      box-shadow: 0 3px 0 var(--neo-shadow);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.14s ease, border-color 0.14s ease;
+      border: 2.5px solid var(--ink);
+      border-radius: 0.95rem;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.16), 3px 3px 0 var(--ink);
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.13s ease, background-color 0.14s ease;
     }
     .neo-btn-sm:hover:not(:disabled) {
-      transform: translateY(-1px);
-      border-color: var(--neo-rim-hover);
-      box-shadow: 0 4px 0 var(--neo-shadow);
+      transform: translate(-1px, -2px);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.24), 4px 5px 0 var(--ink);
     }
     .neo-btn-sm:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--neo-shadow);
+      transform: translate(1.5px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
     }
     .neo-btn-sm:disabled {
       opacity: 0.45;
@@ -452,143 +402,214 @@
       box-shadow: none;
     }
 
-    /* حقول الإدخال المؤطّرة */
+    /* زر ذهبي عتيق مطابق تماماً لزر "العب الآن" في البنر */
+    .btn-cartoon-gold {
+      background-color: var(--gold) !important;
+      color: var(--ink) !important;
+      border: 3px solid var(--ink) !important;
+      text-shadow: none !important;
+      box-shadow: inset 0 3px 0 var(--gold-light), inset 0 -4px 0 var(--gold-shade), 4px 5px 0 var(--ink) !important;
+    }
+    .btn-cartoon-gold * {
+      color: var(--ink) !important;
+      text-shadow: none !important;
+    }
+    .btn-cartoon-gold:hover:not(:disabled) {
+      background-color: var(--gold-light) !important;
+      transform: translate(-1.5px, -3px);
+      box-shadow: inset 0 3px 0 #FFF3C4, inset 0 -4px 0 var(--gold-shade), 6px 8px 0 var(--ink) !important;
+    }
+    .btn-cartoon-gold:active:not(:disabled) {
+      transform: translate(2px, 3px);
+      box-shadow: 1px 1px 0 var(--ink) !important;
+    }
+
+    /* حقول الإدخال الكرتونية */
     .neo-input {
       background-color: var(--bg-deep) !important;
-      border: 2px solid var(--neo-rim-soft) !important;
+      color: var(--ivory) !important;
+      border: 2.5px solid var(--ink) !important;
       border-radius: 1.1rem !important;
-      box-shadow: 0 3px 0 var(--neo-shadow);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 0 1.5px var(--neo-rim-soft), 3px 4px 0 var(--ink);
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
     }
     .neo-input:focus {
-      border-color: var(--neo-rim-hover) !important;
-      box-shadow: 0 4px 0 var(--neo-shadow);
+      box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.25), 0 0 0 2.5px var(--gold), 4px 5px 0 var(--ink);
       outline: none;
     }
 
-    /* الفئة المختارة */
+    /* الفئة المختارة (بإطار ذهبي كرتوني واضح) */
     .category-selected {
       background-color: var(--accent-fern) !important;
-      border: 2.5px solid var(--neo-rim-hover) !important;
-      box-shadow: 0 7px 0 var(--neo-shadow), 4px 7px 0 var(--neo-shadow) !important;
-      transform: translate(-1.5px, -3px);
+      border: 3px solid var(--ink) !important;
+      box-shadow:
+        inset 0 4px 0 rgba(238, 212, 136, 0.35),
+        inset 0 -5px 0 rgba(11, 15, 11, 0.35),
+        0 0 0 3px var(--gold),
+        6px 8px 0 var(--ink) !important;
+      transform: translate(-2px, -3px);
     }
 
-    /* بلاطات النقاط (200 / 400 / 600) */
+    /* بلاطات النقاط (200 أخضر غابي / 400 زمردي / 600 ذهبي عتيق) */
     .tile-btn {
       background-color: var(--surface-moss);
-      border: 2px solid var(--neo-rim);
-      border-radius: 1rem;
-      box-shadow: 0 4px 0 var(--neo-shadow);
-      transition: transform 0.13s ease, box-shadow 0.13s ease, background-color 0.14s ease, border-color 0.14s ease;
+      border: 3px solid var(--ink);
+      border-radius: 1.05rem;
+      box-shadow: inset 0 3px 0 rgba(244, 232, 207, 0.18), inset 0 -4px 0 rgba(11, 15, 11, 0.3), 3px 4px 0 var(--ink);
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+    .tile-btn.tile-medium:not(:disabled) {
+      background-color: var(--accent-fern);
+    }
+    .tile-btn.tile-hard:not(:disabled) {
+      background-color: var(--gold);
+      box-shadow: inset 0 3px 0 var(--gold-light), inset 0 -4px 0 var(--gold-shade), 3px 4px 0 var(--ink);
+    }
+    .tile-btn.tile-hard:not(:disabled) * {
+      color: var(--ink) !important;
+      text-shadow: none !important;
     }
     .tile-btn:hover:not(:disabled) {
-      transform: translateY(-2px);
-      background-color: var(--accent-fern);
-      border-color: var(--neo-rim-hover);
-      box-shadow: 0 6px 0 var(--neo-shadow);
+      transform: translate(-1.5px, -3px);
+      background-color: var(--gold);
+      box-shadow: inset 0 3px 0 var(--gold-light), inset 0 -4px 0 var(--gold-shade), 5px 6px 0 var(--ink);
+    }
+    .tile-btn:hover:not(:disabled) * {
+      color: var(--ink) !important;
+      text-shadow: none !important;
     }
     .tile-btn:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--neo-shadow);
+      transform: translate(1.5px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
     }
     .tile-btn:disabled {
-      background-color: color-mix(in srgb, var(--bg-deep) 75%, transparent);
-      border-color: color-mix(in srgb, var(--neo-rim-soft) 45%, transparent);
+      background-color: #0E1711;
+      border-color: rgba(11, 15, 11, 0.6);
       opacity: 0.42;
       cursor: not-allowed;
       transform: none;
       box-shadow: none;
     }
 
-    /* الهيدر والفوتر */
+    /* الهيدر والفوتر بحدود حبر صريحة */
     .neo-header {
-      background-color: color-mix(in srgb, var(--neo-canvas) 94%, transparent);
-      border-bottom: 2px solid var(--neo-rim-soft);
-      backdrop-filter: blur(10px);
+      background-color: #0E1710;
+      border-bottom: 3.5px solid var(--ink);
+      box-shadow: 0 3px 0 rgba(216, 182, 92, 0.25);
+    }
+    .neo-nav-shell {
+      background-color: #123D2C;
+      border: 2.5px solid var(--ink);
+      box-shadow: inset 0 2px 0 rgba(244, 232, 207, 0.12), 3px 3px 0 var(--ink);
     }
     .neo-footer {
-      background-color: var(--bg-deep);
-      border-top: 2px solid var(--neo-rim-soft);
+      background-color: #101510;
+      border-top: 4px solid var(--ink);
+      box-shadow: 0 -3px 0 var(--gold);
     }
 
-    /* ===== الوضع الفاتح (إطارات وظلال ملونة حسب كل ثيم بدون أسود قاسٍ) ===== */
+    /* ===== الوضع الفاتح: ورق كوميكس عتيق (Warm Ivory Vintage Paper) ===== */
     html[data-theme="light"] {
-      --neo-canvas: color-mix(in srgb, var(--accent-reseda) 10%, #F7F9F6);
-      --neo-rim: var(--accent-fern);
-      --neo-rim-hover: var(--bg-deep);
-      --neo-rim-soft: color-mix(in srgb, var(--accent-fern) 42%, #FFFFFF);
-      --neo-shadow: color-mix(in srgb, var(--accent-fern) 30%, #FFFFFF);
-      --neo-sticker-bg: color-mix(in srgb, var(--accent-reseda) 22%, #FFFFFF);
-      --neo-pill-bg: color-mix(in srgb, var(--accent-reseda) 18%, #FFFFFF);
-      --neo-pill-text: var(--bg-deep);
-      --neo-circle-bg: var(--accent-fern);
-      --neo-circle-text: #FFFFFF;
+      --neo-canvas: #F4E8CF;
+      --neo-halftone: rgba(18, 61, 44, 0.085);
+      --neo-tone-0-bg: #FFF9EC;
+      --neo-tone-1-bg: #F6EFE0;
+      --neo-tone-2-bg: #EAE1CA;
+      --neo-tone-3-bg: #F5E6BE;
+      --neo-rim: #101510;
+      --neo-rim-hover: #123D2C;
+      --neo-rim-soft: #101510;
+      --neo-shadow: #101510;
+      --neo-sticker-bg: #D8B65C;
+      --neo-sticker-text: #101510;
+      --neo-pill-bg: #F4E8CF;
+      --neo-pill-text: #101510;
+      --neo-circle-bg: #123D2C;
+      --neo-circle-text: #F4E8CF;
     }
     html[data-theme="light"],
     html[data-theme="light"] body {
       background-color: var(--neo-canvas) !important;
-      color: var(--bg-deep) !important;
+      color: var(--ink) !important;
+    }
+    html[data-theme="light"] h1,
+    html[data-theme="light"] h2,
+    html[data-theme="light"] h3,
+    html[data-theme="light"] .font-display-yama {
+      text-shadow: none !important;
     }
     html[data-theme="light"] .mountain-backdrop {
       background-color: var(--neo-canvas) !important;
       background-image:
-        radial-gradient(circle at 85% 8%, color-mix(in srgb, var(--accent-reseda) 16%, transparent) 0%, transparent 40%),
-        radial-gradient(circle at 12% 88%, color-mix(in srgb, var(--accent-fern) 10%, transparent) 0%, transparent 45%),
-        radial-gradient(color-mix(in srgb, var(--accent-fern) 10%, transparent) 1px, transparent 1px) !important;
-      background-size: 100% 100%, 100% 100%, 26px 26px !important;
+        radial-gradient(circle at 22% 0%, rgba(216, 182, 92, 0.25) 0%, transparent 45%),
+        radial-gradient(var(--neo-halftone) 1.5px, transparent 1.5px) !important;
+      background-size: 100% 100%, 20px 20px !important;
     }
     html[data-theme="light"] header,
     html[data-theme="light"] footer {
-      background-color: rgba(255, 255, 255, 0.95) !important;
-      border-color: var(--neo-rim-soft) !important;
+      background-color: #FFF9EC !important;
+      border-color: var(--ink) !important;
+    }
+    html[data-theme="light"] .neo-nav-shell {
+      background-color: #F4E8CF !important;
+      border-color: var(--ink) !important;
     }
     html[data-theme="light"] .card-surface,
     html[data-theme="light"] .neo-card {
-      background-color: #FFFFFF !important;
-      border-color: var(--neo-rim) !important;
-      box-shadow: 0 5px 0 var(--neo-shadow), 3px 5px 0 var(--neo-shadow) !important;
+      background-color: #FFF9EC !important;
+      border: 3px solid var(--ink) !important;
+      box-shadow: inset 0 4px 0 #FFFFFF, inset 0 -5px 0 rgba(216, 182, 92, 0.28), 5px 6px 0 var(--ink) !important;
     }
     html[data-theme="light"] .card-surface-hover:hover,
     html[data-theme="light"] .neo-card-interactive:hover {
-      box-shadow: 0 8px 0 var(--neo-shadow), 5px 8px 0 var(--neo-shadow) !important;
+      box-shadow: inset 0 4px 0 #FFFFFF, inset 0 -5px 0 rgba(216, 182, 92, 0.35), 7px 9px 0 var(--ink) !important;
     }
-    html[data-theme="light"] .neo-tone-0 { background-color: #FFFFFF !important; color: var(--bg-deep) !important; }
-    html[data-theme="light"] .neo-tone-1 { background-color: color-mix(in srgb, var(--accent-reseda) 14%, #FFFFFF) !important; color: var(--bg-deep) !important; }
-    html[data-theme="light"] .neo-tone-2 { background-color: color-mix(in srgb, var(--accent-fern) 12%, #FFFFFF) !important; color: var(--bg-deep) !important; }
-    html[data-theme="light"] .neo-tone-3 { background-color: color-mix(in srgb, var(--accent-reseda) 22%, #FFFFFF) !important; color: var(--bg-deep) !important; }
+    html[data-theme="light"] .neo-card-gold {
+      background-color: #FDF1CF !important;
+      box-shadow: inset 0 4px 0 #FFFDF5, inset 0 -5px 0 rgba(168, 131, 46, 0.32), 6px 8px 0 var(--ink) !important;
+    }
+    html[data-theme="light"] .neo-tone-0 { background-color: #FFF9EC !important; color: var(--ink) !important; }
+    html[data-theme="light"] .neo-tone-1 { background-color: #F8EFDA !important; color: var(--ink) !important; }
+    html[data-theme="light"] .neo-tone-2 { background-color: #EFE5CB !important; color: var(--ink) !important; }
+    html[data-theme="light"] .neo-tone-3 { background-color: #F5E6BE !important; color: var(--ink) !important; }
     html[data-theme="light"] .neo-subtext {
-      color: color-mix(in srgb, var(--bg-deep) 74%, #555555) !important;
+      color: #2E3B32 !important;
     }
     html[data-theme="light"] .neo-tone-0 *,
     html[data-theme="light"] .neo-tone-1 *,
     html[data-theme="light"] .neo-tone-2 *,
     html[data-theme="light"] .neo-tone-3 * {
-      color: var(--bg-deep);
+      color: var(--ink);
     }
     html[data-theme="light"] .neo-circle-btn {
-      background-color: var(--accent-fern) !important;
-      color: #FFFFFF !important;
-      border-color: var(--bg-deep) !important;
+      background-color: #123D2C !important;
+      color: #F4E8CF !important;
+      border-color: var(--ink) !important;
+    }
+    html[data-theme="light"] .group:hover .neo-circle-btn,
+    html[data-theme="light"] .neo-circle-btn:hover {
+      background-color: var(--gold) !important;
+      color: var(--ink) !important;
     }
     html[data-theme="light"] .neo-sticker {
-      background-color: var(--neo-sticker-bg) !important;
-      border-color: var(--neo-rim) !important;
-      box-shadow: 2px 3px 0 var(--neo-shadow) !important;
+      background-color: var(--gold) !important;
+      border-color: var(--ink) !important;
+      box-shadow: inset 0 3px 0 var(--gold-light), inset 0 -4px 0 var(--gold-shade), 3px 4px 0 var(--ink) !important;
     }
     html[data-theme="light"] .neo-pill {
-      border-color: var(--neo-rim) !important;
-      background-color: var(--neo-pill-bg) !important;
-      color: var(--bg-deep) !important;
+      border-color: var(--ink) !important;
+      background-color: #F4E8CF !important;
+      color: var(--ink) !important;
     }
     html[data-theme="light"] .bg-deepbg,
     html[data-theme="light"] .bg-deepbg\/90,
+    html[data-theme="light"] .bg-deepbg\/85,
     html[data-theme="light"] .bg-deepbg\/80,
     html[data-theme="light"] .bg-deepbg\/75,
     html[data-theme="light"] .bg-deepbg\/70,
     html[data-theme="light"] .bg-deepbg\/60,
     html[data-theme="light"] .bg-deepbg\/50 {
-      background-color: color-mix(in srgb, var(--accent-reseda) 14%, #FFFFFF) !important;
+      background-color: #EFE5CB !important;
     }
     html[data-theme="light"] .bg-pakistan,
     html[data-theme="light"] .bg-pakistan\/90,
@@ -599,26 +620,27 @@
     html[data-theme="light"] .bg-pakistan\/50,
     html[data-theme="light"] .bg-pakistan\/40,
     html[data-theme="light"] .bg-pakistan\/35 {
-      background-color: color-mix(in srgb, var(--accent-reseda) 10%, #FFFFFF) !important;
+      background-color: #F4E8CF !important;
     }
-    html[data-theme="light"] .text-white { color: var(--bg-deep) !important; }
+    html[data-theme="light"] .text-white { color: var(--ink) !important; }
     html[data-theme="light"] .text-white\/90,
     html[data-theme="light"] .text-white\/85,
-    html[data-theme="light"] .text-white\/80 { color: #1F2937 !important; }
+    html[data-theme="light"] .text-white\/80 { color: #1F2922 !important; }
     html[data-theme="light"] .text-white\/75,
     html[data-theme="light"] .text-white\/70,
     html[data-theme="light"] .text-white\/65,
-    html[data-theme="light"] .text-white\/60 { color: #4B5563 !important; }
+    html[data-theme="light"] .text-white\/60 { color: #435247 !important; }
     html[data-theme="light"] .text-white\/45,
-    html[data-theme="light"] .text-white\/40 { color: #6B7280 !important; }
-    html[data-theme="light"] .text-reseda { color: var(--accent-fern) !important; }
+    html[data-theme="light"] .text-white\/40 { color: #6B786F !important; }
+    html[data-theme="light"] .text-reseda { color: #123D2C !important; }
     html[data-theme="light"] input,
     html[data-theme="light"] textarea,
     html[data-theme="light"] select,
     html[data-theme="light"] .neo-input {
       background-color: #FFFFFF !important;
-      color: var(--bg-deep) !important;
-      border-color: var(--neo-rim) !important;
+      color: var(--ink) !important;
+      border-color: var(--ink) !important;
+      box-shadow: 3px 4px 0 var(--ink) !important;
     }
     html[data-theme="light"] input::placeholder,
     html[data-theme="light"] textarea::placeholder { color: #6B7280 !important; }
@@ -634,76 +656,71 @@
     html[data-theme="light"] .bg-moss\/60 *,
     html[data-theme="light"] .category-selected,
     html[data-theme="light"] .category-selected *,
-    html[data-theme="light"] .tile-btn:not(:disabled),
-    html[data-theme="light"] .tile-btn:not(:disabled) * {
-      color: #FFFFFF !important;
+    html[data-theme="light"] .tile-btn:not(:disabled):not(.tile-hard),
+    html[data-theme="light"] .tile-btn:not(:disabled):not(.tile-hard) * {
+      color: #F4E8CF !important;
     }
-    html[data-theme="light"] .bg-fern { background-color: var(--accent-fern) !important; }
+    html[data-theme="light"] .bg-fern { background-color: #123D2C !important; }
     html[data-theme="light"] .bg-moss,
     html[data-theme="light"] .bg-moss\/90,
     html[data-theme="light"] .bg-moss\/75,
-    html[data-theme="light"] .bg-moss\/60 { background-color: var(--surface-moss) !important; }
+    html[data-theme="light"] .bg-moss\/60 { background-color: #1F5B42 !important; }
     html[data-theme="light"] .tile-btn:disabled,
     html[data-theme="light"] .tile-btn:disabled * {
-      background: #E5E7EB !important;
-      color: #6B7280 !important;
-      border-color: #9CA3AF !important;
+      background: #E2DAC4 !important;
+      color: #7A7362 !important;
+      border-color: #A89F8A !important;
     }
-    html[data-theme="light"] .hover\:text-white:hover { color: var(--bg-deep) !important; }
+    html[data-theme="light"] .hover\:text-white:hover { color: var(--ink) !important; }
     html[data-theme="light"] .hover\:bg-pakistan:hover {
-      background-color: color-mix(in srgb, var(--accent-reseda) 22%, #FFFFFF) !important;
-      color: var(--bg-deep) !important;
+      background-color: #E8D9B5 !important;
+      color: var(--ink) !important;
     }
-    html[data-theme="light"] .hover\:bg-pakistan:hover * { color: var(--bg-deep) !important; }
+    html[data-theme="light"] .hover\:bg-pakistan:hover * { color: var(--ink) !important; }
     html[data-theme="light"] .hover\:bg-moss:hover,
     html[data-theme="light"] .bg-moss:hover {
-      background-color: var(--surface-moss) !important;
-      color: #FFFFFF !important;
+      background-color: #1F5B42 !important;
+      color: #F4E8CF !important;
     }
     html[data-theme="light"] .hover\:bg-moss:hover *,
-    html[data-theme="light"] .bg-moss:hover * { color: #FFFFFF !important; }
+    html[data-theme="light"] .bg-moss:hover * { color: #F4E8CF !important; }
     html[data-theme="light"] .hover\:bg-fern:hover,
     html[data-theme="light"] .bg-fern:hover {
-      background-color: var(--accent-fern) !important;
-      color: #FFFFFF !important;
+      background-color: #123D2C !important;
+      color: #F4E8CF !important;
     }
     html[data-theme="light"] .hover\:bg-fern:hover *,
-    html[data-theme="light"] .bg-fern:hover * { color: #FFFFFF !important; }
+    html[data-theme="light"] .bg-fern:hover * { color: #F4E8CF !important; }
     html[data-theme="light"] .hover\:bg-reseda:hover {
-      background-color: var(--accent-reseda) !important;
-      color: #FFFFFF !important;
+      background-color: var(--gold) !important;
+      color: var(--ink) !important;
     }
-    html[data-theme="light"] .hover\:bg-reseda:hover * { color: #FFFFFF !important; }
+    html[data-theme="light"] .hover\:bg-reseda:hover * { color: var(--ink) !important; }
     html[data-theme="light"] .hover\:bg-red-950:hover,
     html[data-theme="light"] .hover\:bg-red-900:hover,
     html[data-theme="light"] .hover\:bg-red-800:hover { color: #FFFFFF !important; }
 
     @keyframes pulseWarning {
-      0%, 100% { transform: scale(1); box-shadow: 0 4px 0 #ef4444; }
-      50% { transform: scale(1.04); box-shadow: 0 6px 0 #ef4444, 0 0 0 8px rgba(239, 68, 68, 0.25); }
+      0%, 100% { transform: scale(1) rotate(0deg); box-shadow: 3px 4px 0 #ef4444; }
+      50% { transform: scale(1.06) rotate(-1.5deg); box-shadow: 5px 6px 0 #ef4444; }
     }
     .timer-urgent {
-      animation: pulseWarning 0.9s infinite;
+      animation: pulseWarning 0.8s infinite;
       border-color: #ef4444 !important;
       color: #fca5a5 !important;
     }
 
     /* ===== شريط التمرير والقوائم ===== */
-    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
     ::-webkit-scrollbar-track { background: var(--neo-canvas); }
-    ::-webkit-scrollbar-thumb { background: var(--neo-rim-soft); border-radius: 9999px; border: 2px solid var(--neo-canvas); }
-    ::-webkit-scrollbar-thumb:hover { background: var(--neo-rim); }
-    html[data-theme="light"] ::-webkit-scrollbar-track { background: color-mix(in srgb, var(--accent-reseda) 14%, #FFFFFF); }
-    html[data-theme="light"] ::-webkit-scrollbar-thumb { background: var(--accent-fern); border-color: #FFFFFF; }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 9999px; border: 2px solid var(--ink); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold-light); }
     html {
-      scrollbar-color: var(--neo-rim-soft) var(--neo-canvas);
+      scrollbar-color: var(--gold) var(--neo-canvas);
       scrollbar-width: thin;
     }
-    html[data-theme="light"] {
-      scrollbar-color: var(--accent-fern) #F3F4F6;
-    }
     input[type="checkbox"] {
-      accent-color: var(--accent-fern);
+      accent-color: var(--gold);
     }
     select { color-scheme: dark; }
     html[data-theme="light"] select { color-scheme: light; }
@@ -712,10 +729,8 @@
 <body class="mountain-backdrop min-h-screen text-white">
   <div id="app" class="min-h-screen flex flex-col"></div>
 
-  <!-- 1) ربط ملف بنك الأسئلة الأساسي -->
-  <script src="./questions.js"></script>
-  <!-- 2) ربط ملف فئات المسلسلات الجديدة -->
-  <script src="./series-questions.js"></script>
+<!-- ربط بيانات الفئات الآمنة فقط بدون أي أسئلة -->
+  <script src="./categories-meta.js"></script>
 
   <!-- 3) محرك اللعبة الرئيسي -->
   <script>
@@ -753,24 +768,29 @@
       }
     }
 
-    function renderPageHeroBanner(desktopSrc, mobileSrc, altText, targetSectionId) {
+    function renderPageHeroBanner(desktopSrc, mobileSrc, altText, targetSectionId, customOnClick = '') {
       const safeDesktop = desktopSrc || mobileSrc || '';
       const safeMobile = mobileSrc || desktopSrc || '';
       if (!safeDesktop && !safeMobile) return '';
-      const clickAction = targetSectionId ? `scrollToSectionById('${targetSectionId}')` : '';
+      const clickAction = customOnClick || (targetSectionId ? `scrollToSectionById('${targetSectionId}')` : '');
       return `
-        <div ${clickAction ? `onclick="${clickAction}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${clickAction};}"` : ''} aria-label="${escapeHtml(altText)}" class="awj-hero-banner group relative block w-full ${clickAction ? 'cursor-pointer' : ''} overflow-hidden bg-[#081209] border-0">
-          <picture>
-            <source media="(min-width: 640px)" srcset="${safeDesktop}" />
-            <img
-              src="${safeMobile}"
-              alt="${escapeHtml(altText)}"
-              loading="eager"
-              decoding="async"
-              class="block w-full h-auto border-0 outline-none transition-transform duration-300 ${clickAction ? 'sm:group-hover:scale-[1.015]' : ''}"
-              onerror="handleBannerImgError(this, '${safeDesktop}', '${safeMobile}')"
-            />
-          </picture>
+        <div class="awj-banner-wrap">
+          <div
+            ${clickAction ? `onclick="${clickAction}" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${clickAction};}"` : ''}
+            aria-label="${escapeHtml(altText)}"
+            class="awj-hero-banner ${clickAction ? 'is-clickable cursor-pointer' : ''}"
+          >
+            <picture>
+              <source media="(min-width: 640px)" srcset="${safeDesktop}" />
+              <img
+                src="${safeMobile}"
+                alt="${escapeHtml(altText)}"
+                loading="eager"
+                decoding="async"
+                onerror="handleBannerImgError(this, '${safeDesktop}', '${safeMobile}')"
+              />
+            </picture>
+          </div>
         </div>
       `;
     }
@@ -804,13 +824,6 @@
       tvMode: false,
       autoWikiImages: true,
     };
-  const SITE_ACCENT_OPTIONS = [
-      { id: 'yama', name: 'أَوْج (الافتراضي)', swatch: '#5B8C3B' },
-      { id: 'emerald', name: 'زمردي ليلي', swatch: '#2EA687' },
-      { id: 'ocean', name: 'أزرق أعماق', swatch: '#3E84D1' },
-      { id: 'amber', name: 'ذهبي صحراوي', swatch: '#BF8B2A' },
-      { id: 'crimson', name: 'قرمزي ملكي', swatch: '#BD3C5D' },
-    ];
   
     const TEAM_EMOJIS = ['🦁', '🐺', '🦅', '🐉', '🐯', '🦈', '🐻', '🦊', '🐼', '🦉', '🔥', '⚡', '👑', '🦂', '🐬', '⛰️', '🌙', '☀️'];
 
@@ -1337,7 +1350,7 @@
       const cfg = { ...DEFAULT_SITE_SETTINGS, ...(siteSettings || {}) };
       const htmlEl = document.documentElement;
       htmlEl.setAttribute('data-theme', cfg.theme === 'light' ? 'light' : 'dark');
-      htmlEl.setAttribute('data-accent', cfg.accent || 'yama');
+      htmlEl.removeAttribute('data-accent');
       htmlEl.setAttribute('data-font-size', cfg.fontSize || 'md');
       htmlEl.setAttribute('data-reduce-motion', cfg.reduceMotion ? 'true' : 'false');
       htmlEl.setAttribute('data-tv-mode', cfg.tvMode ? 'true' : 'false');
@@ -2543,28 +2556,31 @@
     async function startNewGame() {
       if (state.startingGame) return;
       saveSetupDraft();
-      if (supabaseClient) {
-        if (!state.user) {
-          openConfirm(
-            'تسجيل الدخول مطلوب لبدء النزال',
-            'سجّل دخولك بحساب Google أو بالبريد الإلكتروني للحصول على جولة مجانية ترحيبية وحفظ رصيد باقاتك وسجل نزالاتك (مسودة نزالك محفوظة تلقائياً).',
-            'تسجيل الدخول الآن',
-            () => { closeConfirm(); openAuthModal(); },
-            'لاحقاً'
-          );
-          return;
-        }
-        if ((state.gamesBalance ?? 0) <= 0) {
-          openConfirm(
-            'نفد رصيد جولاتك 🎟️',
-            'ليس لديك جولات متبقية في رصيدك حالياً. انتقل إلى صفحة الباقات وأدخل كود شحن لإضافة جولات جديدة فوراً (اختياراتك محفوظة ولن تضيع).',
-            'الانتقال لشحن كود',
-            () => { closeConfirm(); navigateTo('packages'); },
-            'إلغاء'
-          );
-          return;
-        }
+      if (!supabaseClient) {
+        showToast('إعدادات Supabase مطلوبة لتشغيل النزال.', 'error');
+        return;
       }
+      if (!state.user) {
+        openConfirm(
+          'تسجيل الدخول مطلوب لبدء النزال',
+          'سجّل دخولك بحساب Google أو بالبريد الإلكتروني للحصول على جولة مجانية ترحيبية وحفظ رصيد باقاتك وسجل نزالاتك (مسودة نزالك محفوظة تلقائياً).',
+          'تسجيل الدخول الآن',
+          () => { closeConfirm(); openAuthModal(); },
+          'لاحقاً'
+        );
+        return;
+      }
+      if ((state.gamesBalance ?? 0) <= 0) {
+        openConfirm(
+          'نفد رصيد جولاتك 🎟️',
+          'ليس لديك جولات متبقية في رصيدك حالياً. انتقل إلى صفحة الباقات وأدخل كود شحن لإضافة جولات جديدة فوراً (اختياراتك محفوظة ولن تضيع).',
+          'الانتقال لشحن كود',
+          () => { closeConfirm(); navigateTo('packages'); },
+          'إلغاء'
+        );
+        return;
+      }
+
       const selectedCount = state.selectedCategorySlugs.length;
       if (selectedCount < MIN_CATEGORIES_COUNT || selectedCount > MAX_CATEGORIES_COUNT) {
         showToast(`اختر من ${MIN_CATEGORIES_COUNT} إلى ${MAX_CATEGORIES_COUNT} فئات قبل بدء النزال.`, 'error');
@@ -2583,75 +2599,67 @@
       }
 
       const isFreeTrialGame = isCurrentGameFreeTrial();
+      state.startingGame = true;
+      render();
 
-      if (supabaseClient && state.user) {
-        state.startingGame = true;
-        render();
-        try {
-          const { data: creditRes, error: creditErr } = await supabaseClient.rpc('consume_game_credit');
-          if (creditErr) { showToast('تعذر التحقق من رصيدك في الخادم. تأكد من تنفيذ كود SQL في Supabase.', 'error'); return; }
-          if (!creditRes || !creditRes.success) {
-            state.gamesBalance = Number(creditRes?.remaining_balance ?? 0);
-            showToast(creditRes?.message || 'رصيدك غير كافٍ، فعّل كود باقة أولاً.', 'error');
-            navigateTo('packages');
-            return;
-          }
-          state.gamesBalance = Number(creditRes.remaining_balance ?? 0);
-        } finally {
-          state.startingGame = false;
+      let gameData = null;
+      try {
+        const { data, error } = await supabaseClient.rpc('start_secure_game', {
+          p_category_slugs: selectedCats.map((c) => c.slug),
+          p_is_free_trial: isFreeTrialGame,
+        });
+        if (error) {
+          console.error('start_secure_game error:', error);
+          showToast('تعذر تجهيز أسئلة النزال من الخادم. تأكد من رفع الأسئلة وتنفيذ كود SQL.', 'error');
+          return;
         }
+        if (!data || !data.success) {
+          if (data?.remaining_balance !== undefined) state.gamesBalance = Number(data.remaining_balance);
+          showToast(data?.message || 'رصيدك غير كافٍ، فعّل كود باقة أولاً.', 'error');
+          if ((state.gamesBalance ?? 0) <= 0) navigateTo('packages');
+          return;
+        }
+        gameData = data;
+        state.gamesBalance = Number(data.remaining_balance ?? 0);
+      } finally {
+        state.startingGame = false;
       }
 
-      if (!Array.isArray(state.db.playedQuestionIds)) state.db.playedQuestionIds = [];
-      if (!Array.isArray(state.db.lastGameQuestionIds)) state.db.lastGameQuestionIds = [];
-      const playedSet = new Set(state.db.playedQuestionIds);
-      const lastGameSet = new Set(state.db.lastGameQuestionIds);
-      const tiles = [];
-      const usedQuestionIds = new Set();
+      const diffArabicMap = { easy: 'سهل', medium: 'متوسط', hard: 'صعب' };
+      const catMap = new Map(selectedCats.map((c) => [c.slug, c]));
+      const slotCounters = {};
+      const tiles = (gameData.questions || []).map((qObj) => {
+        const cat = catMap.get(qObj.categoryId) || { slug: qObj.categoryId, name: qObj.categoryId, emoji: '⛰️' };
+        const key = `${qObj.categoryId}-${qObj.difficulty}`;
+        const slot = slotCounters[key] || 0;
+        slotCounters[key] = slot + 1;
+        return {
+          id: `${qObj.categoryId}-${qObj.difficulty}-${slot}`,
+          categorySlug: cat.slug,
+          categoryName: cat.name,
+          categoryEmoji: cat.emoji,
+          difficulty: qObj.difficulty,
+          difficultyArabic: diffArabicMap[qObj.difficulty] || 'متوسط',
+          points: Number(qObj.points),
+          completed: false,
+          awardedToTeamId: null,
+          question: {
+            ...qObj,
+            categoryName: cat.name,
+            categoryEmoji: cat.emoji,
+            difficultyArabic: diffArabicMap[qObj.difficulty] || 'متوسط',
+            status: 'published',
+          },
+        };
+      });
 
-      for (const cat of selectedCats) {
-        const catQuestions = state.db.questions.filter((q) => q.categoryId === cat.slug && q.status === 'published');
-        for (const diff of ['easy', 'medium', 'hard']) {
-          const pts = diff === 'easy' ? 200 : diff === 'medium' ? 400 : 600;
-          const allDiffPool = catQuestions.filter((q) => q.difficulty === diff && !usedQuestionIds.has(q.id));
-          let picked = [];
-          if (isFreeTrialGame) {
-            picked = allDiffPool.slice(0, 2);
-          } else {
-            let unseenPool = shuffleArray(allDiffPool.filter((q) => !playedSet.has(q.id)));
-            while (picked.length < 2 && unseenPool.length > 0) picked.push(unseenPool.shift());
-            if (picked.length < 2 && allDiffPool.length > 0) {
-              const pickedIdsInBucket = new Set(picked.map((q) => q.id));
-              allDiffPool.forEach((q) => playedSet.delete(q.id));
-              const recycledPool = [
-                ...shuffleArray(allDiffPool.filter((q) => !pickedIdsInBucket.has(q.id) && !lastGameSet.has(q.id))),
-                ...shuffleArray(allDiffPool.filter((q) => !pickedIdsInBucket.has(q.id) && lastGameSet.has(q.id))),
-              ];
-              while (picked.length < 2 && recycledPool.length > 0) picked.push(recycledPool.shift());
-            }
-          }
-          picked.forEach((qObj, slot) => {
-            usedQuestionIds.add(qObj.id);
-            playedSet.add(qObj.id);
-            tiles.push({
-              id: `${cat.slug}-${diff}-${slot}`,
-              categorySlug: cat.slug,
-              categoryName: cat.name,
-              categoryEmoji: cat.emoji,
-              difficulty: diff,
-              difficultyArabic: diff === 'easy' ? 'سهل' : diff === 'medium' ? 'متوسط' : 'صعب',
-              points: pts,
-              completed: false,
-              awardedToTeamId: null,
-              question: qObj,
-            });
-          });
-        }
+      if (!tiles.length) {
+        showToast('لا توجد أسئلة متاحة للفئات المختارة.', 'error');
+        return;
       }
-      if (!tiles.length) { showToast('لا توجد أسئلة متاحة للفئات المختارة.', 'error'); return; }
 
-      state.db.playedQuestionIds = Array.from(playedSet);
-      state.db.lastGameQuestionIds = Array.from(usedQuestionIds);
+      state.db.playedQuestionIds = Array.isArray(gameData.played_question_ids) ? gameData.played_question_ids : state.db.playedQuestionIds;
+      state.db.lastGameQuestionIds = Array.isArray(gameData.last_game_question_ids) ? gameData.last_game_question_ids : state.db.lastGameQuestionIds;
       saveDatabase(state.db);
       syncPlayedQuestionsToCloud();
 
@@ -3097,13 +3105,21 @@
       const balanceDisplay = state.cloudLoading ? '...' : (state.gamesBalance ?? 0);
       const hasActiveBoard = Boolean(state.game && !state.game.endedAt && state.view !== 'board' && state.view !== 'question');
 
+      const navItems = [
+        { id: 'home', label: 'الرئيسية', mobileLabel: 'الرئيسية', icon: '🏠' },
+        { id: 'library', label: `الفئات (${catTotal})`, mobileLabel: 'الفئات', icon: '📚' },
+        { id: 'packages', label: 'الباقات', mobileLabel: 'الباقات', icon: '🎟️' },
+        { id: 'history', label: 'سجل النزالات', mobileLabel: 'السجل', icon: '🏆' },
+        { id: 'settings', label: 'الإعدادات', mobileLabel: 'الإعدادات', icon: '⚙️' },
+      ];
+
       const authButtonHtml = user
         ? `<div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button type="button" onclick="handleNavClick('packages')" title="رصيد جولاتك" class="neo-btn-sm px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-extrabold bg-moss hover:bg-fern text-white flex items-center gap-1 sm:gap-1.5 whitespace-nowrap"><span>🎟️</span><span>${balanceDisplay}</span><span class="hidden sm:inline">${Number(balanceDisplay) === 1 ? 'جولة' : 'جولات'}</span></button>
-            <div class="flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-2xl bg-pakistan border-2 border-[var(--neo-rim)] shrink-0">
-              ${userAvatar ? `<img src="${escapeHtml(userAvatar)}" alt="${escapeHtml(userName)}" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover border-2 border-[var(--neo-rim)] shrink-0" referrerpolicy="no-referrer" />` : `<span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-fern text-white text-[11px] sm:text-xs font-extrabold border-2 border-[var(--neo-rim)] flex items-center justify-center shrink-0">${escapeHtml(userName.charAt(0))}</span>`}
+            <button type="button" onclick="handleNavClick('packages')" title="رصيد جولاتك" class="neo-btn-sm px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-extrabold bg-moss hover:bg-fern text-white flex items-center gap-1 sm:gap-1.5 whitespace-nowrap"><span>🎟️</span><span>${balanceDisplay}</span><span class="hidden sm:inline">${Number(balanceDisplay) === 1 ? 'جولة' : 'جولات'}</span></button>
+            <div class="flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-2xl bg-pakistan border-[2.5px] border-[var(--ink)] shadow-[3px_3px_0_var(--ink)] shrink-0">
+              ${userAvatar ? `<img src="${escapeHtml(userAvatar)}" alt="${escapeHtml(userName)}" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover border-2 border-[var(--gold)] shrink-0" referrerpolicy="no-referrer" />` : `<span class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-fern text-white text-[11px] sm:text-xs font-extrabold border-2 border-[var(--gold)] flex items-center justify-center shrink-0">${escapeHtml(userName.charAt(0))}</span>`}
               <span class="text-xs font-extrabold text-white max-w-[85px] truncate hidden xl:inline">${escapeHtml(userName)}</span>
-              <button type="button" onclick="signOutGoogle()" title="تسجيل الخروج" aria-label="تسجيل الخروج" class="px-1.5 sm:px-2.5 py-1 rounded-full bg-moss hover:bg-red-900 border border-[var(--neo-rim)] text-white transition flex items-center justify-center">
+              <button type="button" onclick="signOutGoogle()" title="تسجيل الخروج" aria-label="تسجيل الخروج" class="px-1.5 sm:px-2.5 py-1 rounded-full bg-moss hover:bg-red-900 border-2 border-[var(--ink)] text-white transition flex items-center justify-center">
                 <span class="hidden sm:inline text-[11px] font-extrabold">خروج</span>
                 <svg class="w-3.5 h-3.5 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -3118,40 +3134,39 @@
       const compactHeader = state.view === 'board' || state.view === 'question';
       return `
         <header class="neo-header sticky top-0 z-40">
-          <div class="max-w-7xl mx-auto px-3 sm:px-6 ${compactHeader ? 'h-14 sm:h-16' : 'h-16 sm:h-20 lg:h-24'} flex items-center justify-between gap-2">
-            <button type="button" onclick="handleNavClick('home')" class="flex items-center gap-2 sm:gap-2.5 text-right focus:outline-none group shrink-0 min-w-0">
-              <span class="${compactHeader ? 'w-9 h-9 sm:w-11 sm:h-11' : 'w-10 h-10 sm:w-14 sm:h-14 lg:w-16 lg:h-16'} rounded-xl sm:rounded-2xl bg-pakistan border-2 border-[var(--neo-rim)] shadow-[0_3px_0_var(--neo-rim)] flex items-center justify-center overflow-hidden group-hover:-translate-y-0.5 transition shrink-0">
+          <div class="max-w-7xl mx-auto px-3 sm:px-6 ${compactHeader ? 'h-14 sm:h-16' : 'h-16 sm:h-20 lg:h-[86px]'} flex items-center justify-between gap-2">
+            <button type="button" onclick="handleNavClick('home')" class="flex items-center gap-2 sm:gap-3 text-right focus:outline-none group shrink-0 min-w-0">
+              <span class="${compactHeader ? 'w-9 h-9 sm:w-11 sm:h-11' : 'w-10 h-10 sm:w-13 sm:h-13 lg:w-14 lg:h-14'} rounded-xl sm:rounded-2xl bg-pakistan border-[2.5px] border-[var(--ink)] shadow-[3px_3px_0_var(--ink)] group-hover:-rotate-3 group-hover:-translate-y-0.5 transition flex items-center justify-center overflow-hidden shrink-0">
                 <img src="${SITE_LOGO_SRC}" alt="شعار أَوْج" class="w-full h-full object-contain scale-110" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
                 <span style="display:none;" class="text-xl sm:text-3xl">⛰️</span>
               </span>
               <div class="min-w-0">
                 <div class="font-display-yama ${compactHeader ? 'text-base sm:text-lg' : 'text-base sm:text-xl lg:text-2xl'} text-white leading-tight whitespace-nowrap">أَوْج ياما</div>
-                ${compactHeader ? '' : '<div class="mt-1 text-[11px] sm:text-xs font-bold text-white/70 hidden sm:block whitespace-nowrap">منصة المسابقات الثقافية الجماعية</div>'}
+                ${compactHeader ? '' : '<div class="mt-0.5 text-[11px] font-bold text-white/75 hidden sm:block whitespace-nowrap">منصة المسابقات الثقافية الجماعية</div>'}
               </div>
             </button>
 
-            <nav aria-label="التنقل الرئيسي" class="hidden lg:flex items-center gap-1.5">
-              <button type="button" onclick="handleNavClick('home')" class="px-3.5 py-2 rounded-full text-sm font-extrabold transition whitespace-nowrap ${state.view === 'home' ? 'bg-fern text-white border-2 border-[var(--neo-rim)] shadow-[0_3px_0_var(--neo-rim)]' : 'text-white/80 hover:text-white hover:bg-pakistan border-2 border-transparent'}">الرئيسية</button>
-              <button type="button" onclick="handleNavClick('library')" class="px-3.5 py-2 rounded-full text-sm font-extrabold transition whitespace-nowrap ${state.view === 'library' ? 'bg-fern text-white border-2 border-[var(--neo-rim)] shadow-[0_3px_0_var(--neo-rim)]' : 'text-white/80 hover:text-white hover:bg-pakistan border-2 border-transparent'}">الفئات (${catTotal})</button>
-              <button type="button" onclick="handleNavClick('packages')" class="px-3.5 py-2 rounded-full text-sm font-extrabold transition whitespace-nowrap ${state.view === 'packages' ? 'bg-fern text-white border-2 border-[var(--neo-rim)] shadow-[0_3px_0_var(--neo-rim)]' : 'text-white/80 hover:text-white hover:bg-pakistan border-2 border-transparent'}">الباقات</button>
-              <button type="button" onclick="handleNavClick('history')" class="px-3.5 py-2 rounded-full text-sm font-extrabold transition whitespace-nowrap ${state.view === 'history' ? 'bg-fern text-white border-2 border-[var(--neo-rim)] shadow-[0_3px_0_var(--neo-rim)]' : 'text-white/80 hover:text-white hover:bg-pakistan border-2 border-transparent'}">سجل النزالات</button>
-              <button type="button" onclick="handleNavClick('settings')" class="px-3.5 py-2 rounded-full text-sm font-extrabold transition whitespace-nowrap ${state.view === 'settings' ? 'bg-fern text-white border-2 border-[var(--neo-rim)] shadow-[0_3px_0_var(--neo-rim)]' : 'text-white/80 hover:text-white hover:bg-pakistan border-2 border-transparent'}">الإعدادات</button>
+            <nav aria-label="التنقل الرئيسي" class="neo-nav-shell hidden lg:flex items-center gap-1 p-1.5 rounded-full">
+              ${navItems.map((item) => `
+                <button type="button" onclick="handleNavClick('${item.id}')" class="px-3.5 py-2 rounded-full text-xs xl:text-sm font-extrabold transition whitespace-nowrap ${state.view === item.id ? 'bg-fern text-white border-2 border-[var(--ink)] shadow-[2px_2px_0_var(--ink)]' : 'text-white/85 hover:text-white hover:bg-moss border-2 border-transparent'}">${item.label}</button>
+              `).join('')}
             </nav>
 
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
               ${hasActiveBoard ? `<button type="button" onclick="navigateTo('board')" class="neo-btn-sm px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-extrabold bg-moss hover:bg-fern text-white whitespace-nowrap"><span class="hidden sm:inline">العودة للوحة</span><span class="sm:hidden">اللوحة</span></button>` : ''}
               <button type="button" onclick="toggleThemeQuick()" class="neo-btn-sm p-2 bg-pakistan hover:bg-moss text-white text-sm hidden sm:inline-flex" title="تغيير المظهر">${isLight ? '☀️' : '🌙'}</button>
               ${authButtonHtml}
-              <button type="button" onclick="handleNavClick('create')" class="neo-btn-sm px-3 sm:px-4 py-1.5 sm:py-2 font-display-yama text-xs sm:text-sm bg-fern hover:bg-reseda text-white whitespace-nowrap ${hasActiveBoard ? 'hidden sm:inline-flex' : 'inline-flex'} items-center">العب الآن</button>
+              <button type="button" onclick="handleNavClick('create')" class="neo-btn-sm btn-cartoon-gold px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full font-display-yama text-xs sm:text-sm whitespace-nowrap ${hasActiveBoard ? 'hidden sm:inline-flex' : 'inline-flex'} items-center gap-1"><span>العب الآن</span></button>
             </div>
           </div>
 
-          <div class="flex lg:hidden items-center justify-around gap-1 border-t-2 border-[var(--neo-rim)]/30 bg-pakistan px-2 py-1.5 text-[11px] sm:text-xs font-extrabold">
-            <button type="button" onclick="handleNavClick('home')" class="px-2.5 py-1 rounded-full whitespace-nowrap transition ${state.view === 'home' ? 'bg-fern text-white border-2 border-[var(--neo-rim)]' : 'text-white/75'}">الرئيسية</button>
-            <button type="button" onclick="handleNavClick('library')" class="px-2.5 py-1 rounded-full whitespace-nowrap transition ${state.view === 'library' ? 'bg-fern text-white border-2 border-[var(--neo-rim)]' : 'text-white/75'}">الفئات</button>
-            <button type="button" onclick="handleNavClick('packages')" class="px-2.5 py-1 rounded-full whitespace-nowrap transition ${state.view === 'packages' ? 'bg-fern text-white border-2 border-[var(--neo-rim)]' : 'text-white/75'}">الباقات</button>
-            <button type="button" onclick="handleNavClick('history')" class="px-2.5 py-1 rounded-full whitespace-nowrap transition ${state.view === 'history' ? 'bg-fern text-white border-2 border-[var(--neo-rim)]' : 'text-white/75'}">السجل</button>
-            <button type="button" onclick="handleNavClick('settings')" class="px-2.5 py-1 rounded-full whitespace-nowrap transition ${state.view === 'settings' ? 'bg-fern text-white border-2 border-[var(--neo-rim)]' : 'text-white/75'}">الإعدادات</button>
+          <div class="flex lg:hidden items-center justify-around gap-1 border-t-[3px] border-[var(--ink)] bg-pakistan px-2 py-1.5 text-[11px] font-extrabold">
+            ${navItems.map((item) => `
+              <button type="button" onclick="handleNavClick('${item.id}')" class="px-2.5 py-1 rounded-full whitespace-nowrap transition flex items-center gap-1 ${state.view === item.id ? 'btn-cartoon-gold !border-2 !shadow-[2px_2px_0_var(--ink)]' : 'text-white/85'}">
+                <span class="text-xs leading-none">${item.icon}</span>
+                <span>${item.mobileLabel}</span>
+              </button>
+            `).join('')}
           </div>
         </header>
       `;
@@ -3181,7 +3196,7 @@
 
    function renderHomeView() {
       const catTotal = state.db.categories.length;
-      const totalQuestions = state.db.questions.length;
+  const totalQuestions = state.db.categories.reduce((sum, c) => sum + Number(c.stats?.total || 0), 0);
       const latestCats = [...state.db.categories]
         .sort((a, b) => (b.id || 0) - (a.id || 0))
         .slice(0, 8);
@@ -3214,24 +3229,13 @@
       return `
         <main class="flex-1">
           <!-- البنر: مقاس 16:9 للجوال ومقاس 4:1 العريض للكمبيوتر والآيباد -->
-          <div onclick="openCreateGame()" role="button" tabindex="0" aria-label="اصعد إلى القمة - العب الآن" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCreateGame();}" class="group relative block w-full cursor-pointer overflow-hidden bg-[#081209] border-0">
-            <img
-              src="${mobileBannerSrc}"
-              alt="أَوْج — اصعد إلى القمة، العب الآن"
-              loading="eager"
-              decoding="async"
-              class="block sm:hidden w-full h-auto border-0 outline-none scale-[1.01]"
-              onerror="this.style.display='none'; if(this.nextElementSibling){this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('block');}"
-            />
-            <img
-              src="${desktopBannerSrc}"
-              alt="أَوْج — اصعد إلى القمة، العب الآن"
-              loading="eager"
-              decoding="async"
-              class="hidden sm:block w-full h-auto border-0 outline-none transition-transform duration-300 group-hover:scale-[1.015]"
-              onerror="this.parentElement.style.display='none';"
-            />
-          </div>
+          ${renderPageHeroBanner(
+            desktopBannerSrc,
+            mobileBannerSrc,
+            'أَوْج — اصعد إلى القمة، العب الآن',
+            '',
+            'openCreateGame()'
+          )}
 
           <section class="relative overflow-hidden">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-2 pb-6 sm:pt-10 sm:pb-8 space-y-6">
@@ -3468,44 +3472,49 @@
 
     function setSetupStep(step) { state.setupStep = step; saveSetupDraft(); render(); }
 
+    function parseQuestionIdMeta(qId) {
+      const m = String(qId || '').match(/^(.+)-([emh])-\d+$/);
+      if (!m) return null;
+      const diffMap = { e: 'easy', m: 'medium', h: 'hard' };
+      return { slug: m[1], diff: diffMap[m[2]] };
+    }
+
     function getCategoryQuestionStats(slug) {
-      const qs = state.db.questions.filter((q) => q.categoryId === slug && q.status === 'published');
+      const cat = state.db.categories.find((c) => c.slug === slug);
+      const total = Number(cat?.stats?.total || 0);
       const playedSet = new Set(state.db.playedQuestionIds || []);
-      const total = qs.length;
-      const played = qs.filter((q) => playedSet.has(q.id)).length;
+      let played = 0;
+      for (const id of playedSet) {
+        if (parseQuestionIdMeta(id)?.slug === slug) played++;
+      }
       const remaining = Math.max(0, total - played);
       return { total, played, remaining };
     }
 
     function isCategoryExhausted(slug) {
-      const catQuestions = state.db.questions.filter((q) => q.categoryId === slug && q.status === 'published');
-      if (!catQuestions.length) return false;
+      const cat = state.db.categories.find((c) => c.slug === slug);
+      const st = cat?.stats;
+      if (!st || !st.total) return false;
       const playedSet = new Set(state.db.playedQuestionIds || []);
-      const stats = getCategoryQuestionStats(slug);
-      if (stats.total > 0 && stats.remaining === 0) return true;
+      const playedByDiff = { easy: 0, medium: 0, hard: 0 };
+      for (const id of playedSet) {
+        const meta = parseQuestionIdMeta(id);
+        if (meta && meta.slug === slug) playedByDiff[meta.diff]++;
+      }
+      if ((playedByDiff.easy + playedByDiff.medium + playedByDiff.hard) >= st.total) return true;
       for (const diff of ['easy', 'medium', 'hard']) {
-        const diffPool = catQuestions.filter((q) => q.difficulty === diff);
-        if (diffPool.length >= 2) {
-          const unseenCount = diffPool.filter((q) => !playedSet.has(q.id)).length;
-          if (unseenCount < 2) return true;
-        }
+        const diffTotal = Number(st[diff] || 0);
+        if (diffTotal >= 2 && (diffTotal - playedByDiff[diff]) < 2) return true;
       }
       return false;
     }
 
     function resetSingleCategoryPlayedQuestions(slug) {
-      const idsToRemove = new Set(
-        state.db.questions
-          .filter((q) => q.categoryId === slug)
-          .map((q) => q.id)
-      );
-      if (!idsToRemove.size) return;
-      state.db.playedQuestionIds = (state.db.playedQuestionIds || []).filter((id) => !idsToRemove.has(id));
-      state.db.lastGameQuestionIds = (state.db.lastGameQuestionIds || []).filter((id) => !idsToRemove.has(id));
+      state.db.playedQuestionIds = (state.db.playedQuestionIds || []).filter((id) => parseQuestionIdMeta(id)?.slug !== slug);
+      state.db.lastGameQuestionIds = (state.db.lastGameQuestionIds || []).filter((id) => parseQuestionIdMeta(id)?.slug !== slug);
       saveDatabase(state.db);
       syncPlayedQuestionsToCloud();
     }
-
     function renderGroupSectionHeader(grp, count) {
       return `
         <div class="neo-card neo-tone-1 px-4 py-3.5 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
@@ -4434,7 +4443,7 @@ function renderGameBoardView() {
       const fontOptions = [{ id: 'sm', label: 'صغير (مدمج)' }, { id: 'md', label: 'متوسط (افتراضي)' }, { id: 'lg', label: 'كبير (مريح للعين)' }];
       return `
         <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
-          <div><h1 class="font-display-yama text-2xl sm:text-4xl text-white">إعدادات الموقع والتخصيص ⚙️</h1><p class="text-sm text-white/75 mt-1">خصص مظهر منصة أَوْج ⛰️ وطريقة العرض</p></div>
+          <div><h1 class="font-display-yama text-2xl sm:text-4xl text-white">إعدادات الموقع والتخصيص ⚙️</h1><p class="text-sm text-white/75 mt-1">خصص طريقة العرض في منصة أَوْج ⛰️</p></div>
           <div class="neo-card neo-tone-0 p-6 space-y-6">
             <div class="space-y-3">
               <h2 class="font-display-yama text-lg text-current">مظهر الموقع (الوضع الداكن / الفاتح)</h2>
@@ -4442,10 +4451,6 @@ function renderGameBoardView() {
                 <button type="button" onclick="setSiteSettingField('theme', 'dark')" class="p-4 rounded-2xl border-2 text-right flex items-center justify-between gap-3 transition ${cfg.theme === 'dark' ? 'bg-fern border-[var(--neo-rim)] text-white shadow-[0_4px_0_var(--neo-rim)]' : 'bg-deepbg border-[var(--neo-rim-soft)]/50 text-white/80 hover:bg-moss'}"><div class="flex items-center gap-3"><span class="neo-sticker !w-10 !h-10 !text-xl">🌙</span><div><div class="font-display-yama text-base">الوضع الداكن</div><div class="text-xs opacity-80">مريح للجلسات الليلية</div></div></div>${cfg.theme === 'dark' ? '<span class="neo-pill !text-[11px]">مفعّل</span>' : ''}</button>
                 <button type="button" onclick="setSiteSettingField('theme', 'light')" class="p-4 rounded-2xl border-2 text-right flex items-center justify-between gap-3 transition ${cfg.theme === 'light' ? 'bg-fern border-[var(--neo-rim)] text-white shadow-[0_4px_0_var(--neo-rim)]' : 'bg-deepbg border-[var(--neo-rim-soft)]/50 text-white/80 hover:bg-moss'}"><div class="flex items-center gap-3"><span class="neo-sticker !w-10 !h-10 !text-xl">☀️</span><div><div class="font-display-yama text-base">الوضع الفاتح</div><div class="text-xs opacity-80">تباين واضح للنهار</div></div></div>${cfg.theme === 'light' ? '<span class="neo-pill !text-[11px]">مفعّل</span>' : ''}</button>
               </div>
-            </div>
-            <div class="space-y-3 border-t-2 border-[var(--neo-rim)]/25 pt-5">
-              <h2 class="font-display-yama text-lg text-current">ثيم ألوان الموقع</h2>
-              <div class="flex flex-wrap gap-2.5">${SITE_ACCENT_OPTIONS.map((opt) => `<button type="button" onclick="setSiteSettingField('accent', '${opt.id}')" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold border-2 flex items-center gap-2 transition ${cfg.accent === opt.id ? 'bg-fern border-[var(--neo-rim)] text-white shadow-[0_3px_0_var(--neo-rim)]' : 'bg-deepbg border-[var(--neo-rim-soft)]/50 text-white/85 hover:bg-moss'}"><span class="w-4 h-4 rounded-full border-2 border-white shrink-0" style="background: ${opt.swatch};"></span><span>${opt.name}</span></button>`).join('')}</div>
             </div>
             <div class="space-y-3 border-t-2 border-[var(--neo-rim)]/25 pt-5">
               <h2 class="font-display-yama text-lg text-current">حجم خط الموقع</h2>
@@ -4496,7 +4501,7 @@ function renderGameBoardView() {
               </div>
 
               <div class="flex flex-wrap items-center gap-2.5">
-                <button type="button" onclick="resetSiteSettingsDefaults()" class="neo-btn-sm px-4 py-2.5 text-xs font-extrabold bg-deepbg hover:bg-moss text-white">استعادة المظهر الافتراضي</button>
+                <button type="button" onclick="resetSiteSettingsDefaults()" class="neo-btn-sm px-4 py-2.5 text-xs font-extrabold bg-deepbg hover:bg-moss text-white">استعادة الإعدادات الافتراضية</button>
               </div>
             </div>
           </div>
@@ -4561,13 +4566,12 @@ function renderGameBoardView() {
             state.db.lastGameQuestionIds = [];
           } else {
             const selectedSet = new Set(state.resetSelectedSlugs);
-            const idsToRemove = new Set(
-              state.db.questions
-                .filter((q) => selectedSet.has(q.categoryId))
-                .map((q) => q.id)
+            state.db.playedQuestionIds = (state.db.playedQuestionIds || []).filter(
+              (id) => !selectedSet.has(parseQuestionIdMeta(id)?.slug)
             );
-            state.db.playedQuestionIds = (state.db.playedQuestionIds || []).filter((id) => !idsToRemove.has(id));
-            state.db.lastGameQuestionIds = (state.db.lastGameQuestionIds || []).filter((id) => !idsToRemove.has(id));
+            state.db.lastGameQuestionIds = (state.db.lastGameQuestionIds || []).filter(
+              (id) => !selectedSet.has(parseQuestionIdMeta(id)?.slug)
+            );
           }
           state.resetSelectedSlugs = [];
           state.resetSearch = '';
@@ -4668,6 +4672,7 @@ function renderGameBoardView() {
                 <a href="./terms.html" class="hover:text-white underline transition">الشروط والأحكام</a>
                 <a href="./terms.html#refund" class="hover:text-white underline transition">سياسة الاسترجاع</a>
                 <a href="./privacy.html" class="hover:text-white underline transition">سياسة الخصوصية</a>
+                <a href="./faq.html" class="text-right text-white/75 hover:text-reseda transition">الأسئلة الشائعة</a>
               </div>
             </div>
           </div>
