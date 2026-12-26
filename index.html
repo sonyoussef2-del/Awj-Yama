@@ -857,6 +857,91 @@
         font-size: 18px;
       }
     }
+    /* ===== ضغط خفيف ومتوازن للوحة النزال على الشاشات الكبيرة بدون تمرير ===== */
+    @media (min-width: 1024px) {
+      .awj-board-view {
+        padding-top: 0.6rem !important;
+        padding-bottom: 0.6rem !important;
+      }
+      .awj-board-view > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0.65rem !important;
+      }
+
+      /* الشريط العلوي للوحة */
+      .awj-board-view > .neo-card {
+        padding: 0.45rem 0.9rem !important;
+        border-radius: 1.15rem !important;
+      }
+      .awj-board-view > .neo-card .neo-sticker {
+        width: 2rem !important;
+        height: 2rem !important;
+        font-size: 1rem !important;
+        border-radius: 0.7rem !important;
+      }
+
+      /* بطاقات الفرق */
+      .awj-board-view section[aria-label="نتائج الفرق"] {
+        gap: 0.75rem !important;
+      }
+      .awj-board-view section[aria-label="نتائج الفرق"] > .neo-card {
+        padding: 0.6rem 0.9rem !important;
+        gap: 0.45rem !important;
+        border-radius: 1.25rem !important;
+      }
+      .awj-board-view section[aria-label="نتائج الفرق"] .neo-sticker {
+        width: 2.25rem !important;
+        height: 2.25rem !important;
+        font-size: 1.15rem !important;
+        border-radius: 0.75rem !important;
+      }
+      .awj-board-view section[aria-label="نتائج الفرق"] .border-t-2 {
+        padding-top: 0.4rem !important;
+      }
+      .awj-board-view section[aria-label="نتائج الفرق"] .text-2xl,
+      .awj-board-view section[aria-label="نتائج الفرق"] .sm\:text-3xl {
+        font-size: 1.5rem !important;
+      }
+
+      /* شبكة الفئات وبلاطات الأسئلة */
+      .awj-board-view section[aria-label="لوحة الفئات والأسئلة"] {
+        padding-bottom: 0 !important;
+      }
+      .awj-board-view section[aria-label="لوحة الفئات والأسئلة"] > .grid {
+        gap: 0.7rem !important;
+      }
+      .awj-board-view section[aria-label="لوحة الفئات والأسئلة"] .neo-card {
+        padding: 0.6rem !important;
+        border-radius: 1.25rem !important;
+      }
+      .awj-board-view section[aria-label="لوحة الفئات والأسئلة"] .neo-card > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0.4rem !important;
+      }
+      .awj-board-view section[aria-label="لوحة الفئات والأسئلة"] .neo-card > div:first-child {
+        min-height: 2.35rem !important;
+        padding: 0.35rem 0.65rem !important;
+        border-radius: 0.85rem !important;
+      }
+      .awj-board-view section[aria-label="لوحة الفئات والأسئلة"] .neo-card > div:first-child > span:first-child {
+        width: 1.7rem !important;
+        height: 1.7rem !important;
+        font-size: 0.95rem !important;
+      }
+      .awj-board-view section[aria-label="لوحة الفئات والأسئلة"] .neo-card > .grid {
+        gap: 0.4rem !important;
+      }
+      .awj-board-view .tile-btn {
+        height: clamp(2.35rem, 5.2dvh, 3.05rem) !important;
+        border-radius: 0.8rem !important;
+        border-width: 2.5px !important;
+      }
+      .awj-board-view .tile-btn .font-display-yama {
+        font-size: clamp(0.95rem, 1.8dvh, 1.15rem) !important;
+      }
+      .awj-board-view .tile-btn span:last-child {
+        font-size: 0.62rem !important;
+        margin-top: 1px !important;
+      }
+    }
   </style>
 </head>
 <body class="mountain-backdrop min-h-screen text-white">
@@ -1505,17 +1590,51 @@
       try { localStorage.removeItem(STORAGE_KEYS.SETUP_DRAFT); } catch (err) {}
     }
 
-    function saveActiveGameSession() {
+   let activeGameSyncTimeoutId = null;
+
+    function syncActiveGameToCloud(payload, immediate = false) {
+      if (!supabaseClient || !state.user) return;
+      if (activeGameSyncTimeoutId) {
+        clearTimeout(activeGameSyncTimeoutId);
+        activeGameSyncTimeoutId = null;
+      }
+      const runSync = async () => {
+        try {
+          await supabaseClient.rpc('save_active_game', { p_payload: payload });
+        } catch (err) {
+          console.error('syncActiveGameToCloud error:', err);
+        }
+      };
+      if (immediate || payload === null) {
+        runSync();
+      } else {
+        activeGameSyncTimeoutId = setTimeout(runSync, 400);
+      }
+    }
+
+    function normalizeRestoredGameTeams(gameObj) {
+      if (!gameObj) return;
+      gameObj.teams = (gameObj.teams || []).map((t) => ({
+        ...t,
+        selectedLifelines: Array.isArray(t.selectedLifelines) ? t.selectedLifelines : [],
+        usedLifelines: t.usedLifelines || { double: false, block: false, call: false, twoAnswers: false },
+      }));
+    }
+
+    function saveActiveGameSession(syncCloud = true) {
       try {
         if (state.game && !state.game.endedAt) {
-          localStorage.setItem(STORAGE_KEYS.ACTIVE_GAME, JSON.stringify({
+          const payload = {
             game: state.game,
             activeQuestion: state.activeQuestion,
             view: state.view === 'question' || state.view === 'board' ? state.view : 'board',
             savedAt: Date.now(),
-          }));
+          };
+          localStorage.setItem(STORAGE_KEYS.ACTIVE_GAME, JSON.stringify(payload));
+          if (syncCloud) syncActiveGameToCloud(payload);
         } else {
           localStorage.removeItem(STORAGE_KEYS.ACTIVE_GAME);
+          if (syncCloud) syncActiveGameToCloud(null, true);
         }
       } catch (err) {}
     }
@@ -1526,11 +1645,7 @@
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed && parsed.game && !parsed.game.endedAt && Array.isArray(parsed.game.tiles)) {
-          parsed.game.teams = (parsed.game.teams || []).map((t) => ({
-            ...t,
-            selectedLifelines: Array.isArray(t.selectedLifelines) ? t.selectedLifelines : [],
-            usedLifelines: t.usedLifelines || { double: false, block: false, call: false, twoAnswers: false },
-          }));
+          normalizeRestoredGameTeams(parsed.game);
           state.game = parsed.game;
           state.activeQuestion = parsed.activeQuestion || null;
           state.view = parsed.activeQuestion ? 'question' : 'board';
@@ -1541,8 +1656,9 @@
       } catch (err) {}
     }
 
-    function clearActiveGameSession() {
+    function clearActiveGameSession(syncCloud = true) {
       try { localStorage.removeItem(STORAGE_KEYS.ACTIVE_GAME); } catch (err) {}
+      if (syncCloud) syncActiveGameToCloud(null, true);
     }
 
     function escapeHtml(str) {
@@ -1658,6 +1774,47 @@
           state.db.gameHistory = histList.filter(Boolean);
         }
 
+        const { data: cloudActive, error: activeErr } = await supabaseClient.rpc('get_active_game');
+        if (!activeErr) {
+          let localSavedAt = 0;
+          try {
+            const localRaw = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACTIVE_GAME) || 'null');
+            localSavedAt = Number(localRaw?.savedAt || 0);
+          } catch (e) {}
+
+          if (cloudActive && cloudActive.game && !cloudActive.game.endedAt && Array.isArray(cloudActive.game.tiles)) {
+            const cloudSavedAt = Number(cloudActive.savedAt || 0);
+            const hadNoGame = !state.game || Boolean(state.game.endedAt);
+            if (hadNoGame || cloudSavedAt > localSavedAt) {
+              normalizeRestoredGameTeams(cloudActive.game);
+              state.game = cloudActive.game;
+              if (state.view !== 'question') state.activeQuestion = null;
+              try {
+                localStorage.setItem(STORAGE_KEYS.ACTIVE_GAME, JSON.stringify({
+                  game: cloudActive.game,
+                  activeQuestion: state.activeQuestion,
+                  view: 'board',
+                  savedAt: cloudSavedAt || Date.now(),
+                }));
+              } catch (e) {}
+              if (hadNoGame && !silent && state.view !== 'board' && state.view !== 'question') {
+                showToast('لديك جولة جارية محفوظة في حسابك ☁️ اضغط «العودة للوحة» لاستكمالها.', 'info');
+              }
+            }
+          } else if (state.game && !state.game.endedAt) {
+            const alreadyFinishedInHistory = (state.db.gameHistory || []).some((h) => h.id === state.game.id);
+            if (alreadyFinishedInHistory) {
+              stopQuestionTimer();
+              state.game = null;
+              state.activeQuestion = null;
+              clearActiveGameSession(false);
+              if (state.view === 'board' || state.view === 'question') state.view = 'home';
+            } else {
+              saveActiveGameSession(true);
+            }
+          }
+        }
+
         state.hasPaid =
           Boolean(profile?.has_paid) ||
           isUserPaidLocal(user.id) ||
@@ -1760,7 +1917,7 @@
       }
     }
 
-    async function initGoogleAuth() {
+   async function initGoogleAuth() {
       if (!supabaseClient) return;
       try {
         const { data } = await supabaseClient.auth.getSession();
@@ -1788,6 +1945,11 @@
             state.db.playedQuestionIds = [];
             state.db.lastGameQuestionIds = [];
             state.selectedHistoryId = null;
+            stopQuestionTimer();
+            state.game = null;
+            state.activeQuestion = null;
+            clearActiveGameSession(false);
+            if (state.view === 'board' || state.view === 'question') state.view = 'home';
             saveDatabase(state.db);
             showToast('تم تسجيل الخروج بنجاح.', 'info');
             render();
@@ -1795,7 +1957,6 @@
         });
       } catch (err) {}
     }
-
     async function signInWithGoogle() {
       if (!supabaseClient) { showToast('أضف SUPABASE_URL و SUPABASE_ANON_KEY داخل index.html أولاً.', 'error'); return; }
       if (window.location.protocol === 'file:') { showToast('شغّل الموقع عبر Live Server أو سيرفر محلي (localhost) لتفعيل الدخول بقوقل.', 'error'); return; }
@@ -2706,6 +2867,7 @@
           p_category_slugs: selectedCats.map((c) => c.slug),
           p_is_free_trial: isFreeTrialGame,
         });
+        state.startingGame = false;
         if (error) {
           console.error('start_secure_game error:', error);
           showToast('تعذر تجهيز أسئلة النزال من الخادم. تأكد من رفع الأسئلة وتنفيذ كود SQL.', 'error');
@@ -2719,8 +2881,11 @@
         }
         gameData = data;
         state.gamesBalance = Number(data.remaining_balance ?? 0);
-      } finally {
+      } catch (err) {
         state.startingGame = false;
+        console.error('start_secure_game exception:', err);
+        showToast('حدث خطأ في الاتصال بالخادم، حاول مجدداً.', 'error');
+        return;
       }
 
       const diffArabicMap = { easy: 'سهل', medium: 'متوسط', hard: 'صعب' };
@@ -4147,7 +4312,7 @@
           : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4';
 
       return `
-        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-5">
+        <main class="awj-board-view flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-5">
           <!-- الشريط العلوي للوحة -->
           <div class="neo-card neo-tone-1 px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2.5">
@@ -4404,7 +4569,7 @@
                     <!-- صندوق الإجابة الصحيحة -->
                     <div class="p-5 sm:p-6 rounded-3xl bg-deepbg border-[3px] border-[var(--ink)] shadow-[inset_0_3px_0_rgba(216,182,92,0.22),0_0_0_2px_var(--gold),5px_6px_0_var(--ink)]">
                       <div class="neo-pill neo-pill-gold mb-2.5">✨ الإجابة الصحيحة</div>
-                      <div class="font-display-yama text-xl sm:text-3xl text-[#F4E8CF]" style="line-height: 1.8;">${escapeHtml(aq.question.correctAnswer)}</div>
+                      <div class="font-display-yama text-xl sm:text-3xl text-white" style="line-height: 1.8;">${escapeHtml(aq.question.correctAnswer)}</div>
                       ${
                         aq.question.answerImage
                           ? `<div class="flex justify-center mt-4">
