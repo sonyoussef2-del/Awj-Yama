@@ -929,7 +929,7 @@
       .awj-board-view section[aria-label="لوحة الفئات والأسئلة"] .neo-card > .grid {
         gap: 0.4rem !important;
       }
-      .awj-board-view .tile-btn {
+  .awj-board-view .tile-btn {
         height: clamp(2.35rem, 5.2dvh, 3.05rem) !important;
         border-radius: 0.8rem !important;
         border-width: 2.5px !important;
@@ -939,14 +939,26 @@
       }
       .awj-board-view .tile-btn span:last-child {
         font-size: 0.62rem !important;
-        margin-top: 1px !important;
       }
+    }
+
+    /* رفع نص المستوى (سهل / متوسط / صعب) ليكون تحت الرقم مباشرة وبعيداً عن الظل السفلي */
+    .tile-btn {
+      padding-bottom: 4px !important;
+    }
+    .tile-btn .font-display-yama {
+      line-height: 1 !important;
+    }
+    .tile-btn span:last-child {
+      line-height: 1 !important;
+      margin-top: 0 !important;
+      transform: translateY(-3px);
     }
   </style>
 </head>
 <body class="mountain-backdrop min-h-screen text-white">
   <div id="app" class="min-h-screen flex flex-col"></div>
-
+⃁
   <!-- ربط بيانات الفئات الآمنة فقط بدون أي أسئلة -->
   <script src="./categories-meta.js"></script>
 
@@ -3397,12 +3409,13 @@
           </div>`
         : `<button type="button" onclick="openAuthModal()" class="neo-btn-sm px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-extrabold bg-pakistan hover:bg-moss text-white flex items-center gap-1.5 whitespace-nowrap"><span>👤</span><span class="hidden sm:inline">تسجيل الدخول</span><span class="sm:hidden">دخول</span></button>`;
 
-      const compactHeader = state.view === 'board' || state.view === 'question';
+     const compactHeader = state.view === 'board' || state.view === 'question';
+      const headerPosClass = compactHeader ? 'relative' : 'sticky top-0';
       return `
-        <header class="neo-header sticky top-0 z-40">
+        <header class="neo-header ${headerPosClass} z-40">
           <div class="max-w-7xl mx-auto px-3 sm:px-6 ${compactHeader ? 'h-14 sm:h-16' : 'h-16 sm:h-20 lg:h-[86px]'} flex items-center justify-between gap-2">
             <button type="button" onclick="handleNavClick('home')" class="flex items-center gap-2 sm:gap-3 text-right focus:outline-none group shrink-0 min-w-0">
-              <span class="${compactHeader ? 'w-9 h-9 sm:w-11 sm:h-11' : 'w-10 h-10 sm:w-13 sm:h-13 lg:w-14 lg:h-14'} rounded-xl sm:rounded-2xl bg-pakistan border-[2.5px] border-[var(--ink)] shadow-[3px_3px_0_var(--ink)] group-hover:-rotate-3 group-hover:-translate-y-0.5 transition flex items-center justify-center overflow-hidden shrink-0">
+              <span class="${compactHeader ? 'w-9 h-9 sm:w-11 sm:h-11' : 'w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14'} rounded-xl sm:rounded-2xl bg-pakistan border-[2.5px] border-[var(--ink)] shadow-[3px_3px_0_var(--ink)] group-hover:-rotate-3 group-hover:-translate-y-0.5 transition flex items-center justify-center overflow-hidden shrink-0">
                 <img src="${SITE_LOGO_SRC}" alt="شعار أَوْج" class="w-full h-full object-contain scale-110" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';" />
                 <span style="display:none;" class="text-xl sm:text-3xl">⛰️</span>
               </span>
