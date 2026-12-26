@@ -204,7 +204,7 @@
       z-index: 1;
     }
 
-   /* ===== البنر بعرض الشاشة الكامل مع خط ذهبي خفيف أسفله ===== */
+    /* ===== البنر بعرض الشاشة الكامل مع خط ذهبي خفيف أسفله ===== */
     .awj-banner-wrap {
       width: 100%;
       margin: 0;
@@ -724,17 +724,150 @@
     }
     select { color-scheme: dark; }
     html[data-theme="light"] select { color-scheme: light; }
+
+    /* ===== نظام التجاوب الشامل لجميع أحجام الشاشات ===== */
+    html, body, #app {
+      min-height: 100dvh;
+      max-width: 100%;
+    }
+    img, svg, video {
+      max-width: 100%;
+    }
+    h1, h2, h3, p, button, a, div {
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    /* دعم النوتش وشريط الإيماءات في الجوالات الحديثة */
+    header.neo-header {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    footer.neo-footer {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    [role="dialog"] > div {
+      max-height: 90dvh;
+    }
+
+    /* نص السؤال وصور السؤال/الإجابة بمقاسات مرنة لكل شاشة */
+    .awj-question-text {
+      font-size: clamp(1.3rem, 3.2vw, 2.45rem) !important;
+      line-height: 1.75 !important;
+    }
+    .awj-question-media {
+      max-height: min(42dvh, 320px);
+      width: auto;
+    }
+
+    /* شريط تبويبات قابل للسحب أفقياً على الجوال وملتف على الشاشات الأكبر */
+    .awj-scroll-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 0.5rem;
+      padding-bottom: 0.25rem;
+    }
+    .awj-scroll-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .awj-scroll-tabs > button {
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .awj-scroll-tabs {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        padding-bottom: 0;
+      }
+    }
+
+    /* إلغاء قفزة الـ Hover المزعجة على شاشات اللمس */
+    @media (hover: none) {
+      .neo-card-interactive:hover,
+      .neo-btn:hover:not(:disabled),
+      .neo-btn-sm:hover:not(:disabled),
+      .tile-btn:hover:not(:disabled),
+      .awj-hero-banner.is-clickable:hover img {
+        transform: none !important;
+      }
+    }
+
+    /* الجوالات الصغيرة والضيقة (320px حتى 480px) */
+    @media (max-width: 480px) {
+      .neo-card,
+      .card-surface {
+        border-radius: 1.25rem;
+        border-width: 2.5px;
+        box-shadow:
+          inset 0 3px 0 rgba(244, 232, 207, 0.14),
+          inset 0 -4px 0 rgba(11, 15, 11, 0.3),
+          0 0 0 1px color-mix(in srgb, var(--neo-rim-accent) 26%, transparent),
+          3px 4px 0 var(--neo-shadow);
+      }
+      .neo-sticker {
+        width: 2.85rem;
+        height: 2.85rem;
+        font-size: 1.35rem;
+        border-radius: 0.9rem;
+      }
+      .neo-circle-btn {
+        width: 2.35rem;
+        height: 2.35rem;
+        font-size: 1.05rem;
+      }
+      .neo-pill {
+        white-space: normal;
+        text-align: center;
+        max-width: 100%;
+        font-size: 0.68rem;
+        padding: 0.22rem 0.6rem;
+      }
+      .neo-btn {
+        border-width: 2.5px !important;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), 3px 4px 0 var(--ink);
+      }
+      .awj-question-text {
+        line-height: 1.6 !important;
+      }
+    }
+
+    /* شاشات اللابتوب القصيرة بالارتفاع (مثل 1366x768) لتجنب تمرير زائد في اللوحة */
+    @media (min-width: 1024px) and (max-height: 780px) {
+      .tile-btn {
+        height: 3rem !important;
+      }
+      .awj-question-media {
+        max-height: 32dvh;
+      }
+    }
+
+    /* الشاشات العريضة والتلفاز (1536px فأكثر) */
+    @media (min-width: 1536px) {
+      html:not([data-font-size="sm"]) {
+        font-size: 17px;
+      }
+      .max-w-7xl {
+        max-width: 88rem;
+      }
+    }
+    @media (min-width: 1920px) {
+      html:not([data-font-size="sm"]) {
+        font-size: 18px;
+      }
+    }
   </style>
 </head>
 <body class="mountain-backdrop min-h-screen text-white">
   <div id="app" class="min-h-screen flex flex-col"></div>
 
-<!-- ربط بيانات الفئات الآمنة فقط بدون أي أسئلة -->
+  <!-- ربط بيانات الفئات الآمنة فقط بدون أي أسئلة -->
   <script src="./categories-meta.js"></script>
 
-  <!-- 3) محرك اللعبة الرئيسي -->
+  <!-- محرك اللعبة الرئيسي -->
   <script>
-    const SITE_LOGO_SRC = './logo.png';
+  const SITE_LOGO_SRC = './logo.png';
     const SITE_BANNER_SRC = './banner.jpeg';
     const SITE_BANNER_MOBILE_SRC = './banner-mobile.png';
     const PACKAGES_BANNER_SRC = './banner-packages.jpg';
@@ -794,6 +927,7 @@
         </div>
       `;
     }
+
     const RESET_QUESTIONS_CODE = 'AWJ';
     const SUPABASE_URL = 'https://zwqtzqfpvphsstznwwxl.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_GXaq9kb9icF8VzH4AlRJXA_MVSylABP';
@@ -824,7 +958,7 @@
       tvMode: false,
       autoWikiImages: true,
     };
-  
+
     const TEAM_EMOJIS = ['🦁', '🐺', '🦅', '🐉', '🐯', '🦈', '🐻', '🦊', '🐼', '🦉', '🔥', '⚡', '👑', '🦂', '🐬', '⛰️', '🌙', '☀️'];
 
     const LIFELINE_CATALOG = [
@@ -972,7 +1106,8 @@
       { regex: /مارفل.*دي سي|دي سي.*مارفل/i, name: 'الأبطال الخارقون' },
       { regex: /العباسية.*العثمانية|العثمانية.*العباسية/i, name: 'تاريخ الخلافة' },
     ];
-  function normalizeCategorySpec(rawCat) {
+
+    function normalizeCategorySpec(rawCat) {
       const cat = { ...rawCat };
       const validGroups = new Set(CATEGORY_GROUPS_ORDER.map((g) => g.id));
       if (!validGroups.has(cat.group)) cat.group = 'general';
@@ -1249,59 +1384,12 @@
       return grouped;
     }
 
-    function validateQuestion(q, validCategorySlugs) {
-      const expectedPoints = { easy: 200, medium: 400, hard: 600 };
-      if (!q || typeof q.questionText !== 'string' || !q.questionText.trim()) return { valid: false };
-      if (!q.correctAnswer || !q.correctAnswer.trim()) return { valid: false };
-      if (!validCategorySlugs.has(q.categoryId)) return { valid: false };
-      if (!['easy', 'medium', 'hard'].includes(q.difficulty)) return { valid: false };
-      if (Number(q.points) !== expectedPoints[q.difficulty]) return { valid: false };
-      return { valid: true };
-    }
-
-    function buildQuestionsFromAuthoredSource(categories) {
-      const pointsMap = { easy: 200, medium: 400, hard: 600 };
-      const diffArabic = { easy: 'سهل', medium: 'متوسط', hard: 'صعب' };
-      const validSlugs = new Set(categories.map((c) => c.slug));
-      const questions = [];
-      if (typeof AUTHORED_QUESTIONS_SOURCE === 'undefined') return questions;
-      for (const cat of categories) {
-        const catSource = AUTHORED_QUESTIONS_SOURCE[cat.slug];
-        if (!catSource) continue;
-        for (const diff of ['easy', 'medium', 'hard']) {
-          const list = Array.isArray(catSource[diff]) ? catSource[diff] : [];
-          list.forEach((item, idx) => {
-            const candidate = {
-              id: `${cat.slug}-${diff[0]}-${String(idx + 1).padStart(2, '0')}`,
-              categoryId: cat.slug,
-              categoryName: cat.name,
-              categoryEmoji: cat.emoji,
-              difficulty: diff,
-              difficultyArabic: diffArabic[diff],
-              points: pointsMap[diff],
-              questionText: item.q,
-              correctAnswer: item.a,
-              questionImage: item.qImg || item.img || '',
-              answerImage: item.aImg || '',
-              verificationSource: item.src || cat.name,
-              createdAt: '2026-11-22',
-              verifiedAt: '2026-11-22',
-              status: 'published',
-            };
-            if (validateQuestion(candidate, validSlugs).valid) questions.push(candidate);
-          });
-        }
-      }
-      return questions;
-    }
-
     function buildInitialDatabase() {
       const rawCategories = typeof INITIAL_CATEGORIES_SPEC !== 'undefined' ? INITIAL_CATEGORIES_SPEC : [];
       const categories = rawCategories.map((c) => normalizeCategorySpec(c));
-      const questions = buildQuestionsFromAuthoredSource(categories);
       return {
         categories,
-        questions,
+        questions: [],
         playedQuestionIds: [],
         lastGameQuestionIds: [],
         favoriteCategorySlugs: [],
@@ -1318,19 +1406,9 @@
         if (!raw) { saveDatabase(fresh); return fresh; }
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object') { saveDatabase(fresh); return fresh; }
-        const mergedQuestions = [...fresh.questions];
-        const authoredKeySet = new Set(mergedQuestions.map((q) => `${q.categoryId}::${q.questionText.trim()}`));
-        for (const oldQ of (Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [])) {
-          if (!oldQ || !oldQ.categoryId || !oldQ.questionText) continue;
-          const key = `${oldQ.categoryId}::${oldQ.questionText.trim()}`;
-          if (!authoredKeySet.has(key)) {
-            authoredKeySet.add(key);
-            mergedQuestions.push({ ...oldQ, isCustom: true });
-          }
-        }
         const merged = {
           categories: fresh.categories,
-          questions: mergedQuestions,
+          questions: [],
           playedQuestionIds: Array.isArray(parsed.playedQuestionIds) ? parsed.playedQuestionIds : [],
           lastGameQuestionIds: Array.isArray(parsed.lastGameQuestionIds) ? parsed.lastGameQuestionIds : [],
           favoriteCategorySlugs: Array.isArray(parsed.favoriteCategorySlugs) ? parsed.favoriteCategorySlugs : [],
@@ -1365,12 +1443,11 @@
           gameHistory: Array.isArray(db.gameHistory) ? db.gameHistory : [],
           settings: db.settings || {},
           siteSettings: db.siteSettings || { ...DEFAULT_SITE_SETTINGS },
-          customQuestions: (db.questions || []).filter((q) => q.isCustom),
         }));
       } catch (err) {}
     }
 
-    /* ===== 1) حفظ واستعادة مسودة إعداد النزال تلقائياً ===== */
+    /* ===== حفظ واستعادة مسودة إعداد النزال تلقائياً ===== */
     function saveSetupDraft() {
       try {
         localStorage.setItem(STORAGE_KEYS.SETUP_DRAFT, JSON.stringify({
@@ -1556,7 +1633,7 @@
       return true;
     }
 
- async function loadCloudUserData(user, silent = false) {
+    async function loadCloudUserData(user, silent = false) {
       if (!supabaseClient || !user) return;
       if (!silent) {
         state.cloudLoading = true;
@@ -1621,6 +1698,7 @@
         console.error('loadCategoryQuestionCounts error:', err);
       }
     }
+
     async function syncPlayedQuestionsToCloud() {
       if (!supabaseClient || !state.user) return;
       try {
@@ -2223,7 +2301,6 @@
         </div>
       `;
     }
-
     function showToast(message, type = 'info') {
       const savedY = window.scrollY;
       state.toast = { message, type };
@@ -2252,6 +2329,7 @@
       render();
       requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
     }
+
     function closeConfirm() {
       const savedY = window.scrollY;
       state.confirmDialog = null;
@@ -2275,7 +2353,9 @@
       state.confirmDialog.onConfirm();
     }
 
-    function isInActiveRound() { return Boolean(state.game && !state.game.endedAt && (state.view === 'board' || state.view === 'question')); }
+    function isInActiveRound() {
+      return Boolean(state.game && !state.game.endedAt && (state.view === 'board' || state.view === 'question'));
+    }
 
     function handleNavClick(targetView) {
       if (state.view === targetView) return;
@@ -2429,7 +2509,8 @@
     function handleSmartRandomPickPreserveScroll() {
       pickRandomCategoriesPreserveScroll();
     }
-/* ===== ميزة الاختيار العشوائي حسب قسم أو أقسام يختارها المستخدم ===== */
+
+    /* ===== ميزة الاختيار العشوائي حسب قسم أو أقسام يختارها المستخدم ===== */
     function getRandomGroupOptions() {
       const cats = state.db.categories || [];
       const options = CATEGORY_GROUPS_ORDER
@@ -2491,13 +2572,6 @@
         showToast('اختر قسماً واحداً على الأقل للسحب العشوائي.', 'error');
         return;
       }
-      function handleSmartRandomPickPreserveScroll() {
-      if (Array.isArray(state.randomSelectedGroups) && state.randomSelectedGroups.length > 0) {
-        pickRandomCategoriesByGroupsPreserveScroll();
-      } else {
-        pickRandomCategoriesPreserveScroll();
-      }
-    }
 
       const targetCount = Math.max(MIN_CATEGORIES_COUNT, Math.min(MAX_CATEGORIES_COUNT, Number(state.randomPickCount) || 6));
       const pool = getCategoriesInSelectedRandomGroups();
@@ -2510,7 +2584,6 @@
       const freshPool = pool.filter((c) => !isCategoryExhausted(c.slug));
       const sourcePool = freshPool.length >= targetCount ? freshPool : pool;
 
-      // توزيع متوازن بين الأقسام المحددة مثل العشوائي الأساسي
       const byGroup = new Map();
       for (const c of shuffleArray(sourcePool)) {
         const key = selectedGroups.includes(c.group) ? c.group : 'favorites';
@@ -2849,7 +2922,7 @@
       render();
     }
 
-    /* ===== 4) مؤقت يكمل بالسالب بعد 0 (-00:01, -00:02...) ===== */
+    /* ===== مؤقت يكمل بالسالب بعد 0 (-00:01, -00:02...) ===== */
     function startQuestionTimer() {
       stopQuestionTimer();
       if (!state.activeQuestion || state.activeQuestion.timeLeft === null) return;
@@ -2865,7 +2938,9 @@
       }, 1000);
     }
 
-    function stopQuestionTimer() { if (timerIntervalId) { clearInterval(timerIntervalId); timerIntervalId = null; } }
+    function stopQuestionTimer() {
+      if (timerIntervalId) { clearInterval(timerIntervalId); timerIntervalId = null; }
+    }
 
     function formatSeconds(sec) {
       if (sec === null || sec === undefined) return 'مفتوح';
@@ -3121,7 +3196,8 @@
       const secs = totalSec % 60;
       return mins === 0 ? `${secs} ثانية` : `${mins} دقيقة و ${secs} ثانية`;
     }
- function renderHeader() {
+
+    function renderHeader() {
       const isLight = state.siteSettings.theme === 'light';
       const catTotal = state.db.categories.length;
       const user = state.user;
@@ -3185,11 +3261,11 @@
             </div>
           </div>
 
-          <div class="flex lg:hidden items-center justify-around gap-1 border-t-[3px] border-[var(--ink)] bg-pakistan px-2 py-1.5 text-[11px] font-extrabold">
+          <div class="grid grid-cols-5 lg:hidden gap-1 border-t-[3px] border-[var(--ink)] bg-pakistan px-1.5 py-1.5 text-[10px] sm:text-[11px] font-extrabold">
             ${navItems.map((item) => `
-              <button type="button" onclick="handleNavClick('${item.id}')" class="px-2.5 py-1 rounded-full whitespace-nowrap transition flex items-center gap-1 ${state.view === item.id ? 'btn-cartoon-gold !border-2 !shadow-[2px_2px_0_var(--ink)]' : 'text-white/85'}">
-                <span class="text-xs leading-none">${item.icon}</span>
-                <span>${item.mobileLabel}</span>
+              <button type="button" onclick="handleNavClick('${item.id}')" class="px-1 py-1.5 rounded-xl whitespace-nowrap transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1 min-w-0 ${state.view === item.id ? 'btn-cartoon-gold !border-2 !shadow-[2px_2px_0_var(--ink)]' : 'text-white/85'}">
+                <span class="text-sm sm:text-xs leading-none">${item.icon}</span>
+                <span class="truncate max-w-full">${item.mobileLabel}</span>
               </button>
             `).join('')}
           </div>
@@ -3219,9 +3295,9 @@
       return tabs;
     }
 
-   function renderHomeView() {
+    function renderHomeView() {
       const catTotal = state.db.categories.length;
-  const totalQuestions = state.db.categories.reduce((sum, c) => sum + Number(c.stats?.total || 0), 0);
+      const totalQuestions = state.db.categories.reduce((sum, c) => sum + Number(c.stats?.total || 0), 0);
       const latestCats = [...state.db.categories]
         .sort((a, b) => (b.id || 0) - (a.id || 0))
         .slice(0, 8);
@@ -3263,7 +3339,7 @@
           )}
 
           <section class="relative overflow-hidden">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-2 pb-6 sm:pt-10 sm:pb-8 space-y-6">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-6 sm:pt-10 sm:pb-8 space-y-6">
               <!-- بطاقات الإحصائيات -->
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
                 <div class="neo-card neo-tone-0 p-4 sm:p-5 flex items-center justify-between gap-3">
@@ -3335,6 +3411,7 @@
         </main>
       `;
     }
+
     function formatSarPrice(val) {
       return Number.isInteger(val) ? String(val) : Number(val).toFixed(2);
     }
@@ -3391,11 +3468,11 @@
               <h2 class="font-display-yama text-xl sm:text-2xl text-white">اختر باقتك</h2>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 ${PACKAGES_CATALOG.map((pkg, idx) => `
-                  <div class="neo-card neo-card-interactive ${pkgTones[idx % pkgTones.length]} p-6 flex flex-col justify-between gap-5">
+                  <div class="neo-card neo-card-interactive ${pkg.featured ? 'neo-card-gold' : pkgTones[idx % pkgTones.length]} p-6 flex flex-col justify-between gap-5">
                     <div class="space-y-4">
                       <div class="flex items-start justify-between gap-3">
                         <div class="space-y-1.5">
-                          <span class="neo-pill">${pkg.badge}</span>
+                          <span class="neo-pill ${pkg.featured ? 'neo-pill-gold' : ''}">${pkg.badge}</span>
                           <h3 class="font-display-yama text-2xl text-current pt-1">${pkg.name}</h3>
                         </div>
                         <div class="neo-sticker">${pkg.emoji}</div>
@@ -3410,7 +3487,7 @@
                         ${pkg.features.map((f) => `<li class="flex items-center gap-2"><span>✓</span><span>${f}</span></li>`).join('')}
                       </ul>
                     </div>
-                    <button type="button" onclick="handlePackagePurchaseClick('${pkg.id}')" class="neo-btn w-full py-3.5 px-4 font-display-yama text-sm bg-deepbg hover:bg-pakistan text-white flex items-center justify-between">
+                    <button type="button" onclick="handlePackagePurchaseClick('${pkg.id}')" class="neo-btn w-full py-3.5 px-4 font-display-yama text-sm ${pkg.featured ? 'btn-cartoon-gold' : 'bg-deepbg hover:bg-pakistan text-white'} flex items-center justify-between">
                       <span>شراء الباقة (${formatSarPrice(pkg.price)} ر.س)</span>
                       <span class="text-lg">‹</span>
                     </button>
@@ -3439,7 +3516,6 @@
         </main>
       `;
     }
-
     function quickSelectCategoryAndCreate(slug) {
       const proceedSelect = () => {
         if (!state.selectedCategorySlugs.includes(slug)) {
@@ -3540,6 +3616,7 @@
       saveDatabase(state.db);
       syncPlayedQuestionsToCloud();
     }
+
     function renderGroupSectionHeader(grp, count) {
       return `
         <div class="neo-card neo-tone-1 px-4 py-3.5 sm:px-5 sm:py-4 flex flex-wrap items-center justify-between gap-3">
@@ -3588,10 +3665,10 @@
               return `
                 <div class="relative">
                   <button type="button" onclick="toggleFavoriteCategory('${cat.slug}', event)" title="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}" aria-label="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}" class="absolute top-3 left-3 z-10 w-8 h-8 rounded-full flex items-center justify-center text-base border-2 transition ${isFav ? 'bg-amber-400 border-[var(--bg-deep)] text-[var(--bg-deep)] shadow-[0_2px_0_var(--bg-deep)]' : 'bg-deepbg/85 border-[var(--neo-rim)]/70 text-white/60 hover:text-amber-300'}">${isFav ? '★' : '☆'}</button>
-                  <button type="button" ${limitReached ? 'disabled' : ''} onclick="toggleCategorySelectionPreserveScroll('${cat.slug}')" class="neo-card ${limitReached ? 'opacity-50 cursor-not-allowed' : 'neo-card-interactive'} ${toneClass} group w-full h-full text-right p-5 flex items-stretch justify-between gap-4 min-h-[164px]">
+                  <button type="button" ${limitReached ? 'disabled' : ''} onclick="toggleCategorySelectionPreserveScroll('${cat.slug}')" class="neo-card ${limitReached ? 'opacity-50 cursor-not-allowed' : 'neo-card-interactive'} ${toneClass} group w-full h-full text-right p-4 sm:p-5 flex items-stretch justify-between gap-3 sm:gap-4 min-h-[156px] sm:min-h-[164px]">
                     <div class="flex flex-col justify-between gap-3 flex-1 min-w-0">
                       <div class="space-y-1.5">
-                        <div class="font-display-yama text-lg sm:text-xl text-current leading-snug">${escapeHtml(cat.name)}</div>
+                        <div class="font-display-yama text-lg sm:text-xl text-current leading-snug pl-8">${escapeHtml(cat.name)}</div>
                         <p class="neo-subtext text-xs sm:text-sm opacity-85 leading-relaxed line-clamp-2">${escapeHtml(cat.desc)}</p>
                       </div>
                       <div class="flex flex-wrap items-center gap-1.5 pt-1">
@@ -3613,7 +3690,7 @@
       `).join('')}</div>`;
     }
 
-   function renderStep1Categories() {
+    function renderStep1Categories() {
       const count = state.selectedCategorySlugs.length;
       const canProceed = count >= MIN_CATEGORIES_COUNT && count <= MAX_CATEGORIES_COUNT;
       const groupTabs = getCategoryGroupTabs();
@@ -3625,7 +3702,7 @@
 
       return `
         <div class="space-y-6">
-          <div class="neo-card neo-tone-0 p-5 space-y-4">
+          <div class="neo-card neo-tone-0 p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="space-y-0.5"><div class="font-display-yama text-lg sm:text-xl text-current">الفئات المختارة: <span class="text-reseda">${count} / ${MAX_CATEGORIES_COUNT}</span></div><div class="neo-subtext text-xs opacity-80">${canProceed ? 'يمكنك المتابعة إلى إعداد الفرق أو تعديل الفئات.' : 'اختر فئة واحدة على الأقل (حتى 6 فئات) للمتابعة.'}</div></div>
               <div class="flex items-center gap-2">
@@ -3634,7 +3711,7 @@
               </div>
             </div>
 
-            <!-- 2) شريط التشكيلة العشوائية (1 إلى 6 فئات) مع أيقونة الفلتر مدمجة داخل الزر -->
+            <!-- شريط التشكيلة العشوائية (1 إلى 6 فئات) مع أيقونة الفلتر مدمجة داخل الزر -->
             <div class="space-y-3 pt-3 border-t-2 border-[var(--neo-rim)]/25">
               <div class="flex flex-wrap items-center justify-between gap-2.5">
                 <div class="flex flex-wrap items-center gap-2">
@@ -3714,7 +3791,7 @@
           </div>
           <div class="flex flex-col sm:flex-row gap-3">
             <input id="create-cat-search-input" type="text" value="${escapeHtml(state.categorySearch)}" oninput="updateCategorySearchNoFlicker(this.value)" placeholder="ابحث عن فئة..." class="neo-input flex-1 px-4 py-3 text-white placeholder-white/45" />
-            <div class="flex flex-wrap gap-2">${groupTabs.map((tab) => `<button type="button" onclick="setCategoryGroupFilterPreserveScroll('${tab.id}')" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5 ${state.categoryGroupFilter === tab.id ? 'bg-fern border-[var(--neo-rim)] text-white shadow-[0_3px_0_var(--neo-rim)]' : 'bg-pakistan border-[var(--neo-rim-soft)]/55 text-white/80 hover:text-white hover:bg-moss'}"><span>${tab.emoji}</span><span>${tab.label}</span></button>`).join('')}</div>
+            <div class="awj-scroll-tabs">${groupTabs.map((tab) => `<button type="button" onclick="setCategoryGroupFilterPreserveScroll('${tab.id}')" class="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5 ${state.categoryGroupFilter === tab.id ? 'bg-fern border-[var(--neo-rim)] text-white shadow-[0_3px_0_var(--neo-rim)]' : 'bg-pakistan border-[var(--neo-rim-soft)]/55 text-white/80 hover:text-white hover:bg-moss'}"><span>${tab.emoji}</span><span>${tab.label}</span></button>`).join('')}</div>
           </div>
           <div id="create-categories-results">${renderCreateCategoriesListHtml()}</div>
         </div>
@@ -3727,9 +3804,11 @@
       render();
       requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
     }
+
     function setCategoryGroupFilterPreserveScroll(groupId) {
       preserveScrollRun(() => { state.categoryGroupFilter = groupId; });
     }
+
     function toggleCategorySelectionPreserveScroll(slug) {
       const idx = state.selectedCategorySlugs.indexOf(slug);
       if (idx >= 0) {
@@ -3773,6 +3852,7 @@
         saveSetupDraft();
       });
     }
+
     function clearSelectedCategoriesPreserveScroll() {
       preserveScrollRun(() => {
         state.selectedCategorySlugs = [];
@@ -3780,7 +3860,6 @@
       });
     }
 
-    /* ===== 5) تحديث نتائج البحث فقط بدون إعادة رسم حقل الإدخال (يمنع اختفاء الكيبورد بالجوال) ===== */
     function updateCategorySearchNoFlicker(val) {
       state.categorySearch = val;
       const box = document.getElementById('create-categories-results');
@@ -3822,20 +3901,20 @@
             ${state.teams.map((team, idx) => {
               const pal = TEAM_PALETTES[team.paletteIndex % TEAM_PALETTES.length];
               return `
-                <div class="neo-card neo-tone-0 p-5 space-y-4" style="border-color: ${pal.border}; box-shadow: 0 6px 0 ${pal.border}, 4px 6px 0 ${pal.border};">
+                <div class="neo-card neo-tone-0 p-4 sm:p-5 space-y-4" style="border-color: ${pal.border}; box-shadow: 0 6px 0 ${pal.border}, 4px 6px 0 ${pal.border};">
                   <div class="flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
                       <span class="neo-sticker !w-12 !h-12 !text-2xl" style="background: ${pal.badgeBg}; border-color: ${pal.border}; box-shadow: 3px 3px 0 ${pal.border};">${team.emoji}</span>
-                      <div><div class="text-xs font-bold text-white/65">الفريق #${idx + 1}</div><div class="font-display-yama text-lg" style="color: ${pal.hex};">${escapeHtml(team.name)}</div></div>
+                      <div class="min-w-0"><div class="text-xs font-bold text-white/65">الفريق #${idx + 1}</div><div class="font-display-yama text-lg truncate" style="color: ${pal.hex};">${escapeHtml(team.name)}</div></div>
                     </div>
-                    <span class="neo-pill" style="border-color: ${pal.border}; color: ${pal.hex};">${pal.name}</span>
+                    <span class="neo-pill shrink-0" style="border-color: ${pal.border}; color: ${pal.hex};">${pal.name}</span>
                   </div>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div><label class="block text-xs font-bold text-white/80 mb-1.5">اسم الفريق</label><input type="text" maxlength="32" value="${escapeHtml(team.name)}" oninput="updateTeamName('${team.id}', this.value)" class="neo-input w-full px-3.5 py-2.5 text-white" /></div>
                     <div><label class="block text-xs font-bold text-white/80 mb-1.5">أسماء أعضاء الفريق (اختياري)</label><input type="text" maxlength="140" value="${escapeHtml(team.members || '')}" oninput="updateTeamMembers('${team.id}', this.value)" placeholder="مثال: يوسف، خالد، عمر" class="neo-input w-full px-3.5 py-2.5 text-white placeholder-white/40" /></div>
                   </div>
                   <div><div class="text-xs font-bold text-white/80 mb-1.5">اختر رمز الفريق</div><div class="flex flex-wrap gap-1.5">${TEAM_EMOJIS.map((em) => `<button type="button" onclick="updateTeamEmoji('${team.id}', '${em}')" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg border-2 transition ${team.emoji === em ? 'bg-fern border-[var(--neo-rim)] shadow-[0_3px_0_var(--neo-rim)] scale-105' : 'bg-deepbg border-[var(--neo-rim-soft)]/35 hover:bg-moss'}">${em}</button>`).join('')}</div></div>
-                  <div><div class="text-xs font-bold text-white/80 mb-2">لون الفريق (20 لوناً)</div><div class="grid grid-cols-4 sm:grid-cols-5 gap-1.5">${TEAM_PALETTES.map((p, pIdx) => `<button type="button" onclick="updateTeamPalette('${team.id}', ${pIdx})" class="px-2 py-1.5 rounded-full text-[11px] font-extrabold border-2 flex items-center gap-1.5 transition ${team.paletteIndex === pIdx ? 'bg-moss border-white text-white shadow scale-[1.03]' : 'bg-deepbg/85 border-[var(--neo-rim-soft)]/30 text-white/80 hover:border-white/60'}" style="${team.paletteIndex === pIdx ? `box-shadow: 0 3px 0 ${p.hex}; border-color: ${p.hex};` : ''}"><span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/50" style="background: ${p.hex};"></span><span class="truncate">${p.name}</span></button>`).join('')}</div></div>
+                  <div><div class="text-xs font-bold text-white/80 mb-2">لون الفريق (20 لوناً)</div><div class="grid grid-cols-2 min-[400px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-1.5">${TEAM_PALETTES.map((p, pIdx) => `<button type="button" onclick="updateTeamPalette('${team.id}', ${pIdx})" class="px-2 py-1.5 rounded-full text-[11px] font-extrabold border-2 flex items-center gap-1.5 transition ${team.paletteIndex === pIdx ? 'bg-moss border-white text-white shadow scale-[1.03]' : 'bg-deepbg/85 border-[var(--neo-rim-soft)]/30 text-white/80 hover:border-white/60'}" style="${team.paletteIndex === pIdx ? `box-shadow: 0 3px 0 ${p.hex}; border-color: ${p.hex};` : ''}"><span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/50" style="background: ${p.hex};"></span><span class="truncate">${p.name}</span></button>`).join('')}</div></div>
                 </div>
               `;
             }).join('')}
@@ -3903,7 +3982,7 @@
       ];
       return `
         <div class="space-y-6">
-          <div class="neo-card neo-tone-0 p-6 space-y-6">
+          <div class="neo-card neo-tone-0 p-5 sm:p-6 space-y-6">
             <div class="space-y-2">
               <label for="game-title-input" class="block font-display-yama text-xl text-current">اسم المسابقة أو الجولة (اختياري)</label>
               <p class="neo-subtext text-xs sm:text-sm opacity-80">يظهر الاسم في أعلى لوحة النزال مثل: «لوحة نزال سهرة الخميس» وفي سجل النزالات.</p>
@@ -3958,15 +4037,15 @@
               <h3 class="font-display-yama text-lg text-current">خيارات إضافية</h3>
               <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-deepbg border-2 border-[var(--neo-rim-soft)]/50 cursor-pointer hover:border-[var(--neo-rim)] transition">
                 <div><div class="font-extrabold text-sm sm:text-base">🎲 اختيار الفريق الذي يبدأ عشوائياً</div><div class="text-xs text-white/70">تُجرى قرعة عشوائية تلقائية عند بدء النزال لتحديد صاحب الدور الأول</div></div>
-                <input type="checkbox" ${state.settings.randomStartTeam ? 'checked' : ''} onchange="setSettingField('randomStartTeam', this.checked)" class="w-5 h-5" />
+                <input type="checkbox" ${state.settings.randomStartTeam ? 'checked' : ''} onchange="setSettingField('randomStartTeam', this.checked)" class="w-5 h-5 shrink-0" />
               </label>
               <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-deepbg border-2 border-[var(--neo-rim-soft)]/50 cursor-pointer hover:border-[var(--neo-rim)] transition">
                 <div><div class="font-extrabold text-sm sm:text-base">خصم النقاط عند الإجابة الخاطئة</div><div class="text-xs text-white/70">يتيح إجراءً صريحاً لخصم قيمة السؤال من الفريق</div></div>
-                <input type="checkbox" ${state.settings.deductionsEnabled ? 'checked' : ''} onchange="setSettingField('deductionsEnabled', this.checked)" class="w-5 h-5" />
+                <input type="checkbox" ${state.settings.deductionsEnabled ? 'checked' : ''} onchange="setSettingField('deductionsEnabled', this.checked)" class="w-5 h-5 shrink-0" />
               </label>
               <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-deepbg border-2 border-[var(--neo-rim-soft)]/50 cursor-pointer hover:border-[var(--neo-rim)] transition">
                 <div><div class="font-extrabold text-sm sm:text-base">السماح بتعديل نقاط الفرق يدوياً للمقدم</div><div class="text-xs text-white/70">إتاحة أزرار تعديل سريعة (+ / -) على لوحة النزال</div></div>
-                <input type="checkbox" ${state.settings.hostAdjustmentsEnabled ? 'checked' : ''} onchange="setSettingField('hostAdjustmentsEnabled', this.checked)" class="w-5 h-5" />
+                <input type="checkbox" ${state.settings.hostAdjustmentsEnabled ? 'checked' : ''} onchange="setSettingField('hostAdjustmentsEnabled', this.checked)" class="w-5 h-5 shrink-0" />
               </label>
             </div>
           </div>
@@ -3989,7 +4068,7 @@
       const customTitle = (state.gameTitle || '').trim();
       return `
         <div class="space-y-6">
-          <div class="neo-card neo-tone-0 p-6 space-y-6">
+          <div class="neo-card neo-tone-0 p-5 sm:p-6 space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <h2 class="font-display-yama text-2xl text-current">${customTitle ? `ملخص نزال ${escapeHtml(customTitle)} ⛰️` : 'ملخص النزال قبل البدء ⛰️'}</h2>
               ${supabaseClient ? `<span class="neo-pill">🎟️ الرصيد: ${balanceText}</span>` : ''}
@@ -4020,101 +4099,151 @@
           </div>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <button type="button" onclick="setSetupStep(3)" class="neo-btn px-5 py-3.5 font-extrabold bg-pakistan hover:bg-moss text-white">› السابق: الإعدادات</button>
-            <button type="button" ${!validCats || state.startingGame ? 'disabled' : ''} onclick="startNewGame()" class="neo-btn px-8 py-4 font-display-yama text-lg sm:text-xl ${validCats && !state.startingGame ? 'bg-fern hover:bg-reseda text-white cursor-pointer' : 'bg-pakistan text-white/40'}">${state.startingGame ? 'جاري تجهيز النزال...' : 'ابدأ النزال ⛰️ ‹'}</button>
+            <button type="button" ${!validCats || state.startingGame ? 'disabled' : ''} onclick="startNewGame()" class="neo-btn px-8 py-4 font-display-yama text-lg sm:text-xl ${validCats && !state.startingGame ? 'btn-cartoon-gold cursor-pointer' : 'bg-pakistan text-white/40'}">${state.startingGame ? 'جاري تجهيز النزال...' : 'ابدأ النزال ⛰️ ‹'}</button>
           </div>
         </div>
       `;
     }
-function renderGameBoardView() {
-      if (!state.game) return `<main class="flex-1 max-w-4xl mx-auto px-4 py-16 text-center"><div class="neo-card neo-tone-0 p-8 space-y-4"><h1 class="font-display-yama text-2xl text-current">لا يوجد نزال نشط حالياً</h1><button type="button" onclick="openCreateGame()" class="neo-btn px-6 py-3 font-display-yama bg-fern hover:bg-reseda text-white">ابدأ النزال</button></div></main>`;
+
+    function renderGameBoardView() {
+      if (!state.game) {
+        return `
+          <main class="flex-1 max-w-4xl mx-auto px-4 py-16 text-center">
+            <div class="neo-card neo-tone-0 p-8 sm:p-10 space-y-5">
+              <div class="flex justify-center"><div class="neo-sticker !w-16 !h-16 !text-4xl">⛰️</div></div>
+              <h1 class="font-display-yama text-2xl sm:text-3xl text-current">لا يوجد نزال نشط حالياً</h1>
+              <p class="neo-subtext text-sm">جهّز فرقك وفئاتك وابدأ التحدي للوصول إلى القمة.</p>
+              <div>
+                <button type="button" onclick="openCreateGame()" class="neo-btn btn-cartoon-gold px-7 py-3.5 font-display-yama text-base">ابدأ النزال ‹</button>
+              </div>
+            </div>
+          </main>
+        `;
+      }
+
       const colCount = state.game.categories.length;
       const teamCount = state.game.teams.length;
       const currentTurnIdx = (state.game.currentTurnTeamIndex || 0) % teamCount;
-      const boardHeading = (state.game.title || '').trim() ? `لوحة نزال ${escapeHtml(state.game.title.trim())}` : 'لوحة نزال أَوْج';
-      const boardGridClass = colCount === 1 ? 'grid-cols-1 max-w-md mx-auto' : colCount === 2 ? 'grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto' : 'grid-cols-2 lg:grid-cols-3';
+      const completedCount = state.game.tiles.filter((t) => t.completed).length;
+      const totalTiles = state.game.tiles.length;
+      const boardHeading = (state.game.title || '').trim()
+        ? `لوحة نزال ${escapeHtml(state.game.title.trim())}`
+        : 'لوحة نزال أَوْج';
+
+      const boardGridClass =
+        colCount === 1
+          ? 'grid-cols-1 max-w-md mx-auto'
+          : colCount === 2
+          ? 'grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto'
+          : 'grid-cols-1 min-[520px]:grid-cols-2 lg:grid-cols-3';
+
       const teamsGridClass =
         teamCount === 2
-          ? 'grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto gap-4'
+          ? 'grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto gap-3.5 sm:gap-4'
           : teamCount === 3
-          ? 'grid-cols-1 sm:grid-cols-3 gap-4'
+          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4'
           : teamCount === 4
-          ? 'grid-cols-2 lg:grid-cols-4 gap-4'
-          : 'grid-cols-2 sm:grid-cols-3 gap-4';
+          ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4'
+          : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4';
 
       return `
-        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
-          <div class="neo-card neo-tone-0 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="neo-sticker !w-9 !h-9 !text-lg">⛰️</span>
-              <span class="font-display-yama text-base sm:text-lg text-current">${boardHeading}</span>
-              <span class="neo-pill !text-[11px] !py-0.5">${colCount} ${colCount === 1 ? 'فئة' : 'فئات'}</span>
+        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-5">
+          <!-- الشريط العلوي للوحة -->
+          <div class="neo-card neo-tone-1 px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="neo-sticker !w-10 !h-10 !text-xl">⛰️</span>
+              <span class="font-display-yama text-base sm:text-xl text-current">${boardHeading}</span>
+              <span class="neo-pill">${colCount} ${colCount === 1 ? 'فئة' : 'فئات'}</span>
+              <span class="neo-pill neo-pill-gold">✓ ${completedCount} / ${totalTiles} سؤال</span>
             </div>
-            <button type="button" onclick="confirmEndGameEarly()" class="neo-btn-sm px-4 py-1.5 text-xs font-extrabold bg-deepbg hover:bg-moss text-white">إنهاء وعرض النتائج</button>
+            <button type="button" onclick="confirmEndGameEarly()" class="neo-btn-sm px-4 py-2 text-xs sm:text-sm font-extrabold bg-deepbg hover:bg-moss text-white">إنهاء وعرض النتائج 🏁</button>
           </div>
 
+          <!-- بطاقات الفرق -->
           <section aria-label="نتائج الفرق" class="grid ${teamsGridClass}">
             ${state.game.teams.map((team, teamIdx) => {
               const pal = TEAM_PALETTES[team.paletteIndex % TEAM_PALETTES.length];
               const isTurn = teamIdx === currentTurnIdx;
-              const selectedLfs = (Array.isArray(team.selectedLifelines) ? team.selectedLifelines : []).map((id) => LIFELINE_CATALOG.find((x) => x.id === id)).filter(Boolean);
+              const selectedLfs = (Array.isArray(team.selectedLifelines) ? team.selectedLifelines : [])
+                .map((id) => LIFELINE_CATALOG.find((x) => x.id === id))
+                .filter(Boolean);
               const used = team.usedLifelines || {};
               const isDoubleArmedHere = state.game.pendingDoubleTeamId === team.id;
 
               return `
-                <div class="neo-card neo-tone-0 p-4 flex flex-col justify-between gap-3 relative transition ${isTurn ? '-translate-y-0.5' : ''}" style="border-color: ${pal.border}; box-shadow: ${isTurn ? `0 7px 0 ${pal.border}, 4px 7px 0 ${pal.border}` : `0 4px 0 ${pal.border}99`};">
+                <div
+                  class="neo-card ${isTurn ? 'neo-tone-2 -translate-y-1' : 'neo-tone-0'} p-4 flex flex-col justify-between gap-3 relative transition"
+                  style="box-shadow: inset 0 4px 0 rgba(244,232,207,0.14), inset 0 -5px 0 rgba(11,15,11,0.34), 0 0 0 ${isTurn ? '3px' : '1.5px'} ${pal.border}, ${isTurn ? '6px 8px 0' : '4px 5px 0'} var(--neo-shadow);"
+                >
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
-                      <span class="neo-sticker !w-10 !h-10 !text-xl" style="background: ${pal.badgeBg}; border-color: ${pal.border}; box-shadow: 2px 3px 0 ${pal.border};">${team.emoji}</span>
+                      <span class="neo-sticker !w-11 !h-11 !text-xl" style="background-color: ${pal.badgeBg}; box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), 2px 3px 0 var(--ink);">${team.emoji}</span>
                       <div class="min-w-0">
                         <div class="font-display-yama text-sm sm:text-base truncate" style="color: ${pal.hex};">${escapeHtml(team.name)}</div>
-                        ${(team.members || '').trim() ? `<div class="text-[11px] font-bold text-white/70 truncate">${escapeHtml(team.members)}</div>` : ''}
+                        ${(team.members || '').trim() ? `<div class="text-[11px] font-bold text-white/75 truncate">${escapeHtml(team.members)}</div>` : ''}
                       </div>
                     </div>
-                    ${isTurn ? `<span class="px-3 py-1 rounded-full text-[11px] font-extrabold text-white border-2 border-[var(--neo-rim)] shrink-0" style="background: ${pal.hex};">🎯 الدور</span>` : `<button type="button" onclick="setTurnToTeam(${teamIdx})" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-deepbg hover:bg-moss text-white/85 border-2 border-[var(--neo-rim-soft)]/50 shrink-0 transition">نقل الدور</button>`}
+                    ${
+                      isTurn
+                        ? `<span class="px-3 py-1 rounded-full text-[11px] font-extrabold text-white border-2 border-[var(--ink)] shadow-[2px_2px_0_var(--ink)] shrink-0" style="background: ${pal.hex}; text-shadow: 0 1px 0 rgba(0,0,0,0.45);">🎯 الدور</span>`
+                        : `<button type="button" onclick="setTurnToTeam(${teamIdx})" class="neo-btn-sm px-3 py-1 rounded-full text-[11px] font-extrabold bg-deepbg hover:bg-moss text-white/90 shrink-0">نقل الدور</button>`
+                    }
                   </div>
 
                   ${
                     selectedLfs.length > 0
-                      ? `<div class="flex flex-wrap gap-1.5 pt-2 border-t-2 border-[var(--neo-rim)]/20">
+                      ? `<div class="flex flex-wrap gap-1.5 pt-2.5 border-t-2 border-[var(--ink)]/35">
                           ${selectedLfs.map((lf) => {
                             const isUsed = Boolean(used[lf.id]);
                             if (lf.id === 'double') {
                               if (isUsed) {
-                                return `<span class="neo-pill !text-[11px] !py-0.5 opacity-35 line-through">${lf.emoji} ${lf.label}</span>`;
+                                return `<span class="neo-pill !text-[11px] !py-0.5 opacity-40 line-through">${lf.emoji} ${lf.label}</span>`;
                               }
                               if (isTurn) {
-                                return `<button type="button" onclick="togglePendingDouble('${team.id}')" title="اضغط لتفعيل أو إلغاء الدبل قبل كشف السؤال" class="neo-btn-sm text-xs px-3 py-1 font-extrabold cursor-pointer ${isDoubleArmedHere ? 'bg-amber-400 !border-[var(--bg-deep)] text-black animate-pulse' : 'bg-fern hover:bg-reseda text-white'}">${isDoubleArmedHere ? '⚡ الدبل مفعّل ✕' : `${lf.emoji} ${lf.label}`}</button>`;
+                                return `<button type="button" onclick="togglePendingDouble('${team.id}')" title="اضغط لتفعيل أو إلغاء الدبل قبل كشف السؤال" class="neo-btn-sm text-xs px-3 py-1 font-extrabold cursor-pointer ${isDoubleArmedHere ? 'btn-cartoon-gold animate-pulse' : 'bg-fern hover:bg-moss text-white'}">${isDoubleArmedHere ? '⚡ الدبل مفعّل ✕' : `${lf.emoji} ${lf.label}`}</button>`;
                               }
                               return `<span title="يتفعّل في دور الفريق قبل كشف السؤال" class="neo-pill !text-[11px] !py-0.5">${lf.emoji} ${lf.label}</span>`;
                             }
-                            return `<span title="${lf.desc}" class="neo-pill !text-[11px] !py-0.5 ${isUsed ? 'opacity-35 line-through' : ''}">${lf.emoji} ${lf.label}</span>`;
+                            return `<span title="${lf.desc}" class="neo-pill !text-[11px] !py-0.5 ${isUsed ? 'opacity-40 line-through' : ''}">${lf.emoji} ${lf.label}</span>`;
                           }).join('')}
                         </div>`
                       : ''
                   }
 
-                  <div class="flex items-center justify-between gap-2 pt-2 border-t-2 border-[var(--neo-rim)]/20">
-                    <div class="font-display-yama text-2xl sm:text-3xl text-current leading-none">${team.score} <span class="text-xs font-bold opacity-70">نقطة</span></div>
-                    ${state.game.settings.hostAdjustmentsEnabled ? `<div class="flex items-center gap-1.5"><button type="button" onclick="adjustTeamScoreManual('${team.id}', 100)" class="neo-btn-sm px-2.5 py-1 text-xs font-extrabold bg-moss hover:bg-fern text-white">+100</button><button type="button" onclick="adjustTeamScoreManual('${team.id}', -100)" class="neo-btn-sm px-2.5 py-1 text-xs font-extrabold bg-deepbg hover:bg-moss text-white">-100</button></div>` : ''}
+                  <div class="flex items-center justify-between gap-2 pt-2.5 border-t-2 border-[var(--ink)]/35">
+                    <div class="flex items-baseline gap-1.5">
+                      <span class="font-display-yama text-2xl sm:text-3xl text-current leading-none tabular-nums">${team.score}</span>
+                      <span class="text-xs font-extrabold opacity-75">نقطة</span>
+                    </div>
+                    ${
+                      state.game.settings.hostAdjustmentsEnabled
+                        ? `<div class="flex items-center gap-1.5">
+                            <button type="button" onclick="adjustTeamScoreManual('${team.id}', 100)" class="neo-btn-sm px-2.5 py-1 text-xs font-extrabold bg-fern hover:bg-moss text-white">+100</button>
+                            <button type="button" onclick="adjustTeamScoreManual('${team.id}', -100)" class="neo-btn-sm px-2.5 py-1 text-xs font-extrabold bg-deepbg hover:bg-moss text-white">-100</button>
+                          </div>`
+                        : ''
+                    }
                   </div>
                 </div>
               `;
             }).join('')}
           </section>
 
-          <section aria-label="لوحة الفئات والأسئلة" class="pb-2">
+          <!-- لوحة الفئات وبلاطات النقاط -->
+          <section aria-label="لوحة الفئات والأسئلة" class="pb-3">
             <div class="grid ${boardGridClass} gap-4">
               ${state.game.categories.map((cat, idx) => {
                 const catTiles = state.game.tiles.filter((t) => t.categorySlug === cat.slug);
+                const catDone = catTiles.length > 0 && catTiles.every((t) => t.completed);
                 return `
-                  <div class="neo-card neo-tone-0 p-3 space-y-2 flex flex-col">
-                    <div class="px-3 py-2.5 rounded-2xl ${idx % 2 === 0 ? 'bg-fern' : 'bg-moss'} border-2 border-[var(--neo-rim)] shadow-[0_3px_0_var(--neo-rim)] text-center flex items-center justify-center gap-2 min-h-[48px]">
-                      <span class="text-xl shrink-0">${cat.emoji}</span>
-                      <span class="font-display-yama text-xs sm:text-sm text-white leading-tight truncate">${escapeHtml(cat.name)}</span>
+                  <div class="neo-card ${catDone ? 'neo-tone-0 opacity-75' : 'neo-tone-0'} p-3 sm:p-3.5 space-y-2.5 flex flex-col">
+                    <div class="px-3 py-2.5 rounded-2xl ${idx % 2 === 0 ? 'bg-fern' : 'bg-moss'} border-[2.5px] border-[var(--ink)] shadow-[inset_0_3px_0_rgba(244,232,207,0.16),3px_3px_0_var(--ink)] text-center flex items-center justify-center gap-2 min-h-[52px]">
+                      <span class="w-8 h-8 rounded-xl bg-[#F4E8CF] border-2 border-[var(--ink)] shadow-[1px_2px_0_var(--ink)] flex items-center justify-center text-base shrink-0 -rotate-3">${cat.emoji}</span>
+                      <span class="font-display-yama text-xs sm:text-sm text-[#F4E8CF] leading-tight truncate">${escapeHtml(cat.name)}</span>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">${catTiles.filter((t) => t.difficulty === 'easy').map((tile) => renderQuestionTileButton(tile)).join('')}</div>
-                    <div class="grid grid-cols-2 gap-2">${catTiles.filter((t) => t.difficulty === 'medium').map((tile) => renderQuestionTileButton(tile)).join('')}</div>
-                    <div class="grid grid-cols-2 gap-2">${catTiles.filter((t) => t.difficulty === 'hard').map((tile) => renderQuestionTileButton(tile)).join('')}</div>
+                    <div class="grid grid-cols-2 gap-2.5">${catTiles.filter((t) => t.difficulty === 'easy').map((tile) => renderQuestionTileButton(tile)).join('')}</div>
+                    <div class="grid grid-cols-2 gap-2.5">${catTiles.filter((t) => t.difficulty === 'medium').map((tile) => renderQuestionTileButton(tile)).join('')}</div>
+                    <div class="grid grid-cols-2 gap-2.5">${catTiles.filter((t) => t.difficulty === 'hard').map((tile) => renderQuestionTileButton(tile)).join('')}</div>
                   </div>
                 `;
               }).join('')}
@@ -4125,7 +4254,17 @@ function renderGameBoardView() {
     }
 
     function renderQuestionTileButton(tile) {
-      return `<button type="button" ${tile.completed ? 'disabled' : ''} onclick="openQuestionTile('${tile.id}')" class="tile-btn h-12 sm:h-14 flex flex-col items-center justify-center px-1.5"><span class="font-display-yama text-base sm:text-lg leading-none ${tile.completed ? 'line-through text-white/40' : 'text-white'}">${tile.points}</span><span class="text-[10px] font-bold text-white/80 mt-0.5">${tile.completed ? 'مكتمل' : tile.difficultyArabic}</span></button>`;
+      return `
+        <button
+          type="button"
+          ${tile.completed ? 'disabled' : ''}
+          onclick="openQuestionTile('${tile.id}')"
+          class="tile-btn tile-${tile.difficulty} h-14 sm:h-16 flex flex-col items-center justify-center px-1.5"
+        >
+          <span class="font-display-yama text-lg sm:text-xl leading-none tabular-nums ${tile.completed ? 'line-through text-white/40' : 'text-[#F4E8CF]'}">${tile.points}</span>
+          <span class="text-[10px] font-extrabold mt-0.5 ${tile.completed ? 'text-white/45' : 'text-white/85'}">${tile.completed ? '✓ مكتمل' : tile.difficultyArabic}</span>
+        </button>
+      `;
     }
 
     function confirmEndGameEarly() {
@@ -4148,39 +4287,78 @@ function renderGameBoardView() {
       const blockedTeam = aq.blockedTeamId ? state.game.teams.find((t) => t.id === aq.blockedTeamId) : null;
       const doubleOwner = aq.doubleTeamId ? state.game.teams.find((t) => t.id === aq.doubleTeamId) : null;
       const basePts = aq.basePoints || aq.points;
+      const isGoldenQuestion = aq.usedDouble || aq.difficulty === 'hard';
 
       return `
-        <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-col justify-center space-y-5">
-          <div class="neo-card neo-tone-0 p-4 flex flex-wrap items-center justify-between gap-3">
+        <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col justify-center space-y-5">
+          <!-- شريط بيانات السؤال والمؤقت -->
+          <div class="neo-card neo-tone-1 p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <span class="neo-sticker !w-12 !h-12 !text-2xl">${aq.categoryEmoji}</span>
-              <div><div class="font-display-yama text-base sm:text-lg text-current">${escapeHtml(aq.categoryName)}</div><div class="neo-subtext text-xs font-bold opacity-75">المستوى: ${aq.difficultyArabic}</div></div>
+              <div>
+                <div class="font-display-yama text-base sm:text-lg text-current">${escapeHtml(aq.categoryName)}</div>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span class="neo-pill !text-[11px] !py-0.5">المستوى: ${aq.difficultyArabic}</span>
+                </div>
+              </div>
             </div>
+
             <div class="flex flex-wrap items-center gap-2">
-              <span class="neo-pill" style="background: ${currentTurnPal.badgeBg}; border-color: ${currentTurnPal.border}; color: #FFFFFF;"><span>🎯 دور:</span><span>${currentTurnTeam.emoji}</span><span style="color: ${currentTurnPal.hex};">${escapeHtml(currentTurnTeam.name)}</span></span>
-              <span class="px-4 py-1.5 rounded-full bg-fern border-2 border-[var(--neo-rim)] shadow-[0_3px_0_var(--neo-rim)] font-display-yama text-sm sm:text-base text-white">${basePts} نقطة ${aq.usedDouble ? `(⚡ دبل لـ ${escapeHtml(doubleOwner?.name || '')}: ${basePts * 2})` : ''}</span>
-              ${aq.timeLeft !== null ? `<div class="flex items-center gap-2"><div id="question-timer-display" dir="ltr" class="px-4 py-1.5 rounded-full bg-deepbg border-2 border-[var(--neo-rim)] shadow-[0_3px_0_var(--neo-rim)] font-display-yama text-base sm:text-lg text-white tabular-nums ${isUrgent ? 'timer-urgent' : ''}">${formatSeconds(aq.timeLeft)}</div>${!aq.answerRevealed ? `<button type="button" onclick="togglePauseQuestionTimer()" class="neo-btn-sm px-3 py-1.5 text-xs font-extrabold bg-moss hover:bg-fern text-white">${aq.paused ? 'استئناف' : 'إيقاف'}</button>` : ''}</div>` : `<span class="neo-pill">وقت مفتوح</span>`}
+              <span class="neo-pill" style="background: ${currentTurnPal.badgeBg}; border-color: var(--ink); box-shadow: 0 0 0 1.5px ${currentTurnPal.border}, 2px 2px 0 var(--ink); color: #F4E8CF;">
+                <span>🎯 دور:</span>
+                <span>${currentTurnTeam.emoji}</span>
+                <span style="color: ${currentTurnPal.hex};">${escapeHtml(currentTurnTeam.name)}</span>
+              </span>
+
+              <span class="neo-pill ${isGoldenQuestion ? 'neo-pill-gold' : '!bg-fern !text-[#F4E8CF]'} !px-4 !py-1.5 !text-sm">
+                ${basePts} نقطة ${aq.usedDouble ? `• ⚡ دبل (${basePts * 2})` : ''}
+              </span>
+
+              ${
+                aq.timeLeft !== null
+                  ? `<div class="flex items-center gap-2">
+                      <div id="question-timer-display" dir="ltr" class="px-4 py-1.5 rounded-full bg-deepbg border-[2.5px] border-[var(--ink)] shadow-[3px_3px_0_var(--ink)] font-display-yama text-base sm:text-lg text-[#F4E8CF] tabular-nums ${isUrgent ? 'timer-urgent' : ''}">${formatSeconds(aq.timeLeft)}</div>
+                      ${!aq.answerRevealed ? `<button type="button" onclick="togglePauseQuestionTimer()" class="neo-btn-sm px-3 py-1.5 text-xs font-extrabold bg-moss hover:bg-fern text-white">${aq.paused ? '▶ استئناف' : '⏸ إيقاف'}</button>` : ''}
+                    </div>`
+                  : `<span class="neo-pill">⏱️ وقت مفتوح</span>`
+              }
             </div>
           </div>
 
+          <!-- شريط الخواص المساعدة داخل السؤال -->
           ${
             !aq.answerRevealed && inQuestionLifelines.length > 0
-              ? `<div class="neo-card neo-tone-1 p-4 space-y-2.5">
+              ? `<div class="neo-card neo-tone-0 p-4 space-y-3">
                   <div class="flex flex-wrap items-center justify-center gap-2">
-                    <span class="text-xs font-extrabold text-current ml-1">مساعدات ${escapeHtml(currentTurnTeam.name)}:</span>
+                    <span class="neo-pill neo-pill-gold">مساعدات ${escapeHtml(currentTurnTeam.name)}</span>
                     ${inQuestionLifelines.map((id) => {
                       const lf = LIFELINE_CATALOG.find((x) => x.id === id);
                       if (!lf) return '';
                       const isUsed = Boolean(used[id]);
-                      const isActiveNow = (id === 'block' && aq.blockedTeamId) || (id === 'call' && aq.usedCall) || (id === 'twoAnswers' && aq.usedTwoAnswers);
-                      return `<button type="button" ${isUsed ? 'disabled' : ''} onclick="activateQuestionLifeline('${id}')" class="neo-btn-sm px-4 py-1.5 text-xs sm:text-sm font-extrabold ${isActiveNow ? 'bg-fern text-white' : isUsed ? 'bg-deepbg text-white/40 line-through' : 'bg-deepbg hover:bg-fern text-white'}">${lf.emoji} ${lf.label}</button>`;
+                      const isActiveNow =
+                        (id === 'block' && aq.blockedTeamId) ||
+                        (id === 'call' && aq.usedCall) ||
+                        (id === 'twoAnswers' && aq.usedTwoAnswers);
+                      return `
+                        <button
+                          type="button"
+                          ${isUsed ? 'disabled' : ''}
+                          onclick="activateQuestionLifeline('${id}')"
+                          class="neo-btn-sm px-4 py-1.5 text-xs sm:text-sm font-extrabold ${isActiveNow ? 'btn-cartoon-gold' : isUsed ? 'bg-deepbg text-white/40 line-through' : 'bg-moss hover:bg-fern text-white'}"
+                        >
+                          ${lf.emoji} ${lf.label}
+                        </button>
+                      `;
                     }).join('')}
                   </div>
                   ${
                     aq.pickingBlockTarget
-                      ? `<div class="flex flex-wrap items-center justify-center gap-2 pt-2.5 border-t-2 border-[var(--neo-rim)]/25">
+                      ? `<div class="flex flex-wrap items-center justify-center gap-2 pt-3 border-t-2 border-[var(--ink)]/35">
                           <span class="text-xs font-extrabold text-red-200">اختر الفريق المراد منعه من الإجابة:</span>
-                          ${state.game.teams.filter((t) => t.id !== currentTurnTeam.id).map((t) => `<button type="button" onclick="applyBlockToTeam('${t.id}')" class="neo-btn-sm px-3.5 py-1.5 text-xs font-extrabold bg-red-900 hover:bg-red-800 !border-red-300 text-white">${t.emoji} منع ${escapeHtml(t.name)}</button>`).join('')}
+                          ${state.game.teams
+                            .filter((t) => t.id !== currentTurnTeam.id)
+                            .map((t) => `<button type="button" onclick="applyBlockToTeam('${t.id}')" class="neo-btn-sm px-3.5 py-1.5 text-xs font-extrabold bg-red-900 hover:bg-red-800 text-white">${t.emoji} منع ${escapeHtml(t.name)}</button>`)
+                            .join('')}
                         </div>`
                       : ''
                   }
@@ -4188,14 +4366,15 @@ function renderGameBoardView() {
               : ''
           }
 
-          <div class="neo-card neo-tone-0 p-6 sm:p-10 text-center space-y-6">
+          <!-- بطاقة السؤال والإجابة -->
+          <div class="neo-card ${isGoldenQuestion ? 'neo-card-gold' : 'neo-tone-0'} p-5 sm:p-10 text-center space-y-6">
             ${
               aq.usedDouble || blockedTeam || aq.usedCall || aq.usedTwoAnswers
                 ? `<div class="flex flex-wrap items-center justify-center gap-2">
-                    ${aq.usedDouble ? `<span class="neo-pill !bg-amber-400 !text-black !border-[var(--bg-deep)]">⚡ دبل x2 مفعّل لـ ${escapeHtml(doubleOwner?.name || '')} فقط</span>` : ''}
-                    ${blockedTeam ? `<span class="neo-pill !bg-red-900 !border-red-300 !text-white">🚫 ${escapeHtml(blockedTeam.name)} ممنوع من الإجابة</span>` : ''}
-                    ${aq.usedCall ? `<span class="neo-pill bg-fern text-white">📞 اتصال بصديق مفعّل</span>` : ''}
-                    ${aq.usedTwoAnswers ? `<span class="neo-pill bg-fern text-white">✌️ خاصية إجابتين مفعّلة (فرصتان)</span>` : ''}
+                    ${aq.usedDouble ? `<span class="neo-pill neo-pill-gold">⚡ دبل x2 مفعّل لـ ${escapeHtml(doubleOwner?.name || '')} فقط</span>` : ''}
+                    ${blockedTeam ? `<span class="neo-pill !bg-red-900 !text-white">🚫 ${escapeHtml(blockedTeam.name)} ممنوع من الإجابة</span>` : ''}
+                    ${aq.usedCall ? `<span class="neo-pill !bg-fern !text-[#F4E8CF]">📞 اتصال بصديق مفعّل (+30 ث)</span>` : ''}
+                    ${aq.usedTwoAnswers ? `<span class="neo-pill !bg-fern !text-[#F4E8CF]">✌️ خاصية إجابتين مفعّلة (فرصتان)</span>` : ''}
                   </div>`
                 : ''
             }
@@ -4203,47 +4382,60 @@ function renderGameBoardView() {
             ${
               aq.question.questionImage
                 ? `<div class="flex justify-center">
-                    <img src="${escapeHtml(aq.question.questionImage)}" alt="صورة السؤال"
-                      class="max-h-64 sm:max-h-72 rounded-3xl border-[3px] border-[var(--neo-rim)] shadow-[0_6px_0_var(--neo-rim)] object-contain bg-white/95 p-4 cursor-zoom-in"
+                    <img
+                      src="${escapeHtml(aq.question.questionImage)}"
+                      alt="صورة السؤال"
+                      class="awj-question-media rounded-3xl border-[3px] border-[var(--ink)] shadow-[5px_6px_0_var(--ink)] object-contain bg-[#FFFDF7] p-3 cursor-zoom-in"
                       onclick="window.open(this.src, '_blank')"
-                      onerror="this.parentElement.style.display='none'" />
+                      onerror="this.parentElement.style.display='none'"
+                    />
                   </div>`
                 : ''
             }
 
-            <h1 class="allow-select font-display-yama text-2xl sm:text-4xl text-current" style="line-height: 2.1;">${escapeHtml(aq.question.questionText)}</h1>
+            <h1 class="allow-select awj-question-text font-display-yama text-current">${escapeHtml(aq.question.questionText)}</h1>
 
             ${
               !aq.answerRevealed
-                ? `<div class="pt-3"><button type="button" onclick="revealQuestionAnswer()" class="neo-btn px-9 py-4 font-display-yama text-lg sm:text-xl bg-fern hover:bg-reseda text-white">إظهار الإجابة ‹</button></div>`
-                : `<div class="pt-5 border-t-2 border-[var(--neo-rim)]/30 text-center space-y-5">
-                    <div class="p-5 sm:p-6 rounded-3xl bg-moss border-[2.5px] border-[var(--neo-rim)] shadow-[0_5px_0_var(--neo-rim)]">
-                      <div class="neo-pill mb-2">الإجابة الصحيحة</div>
-                      <div class="font-display-yama text-xl sm:text-3xl text-white" style="line-height: 1.8;">${escapeHtml(aq.question.correctAnswer)}</div>
+                ? `<div class="pt-3">
+                    <button type="button" onclick="revealQuestionAnswer()" class="neo-btn btn-cartoon-gold px-10 py-4 rounded-full font-display-yama text-lg sm:text-xl">إظهار الإجابة ‹</button>
+                  </div>`
+                : `<div class="pt-6 border-t-[3px] border-[var(--ink)]/35 text-center space-y-6">
+                    <!-- صندوق الإجابة الصحيحة -->
+                    <div class="p-5 sm:p-6 rounded-3xl bg-deepbg border-[3px] border-[var(--ink)] shadow-[inset_0_3px_0_rgba(216,182,92,0.22),0_0_0_2px_var(--gold),5px_6px_0_var(--ink)]">
+                      <div class="neo-pill neo-pill-gold mb-2.5">✨ الإجابة الصحيحة</div>
+                      <div class="font-display-yama text-xl sm:text-3xl text-[#F4E8CF]" style="line-height: 1.8;">${escapeHtml(aq.question.correctAnswer)}</div>
                       ${
                         aq.question.answerImage
                           ? `<div class="flex justify-center mt-4">
-                              <img src="${escapeHtml(aq.question.answerImage)}" alt="صورة الإجابة"
-                                class="max-h-56 rounded-2xl border-2 border-[var(--neo-rim)] shadow-[0_4px_0_var(--neo-rim)] object-contain bg-deepbg/40 cursor-zoom-in"
+                              <img
+                                src="${escapeHtml(aq.question.answerImage)}"
+                                alt="صورة الإجابة"
+                                class="awj-question-media rounded-2xl border-[3px] border-[var(--ink)] shadow-[4px_4px_0_var(--ink)] object-contain bg-[#FFFDF7] p-2 cursor-zoom-in"
                                 onclick="window.open(this.src, '_blank')"
-                                onerror="this.parentElement.style.display='none'" />
+                                onerror="this.parentElement.style.display='none'"
+                              />
                             </div>`
                           : aq.wikiImage
                           ? `<div class="flex flex-col items-center gap-2 mt-4">
-                              <img src="${escapeHtml(aq.wikiImage.src)}" alt="${escapeHtml(aq.question.correctAnswer)}"
-                                class="max-h-56 rounded-2xl border-2 border-[var(--neo-rim)] shadow-[0_4px_0_var(--neo-rim)] object-contain bg-deepbg/40 cursor-zoom-in"
+                              <img
+                                src="${escapeHtml(aq.wikiImage.src)}"
+                                alt="${escapeHtml(aq.question.correctAnswer)}"
+                                class="awj-question-media rounded-2xl border-[3px] border-[var(--ink)] shadow-[4px_4px_0_var(--ink)] object-contain bg-[#FFFDF7] p-2 cursor-zoom-in"
                                 onclick="window.open(this.src, '_blank')"
-                                onerror="this.parentElement.style.display='none'" />
-                              <a href="${escapeHtml(aq.wikiImage.sourceUrl)}" target="_blank" rel="noopener noreferrer"
-                                class="text-[11px] font-bold text-white/75 hover:text-white underline transition">
+                                onerror="this.parentElement.style.display='none'"
+                              />
+                              <a href="${escapeHtml(aq.wikiImage.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-white/75 hover:text-white underline transition">
                                 مصدر الصورة: ويكيميديا (${escapeHtml(aq.wikiImage.license)})${aq.wikiImage.artist ? ` • ${escapeHtml(aq.wikiImage.artist)}` : ''}
                               </a>
                             </div>`
                           : ''
                       }
                     </div>
-                    <div class="pt-2 space-y-4">
-                      <div class="font-display-yama text-lg sm:text-xl text-current text-center">من يستحق النقاط؟</div>
+
+                    <!-- احتساب النقاط -->
+                    <div class="pt-1 space-y-4">
+                      <div class="font-display-yama text-lg sm:text-xl text-current">من يستحق النقاط؟ 🏆</div>
                       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                         ${state.game.teams.map((team, teamIdx) => {
                           const pal = TEAM_PALETTES[team.paletteIndex % TEAM_PALETTES.length];
@@ -4252,22 +4444,51 @@ function renderGameBoardView() {
                           const isDoubledForThisTeam = aq.usedDouble && aq.doubleTeamId === team.id;
                           const teamAwardPts = isDoubledForThisTeam ? basePts * 2 : basePts;
                           return `
-                            <button type="button" ${isBlocked ? 'disabled' : ''} onclick="scoreQuestion('${team.id}', false)" class="neo-card ${isBlocked ? 'opacity-45 cursor-not-allowed' : 'neo-card-interactive'} bg-deepbg hover:bg-fern p-4 font-display-yama text-base sm:text-lg flex flex-col items-center justify-center gap-2" style="border-color: ${pal.border}; box-shadow: ${isBlocked ? 'none' : `0 5px 0 ${pal.border}`};">
-                              ${isBlocked ? `<span class="neo-pill !bg-red-900 !border-red-300 !text-white !text-[10px]">🚫 ممنوع من الإجابة</span>` : isTurn ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white" style="background: ${pal.hex};">🎯 صاحب الدور</span>` : ''}
-                              <div class="flex items-center justify-center gap-2"><span class="text-2xl">${team.emoji}</span><span style="color: ${pal.hex};">${escapeHtml(team.name)}</span><span class="neo-pill !text-xs !py-0.5">${isDoubledForThisTeam ? `⚡ +${teamAwardPts}` : `+${teamAwardPts}`}</span></div>
+                            <button
+                              type="button"
+                              ${isBlocked ? 'disabled' : ''}
+                              onclick="scoreQuestion('${team.id}', false)"
+                              class="neo-card ${isBlocked ? 'opacity-45 cursor-not-allowed' : 'neo-card-interactive'} bg-deepbg hover:bg-fern p-4 font-display-yama text-base sm:text-lg flex flex-col items-center justify-center gap-2"
+                              style="box-shadow: ${isBlocked ? 'none' : `0 0 0 2px ${pal.border}, 4px 5px 0 var(--ink)`};"
+                            >
+                              ${
+                                isBlocked
+                                  ? `<span class="neo-pill !bg-red-900 !text-white !text-[10px]">🚫 ممنوع من الإجابة</span>`
+                                  : isTurn
+                                  ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold text-white border border-[var(--ink)]" style="background: ${pal.hex};">🎯 صاحب الدور</span>`
+                                  : ''
+                              }
+                              <div class="flex items-center justify-center gap-2 flex-wrap">
+                                <span class="text-2xl">${team.emoji}</span>
+                                <span style="color: ${pal.hex};">${escapeHtml(team.name)}</span>
+                                <span class="neo-pill ${isDoubledForThisTeam ? 'neo-pill-gold' : ''} !text-xs !py-0.5">${isDoubledForThisTeam ? `⚡ +${teamAwardPts}` : `+${teamAwardPts}`}</span>
+                              </div>
                             </button>
                           `;
                         }).join('')}
                       </div>
+
                       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
                         <button type="button" onclick="scoreQuestion(null, false)" class="neo-btn px-7 py-3.5 font-display-yama text-base bg-moss hover:bg-fern text-white">لم يجب أحد</button>
-                        ${state.game.settings.deductionsEnabled ? state.game.teams.map((team) => { const dPts = (aq.usedDouble && aq.doubleTeamId === team.id) ? basePts * 2 : basePts; return `<button type="button" onclick="scoreQuestion('${team.id}', true)" class="neo-btn-sm px-4 py-2.5 text-xs font-extrabold bg-red-950 hover:bg-red-900 !border-red-400 text-red-100">خصم ${dPts} من ${escapeHtml(team.name)}</button>`; }).join('') : ''}
+                        ${
+                          state.game.settings.deductionsEnabled
+                            ? state.game.teams
+                                .map((team) => {
+                                  const dPts = aq.usedDouble && aq.doubleTeamId === team.id ? basePts * 2 : basePts;
+                                  return `<button type="button" onclick="scoreQuestion('${team.id}', true)" class="neo-btn-sm px-4 py-2.5 text-xs font-extrabold bg-red-950 hover:bg-red-900 text-red-100">خصم ${dPts} من ${escapeHtml(team.name)}</button>`;
+                                })
+                                .join('')
+                            : ''
+                        }
                       </div>
                     </div>
                   </div>`
             }
           </div>
-          <div class="flex justify-start"><button type="button" onclick="returnToBoardWithoutScoring()" class="neo-btn-sm px-4 py-2 text-xs font-extrabold bg-pakistan hover:bg-moss text-white">› العودة للوحة دون احتساب</button></div>
+
+          <div class="flex justify-start">
+            <button type="button" onclick="returnToBoardWithoutScoring()" class="neo-btn-sm px-4 py-2 text-xs font-extrabold bg-pakistan hover:bg-moss text-white">› العودة للوحة دون احتساب</button>
+          </div>
         </main>
       `;
     }
@@ -4278,6 +4499,7 @@ function renderGameBoardView() {
       saveActiveGameSession();
       render();
     }
+
     function returnToBoardWithoutScoring() {
       stopQuestionTimer();
       state.activeQuestion = null;
@@ -4295,23 +4517,23 @@ function renderGameBoardView() {
       const roundTitle = (state.game.title || '').trim();
       return `
         <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 space-y-8 relative">
-          <div class="neo-card neo-tone-2 p-6 sm:p-10 text-center space-y-5">
+          <div class="neo-card neo-card-gold p-6 sm:p-10 text-center space-y-5">
             <div class="flex justify-center"><div class="neo-sticker !w-20 !h-20 !text-5xl !rounded-3xl">🏆</div></div>
-            <div><span class="neo-pill">${winners.length > 1 ? 'تعادل مشترك في المركز الأول!' : roundTitle ? `بطل نزال ${escapeHtml(roundTitle)} ⛰️` : 'بطل نزال أَوْج ⛰️'}</span></div>
+            <div><span class="neo-pill neo-pill-gold">${winners.length > 1 ? 'تعادل مشترك في المركز الأول!' : roundTitle ? `بطل نزال ${escapeHtml(roundTitle)} ⛰️` : 'بطل نزال أَوْج ⛰️'}</span></div>
             <h1 class="font-display-yama text-3xl sm:text-5xl text-current">${winners.map((w) => `${w.emoji} ${escapeHtml(w.name)}`).join(' و ')}</h1>
             <p class="font-display-yama text-2xl sm:text-3xl text-current">${topScore} نقطة</p>
-            <div class="grid grid-cols-3 gap-3 max-w-xl mx-auto pt-2">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto pt-2">
               <div class="p-3.5 rounded-2xl bg-deepbg border-2 border-[var(--neo-rim)] shadow-[0_3px_0_var(--neo-rim)] text-white"><div class="font-display-yama text-xl">${state.game.tiles.filter((t) => t.completed).length}</div><div class="text-xs text-white/75 font-bold">أسئلة مكتملة</div></div>
               <div class="p-3.5 rounded-2xl bg-deepbg border-2 border-[var(--neo-rim)] shadow-[0_3px_0_var(--neo-rim)] text-white"><div class="font-display-yama text-xl">${state.game.events.filter((e) => e.outcome === 'no_answer').length}</div><div class="text-xs text-white/75 font-bold">لم يجب أحد</div></div>
               <div class="p-3.5 rounded-2xl bg-deepbg border-2 border-[var(--neo-rim)] shadow-[0_3px_0_var(--neo-rim)] text-white"><div class="font-display-yama text-sm sm:text-base">${formatDuration(durationSec)}</div><div class="text-xs text-white/75 font-bold">مدة النزال</div></div>
             </div>
           </div>
-          <div class="neo-card neo-tone-0 p-6 space-y-3.5">
+          <div class="neo-card neo-tone-0 p-5 sm:p-6 space-y-3.5">
             <h2 class="font-display-yama text-xl text-current mb-3">ترتيب الفرق النهائي</h2>
-            ${ranked.map((team, idx) => { const pal = TEAM_PALETTES[team.paletteIndex % TEAM_PALETTES.length]; return `<div class="p-4 rounded-2xl bg-deepbg border-2 flex items-center justify-between gap-4" style="border-color: ${pal.border}; box-shadow: 0 4px 0 ${pal.border};"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-fern border-2 border-[var(--neo-rim)] text-white flex items-center justify-center font-display-yama text-sm shrink-0">#${idx + 1}</span><span class="text-2xl">${team.emoji}</span><div><div class="font-display-yama text-lg" style="color: ${pal.hex};">${escapeHtml(team.name)}</div>${(team.members || '').trim() ? `<div class="text-xs font-bold text-white/70">${escapeHtml(team.members)}</div>` : ''}</div></div><div class="font-display-yama text-2xl text-white">${team.score} نقطة</div></div>`; }).join('')}
+            ${ranked.map((team, idx) => { const pal = TEAM_PALETTES[team.paletteIndex % TEAM_PALETTES.length]; return `<div class="p-4 rounded-2xl bg-deepbg border-2 flex flex-wrap items-center justify-between gap-3" style="border-color: ${pal.border}; box-shadow: 0 4px 0 ${pal.border};"><div class="flex items-center gap-3 min-w-0"><span class="w-9 h-9 rounded-full bg-fern border-2 border-[var(--neo-rim)] text-white flex items-center justify-center font-display-yama text-sm shrink-0">#${idx + 1}</span><span class="text-2xl shrink-0">${team.emoji}</span><div class="min-w-0"><div class="font-display-yama text-base sm:text-lg truncate" style="color: ${pal.hex};">${escapeHtml(team.name)}</div>${(team.members || '').trim() ? `<div class="text-xs font-bold text-white/70 truncate">${escapeHtml(team.members)}</div>` : ''}</div></div><div class="font-display-yama text-xl sm:text-2xl text-white shrink-0">${team.score} نقطة</div></div>`; }).join('')}
           </div>
           <div class="flex flex-wrap items-center justify-center gap-3.5">
-            <button type="button" onclick="openCreateGame()" class="neo-btn px-7 py-3.5 font-display-yama text-base sm:text-lg bg-fern hover:bg-reseda text-white">العب مرة أخرى ‹</button>
+            <button type="button" onclick="openCreateGame()" class="neo-btn btn-cartoon-gold px-7 py-3.5 font-display-yama text-base sm:text-lg">العب مرة أخرى ‹</button>
             <button type="button" onclick="navigateTo('home')" class="neo-btn px-6 py-3.5 font-extrabold text-base bg-pakistan hover:bg-moss text-white">العودة للرئيسية</button>
             <button type="button" onclick="openHistoryDetail('${state.game.id}')" class="neo-btn px-6 py-3.5 font-extrabold text-base bg-moss hover:bg-fern text-white">عرض تفاصيل النزال</button>
           </div>
@@ -4319,7 +4541,7 @@ function renderGameBoardView() {
       `;
     }
 
-   function renderLibraryCategoriesListHtml() {
+    function renderLibraryCategoriesListHtml() {
       const filtered = getFilteredCategoriesForCurrentTab();
       const groupedSections = getGroupedCategories(filtered);
 
@@ -4336,11 +4558,11 @@ function renderGameBoardView() {
               const exhausted = isCategoryExhausted(cat.slug);
               const isFav = isFavoriteCategory(cat.slug);
               return `
-                <div onclick="quickSelectCategoryAndCreate('${cat.slug}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();quickSelectCategoryAndCreate('${cat.slug}');}" class="neo-card neo-card-interactive neo-tone-0 group relative cursor-pointer p-5 flex items-stretch justify-between gap-4 text-right min-h-[168px]">
+                <div onclick="quickSelectCategoryAndCreate('${cat.slug}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();quickSelectCategoryAndCreate('${cat.slug}');}" class="neo-card neo-card-interactive neo-tone-0 group relative cursor-pointer p-4 sm:p-5 flex items-stretch justify-between gap-3 sm:gap-4 text-right min-h-[156px] sm:min-h-[168px]">
                   <button type="button" onclick="toggleFavoriteCategory('${cat.slug}', event)" title="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}" aria-label="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}" class="absolute top-3 left-3 z-10 w-8 h-8 rounded-full flex items-center justify-center text-base border-2 transition ${isFav ? 'bg-amber-400 border-[var(--bg-deep)] text-[var(--bg-deep)] shadow-[0_2px_0_var(--bg-deep)]' : 'bg-deepbg/80 border-[var(--neo-rim)]/70 text-white/65 hover:text-amber-300'}">${isFav ? '★' : '☆'}</button>
                   <div class="flex flex-col justify-between gap-3 flex-1 min-w-0">
                     <div class="space-y-1.5">
-                      <h3 class="font-display-yama text-xl sm:text-2xl text-current leading-snug">${escapeHtml(cat.name)}</h3>
+                      <h3 class="font-display-yama text-lg sm:text-2xl text-current leading-snug pl-8">${escapeHtml(cat.name)}</h3>
                       <p class="neo-subtext text-xs sm:text-sm opacity-85 leading-relaxed line-clamp-2">${escapeHtml(cat.desc)}</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5 pt-1">
@@ -4367,11 +4589,11 @@ function renderGameBoardView() {
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div><h1 class="font-display-yama text-2xl sm:text-4xl text-white">مكتبة الفئات (${state.db.categories.length}) ⛰️</h1><p class="text-sm text-white/75 mt-1">مرتبة حسب الأقسام والصلة الموضوعية</p></div>
-            <button type="button" onclick="openCreateGame()" class="neo-btn px-6 py-3 font-display-yama bg-fern hover:bg-reseda text-white">ابدأ النزال الآن ‹</button>
+            <button type="button" onclick="openCreateGame()" class="neo-btn btn-cartoon-gold px-6 py-3 font-display-yama">ابدأ النزال الآن ‹</button>
           </div>
           <div class="flex flex-col sm:flex-row gap-3">
             <input id="library-cat-search-input" type="text" value="${escapeHtml(state.categorySearch)}" oninput="updateLibrarySearchNoFlicker(this.value)" placeholder="ابحث في الفئات..." class="neo-input flex-1 px-4 py-3 text-white placeholder-white/45" />
-            <div class="flex flex-wrap gap-2">${groupTabs.map((tab) => `<button type="button" onclick="setCategoryGroupFilterPreserveScroll('${tab.id}')" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5 ${state.categoryGroupFilter === tab.id ? 'bg-fern border-[var(--neo-rim)] text-white shadow-[0_3px_0_var(--neo-rim)]' : 'bg-pakistan border-[var(--neo-rim-soft)]/55 text-white/80 hover:text-white hover:bg-moss'}"><span>${tab.emoji}</span><span>${tab.label}</span></button>`).join('')}</div>
+            <div class="awj-scroll-tabs">${groupTabs.map((tab) => `<button type="button" onclick="setCategoryGroupFilterPreserveScroll('${tab.id}')" class="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5 ${state.categoryGroupFilter === tab.id ? 'bg-fern border-[var(--neo-rim)] text-white shadow-[0_3px_0_var(--neo-rim)]' : 'bg-pakistan border-[var(--neo-rim-soft)]/55 text-white/80 hover:text-white hover:bg-moss'}"><span>${tab.emoji}</span><span>${tab.label}</span></button>`).join('')}</div>
           </div>
           <div id="library-categories-results">${renderLibraryCategoriesListHtml()}</div>
         </main>
@@ -4404,7 +4626,7 @@ function renderGameBoardView() {
             ${
               detailGame ? renderHistoryDetailCard(detailGame)
               : !state.user && supabaseClient ? `<div class="neo-card neo-tone-0 p-10 text-center space-y-4"><div class="flex justify-center"><div class="neo-sticker !w-16 !h-16 !text-4xl">☁️</div></div><h2 class="font-display-yama text-xl text-current">سجل النزالات مرتبط بحسابك</h2><button type="button" onclick="openAuthModal()" class="neo-btn px-6 py-3 font-display-yama bg-fern hover:bg-reseda text-white">تسجيل الدخول</button></div>`
-              : history.length === 0 ? `<div class="neo-card neo-tone-0 p-10 text-center space-y-4"><div class="flex justify-center"><div class="neo-sticker !w-16 !h-16 !text-4xl">⛰️</div></div><h2 class="font-display-yama text-xl text-current">لا توجد نزالات محفوظة بعد</h2><button type="button" onclick="openCreateGame()" class="neo-btn px-6 py-3 font-display-yama bg-fern hover:bg-reseda text-white">ابدأ النزال ‹</button></div>`
+              : history.length === 0 ? `<div class="neo-card neo-tone-0 p-10 text-center space-y-4"><div class="flex justify-center"><div class="neo-sticker !w-16 !h-16 !text-4xl">⛰️</div></div><h2 class="font-display-yama text-xl text-current">لا توجد نزالات محفوظة بعد</h2><button type="button" onclick="openCreateGame()" class="neo-btn btn-cartoon-gold px-6 py-3 font-display-yama">ابدأ النزال ‹</button></div>`
               : `<div class="space-y-5">${history.map((rec, idx) => `<div class="neo-card neo-tone-${idx % 2} p-5 space-y-4"><div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-current/20 pb-3.5"><div>${rec.title ? `<span class="neo-pill mb-1.5">⛰️ نزال ${escapeHtml(rec.title)}</span>` : ''}<div class="font-display-yama text-lg sm:text-xl text-current">الفائز: ${rec.winners.map((w) => `${w.emoji} ${escapeHtml(w.name)}`).join(' و ')} (${rec.winners[0]?.score ?? 0} نقطة)</div><div class="neo-subtext text-xs font-bold opacity-80 mt-0.5">${rec.date} • المدة: ${formatDuration(rec.durationSec)} • الأسئلة: ${rec.completedCount}/${rec.totalTiles || rec.completedCount}</div></div><button type="button" onclick="openHistoryDetail('${rec.id}')" class="neo-btn-sm px-4 py-2 text-xs font-extrabold bg-deepbg hover:bg-fern text-white flex items-center gap-1.5"><span>تفاصيل النزال</span><span>‹</span></button></div><div class="flex flex-wrap gap-2">${rec.teams.map((t) => `<span class="neo-pill">${t.emoji} ${escapeHtml(t.name)}: ${t.score}</span>`).join('')}</div><div class="flex flex-wrap gap-1.5">${rec.categories.map((c) => `<span class="neo-pill !text-[11px] !py-0.5 opacity-90">${c.emoji} ${escapeHtml(c.name)}</span>`).join('')}</div></div>`).join('')}</div>`
             }
           </div>
@@ -4413,10 +4635,11 @@ function renderGameBoardView() {
     }
 
     function openHistoryDetail(id) { state.selectedHistoryId = id; navigateTo('history'); }
+
     function renderHistoryDetailCard(rec) {
       return `
-        <div class="neo-card neo-tone-0 p-6 space-y-4">
-          <div class="flex items-center justify-between gap-3 border-b-2 border-[var(--neo-rim)]/25 pb-3.5">
+        <div class="neo-card neo-tone-0 p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--neo-rim)]/25 pb-3.5">
             <div><h2 class="font-display-yama text-xl text-current">${rec.title ? `تفاصيل نزال ${escapeHtml(rec.title)} — ${rec.date}` : `تفاصيل النزال — ${rec.date}`}</h2><div class="neo-subtext text-xs font-bold opacity-75 mt-0.5">الفائز: ${rec.winners.map((w) => `${w.emoji} ${escapeHtml(w.name)}`).join(' و ')} (${rec.winners[0]?.score ?? 0} نقطة)</div></div>
             <button type="button" onclick="state.selectedHistoryId = null; render();" class="neo-btn-sm px-4 py-2 text-xs font-extrabold bg-deepbg hover:bg-moss text-white">إغلاق التفاصيل ✕</button>
           </div>
@@ -4427,7 +4650,7 @@ function renderGameBoardView() {
       `;
     }
 
-   function confirmClearHistory() {
+    function confirmClearHistory() {
       openConfirm('مسح سجل النزالات؟', 'سيؤدي هذا إلى حذف جميع النزالات المحفوظة في حسابك ولا يمكن التراجع عنه.', 'مسح السجل', async () => {
         state.db.gameHistory = [];
         state.selectedHistoryId = null;
@@ -4469,7 +4692,7 @@ function renderGameBoardView() {
       return `
         <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
           <div><h1 class="font-display-yama text-2xl sm:text-4xl text-white">إعدادات الموقع والتخصيص ⚙️</h1><p class="text-sm text-white/75 mt-1">خصص طريقة العرض في منصة أَوْج ⛰️</p></div>
-          <div class="neo-card neo-tone-0 p-6 space-y-6">
+          <div class="neo-card neo-tone-0 p-5 sm:p-6 space-y-6">
             <div class="space-y-3">
               <h2 class="font-display-yama text-lg text-current">مظهر الموقع (الوضع الداكن / الفاتح)</h2>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -4483,9 +4706,9 @@ function renderGameBoardView() {
             </div>
             <div class="space-y-3 border-t-2 border-[var(--neo-rim)]/25 pt-5">
               <h2 class="font-display-yama text-lg text-current">تخصيصات العرض وتجربة الاستخدام</h2>
-              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-deepbg border-2 border-[var(--neo-rim-soft)]/45 cursor-pointer hover:border-[var(--neo-rim)] transition"><div><div class="font-extrabold text-sm">عرض صور توضيحية تلقائية للأجوبة (الأعلام، الدول، المناطق، اللاعبين والأندية فقط)</div><div class="text-xs text-white/70">يجلب صوراً مرخّصة حراً من ويكيميديا عند كشف الإجابة لهذه الفئات مع توثيق المصدر تلقائياً</div></div><input type="checkbox" ${cfg.autoWikiImages !== false ? 'checked' : ''} onchange="setSiteSettingField('autoWikiImages', this.checked)" class="w-5 h-5" /></label>
-              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-deepbg border-2 border-[var(--neo-rim-soft)]/45 cursor-pointer hover:border-[var(--neo-rim)] transition"><div><div class="font-extrabold text-sm">وضع الشاشات الكبيرة والتلفاز (TV Mode)</div><div class="text-xs text-white/70">توسيع عرض اللوحة لتناسب الشاشات الكبيرة</div></div><input type="checkbox" ${cfg.tvMode ? 'checked' : ''} onchange="setSiteSettingField('tvMode', this.checked)" class="w-5 h-5" /></label>
-              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-deepbg border-2 border-[var(--neo-rim-soft)]/45 cursor-pointer hover:border-[var(--neo-rim)] transition"><div><div class="font-extrabold text-sm">تقليل الحركات والأنيميشن</div><div class="text-xs text-white/70">إيقاف الانتقالات لسرعة أكبر</div></div><input type="checkbox" ${cfg.reduceMotion ? 'checked' : ''} onchange="setSiteSettingField('reduceMotion', this.checked)" class="w-5 h-5" /></label>
+              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-deepbg border-2 border-[var(--neo-rim-soft)]/45 cursor-pointer hover:border-[var(--neo-rim)] transition"><div><div class="font-extrabold text-sm">عرض صور توضيحية تلقائية للأجوبة (الأعلام، الدول، المناطق، اللاعبين والأندية فقط)</div><div class="text-xs text-white/70">يجلب صوراً مرخّصة حراً من ويكيميديا عند كشف الإجابة لهذه الفئات مع توثيق المصدر تلقائياً</div></div><input type="checkbox" ${cfg.autoWikiImages !== false ? 'checked' : ''} onchange="setSiteSettingField('autoWikiImages', this.checked)" class="w-5 h-5 shrink-0" /></label>
+              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-deepbg border-2 border-[var(--neo-rim-soft)]/45 cursor-pointer hover:border-[var(--neo-rim)] transition"><div><div class="font-extrabold text-sm">وضع الشاشات الكبيرة والتلفاز (TV Mode)</div><div class="text-xs text-white/70">توسيع عرض اللوحة لتناسب الشاشات الكبيرة</div></div><input type="checkbox" ${cfg.tvMode ? 'checked' : ''} onchange="setSiteSettingField('tvMode', this.checked)" class="w-5 h-5 shrink-0" /></label>
+              <label class="flex items-center justify-between gap-4 p-4 rounded-2xl bg-deepbg border-2 border-[var(--neo-rim-soft)]/45 cursor-pointer hover:border-[var(--neo-rim)] transition"><div><div class="font-extrabold text-sm">تقليل الحركات والأنيميشن</div><div class="text-xs text-white/70">إيقاف الانتقالات لسرعة أكبر</div></div><input type="checkbox" ${cfg.reduceMotion ? 'checked' : ''} onchange="setSiteSettingField('reduceMotion', this.checked)" class="w-5 h-5 shrink-0" /></label>
             </div>
             <div class="border-t-2 border-[var(--neo-rim)]/25 pt-5 space-y-4">
               <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -4541,6 +4764,7 @@ function renderGameBoardView() {
       saveDatabase(state.db);
       render();
     }
+
     function resetSiteSettingsDefaults() {
       state.siteSettings = { ...DEFAULT_SITE_SETTINGS };
       state.db.siteSettings = { ...DEFAULT_SITE_SETTINGS };
@@ -4613,7 +4837,7 @@ function renderGameBoardView() {
     const FREELANCE_CERT_CODE = 'FL-481935436';
     const FREELANCE_LOGO_SRC = './alwatheqa.png';
 
-   function renderFooter() {
+    function renderFooter() {
       return `
         <footer class="neo-footer mt-auto text-white/80">
           <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
@@ -4647,10 +4871,10 @@ function renderGameBoardView() {
                   <button type="button" onclick="handleNavClick('library')" class="text-right text-white/75 hover:text-reseda transition">مكتبة الفئات</button>
                   <button type="button" onclick="handleNavClick('packages')" class="text-right text-white/75 hover:text-reseda transition">الباقات والأسعار</button>
                   <button type="button" onclick="handleNavClick('history')" class="text-right text-white/75 hover:text-reseda transition">سجل النزالات</button>
+                  <a href="./faq.html" class="text-right text-white/75 hover:text-reseda transition">الأسئلة الشائعة</a>
                   <a href="./terms.html" class="text-right text-white/75 hover:text-reseda transition">الشروط والأحكام</a>
                   <a href="./terms.html#refund" class="text-right text-white/75 hover:text-reseda transition">سياسة الاسترجاع</a>
                   <a href="./privacy.html" class="text-right text-white/75 hover:text-reseda transition">سياسة الخصوصية</a>
-                  <a href="tel:+${SUPPORT_PHONE_RAW}" class="text-right text-white/75 hover:text-reseda transition">تواصل معنا</a>
                 </div>
               </div>
 
@@ -4693,11 +4917,11 @@ function renderGameBoardView() {
             <!-- الشريط السفلي للحقوق -->
             <div class="mt-7 pt-5 border-t-2 border-[var(--neo-rim)]/25 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold text-white/65">
               <span>جميع الحقوق محفوظة © ${new Date().getFullYear()} • أَوْج ياما</span>
-              <div class="flex flex-wrap items-center gap-4">
+              <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="./faq.html" class="hover:text-white underline transition">الأسئلة الشائعة</a>
                 <a href="./terms.html" class="hover:text-white underline transition">الشروط والأحكام</a>
                 <a href="./terms.html#refund" class="hover:text-white underline transition">سياسة الاسترجاع</a>
                 <a href="./privacy.html" class="hover:text-white underline transition">سياسة الخصوصية</a>
-                <a href="./faq.html" class="text-right text-white/75 hover:text-reseda transition">الأسئلة الشائعة</a>
               </div>
             </div>
           </div>
@@ -4741,7 +4965,7 @@ function renderGameBoardView() {
       }
     });
 
-   state.settings = { ...state.settings, ...state.db.settings };
+    state.settings = { ...state.settings, ...state.db.settings };
     state.siteSettings = { ...DEFAULT_SITE_SETTINGS, ...(state.db.siteSettings || {}) };
     applySiteSettings(state.siteSettings);
     restoreSetupDraft();
