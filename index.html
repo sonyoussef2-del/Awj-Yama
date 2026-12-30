@@ -1108,6 +1108,7 @@
         discountPercent: 40,
         amountHalalas: 600,
         badge: 'خصم 40%',
+        buyUrl: 'https://awj-yama.zid.store/products/%D8%A8%D8%A7%D9%82%D8%A9-%D8%AC%D9%88%D9%84%D8%A9-%D9%88%D8%A7%D8%AD%D8%AF%D8%A9',
         desc: 'مثالية لنزال واحد سريع مع الأصدقاء أو العائلة.',
         features: ['جولة واحدة كاملة', ...COMMON_PACKAGE_FEATURES],
       },
@@ -1120,8 +1121,8 @@
         price: 16.5,
         discountPercent: 45,
         amountHalalas: 1650,
-        badge: 'الأكثر طلباً • خصم 45%',
-        featured: true,
+        badge: 'خصم 45%',
+        buyUrl: 'https://awj-yama.zid.store/products/%D8%A8%D8%A7%D9%82%D8%A9-3-%D8%AC%D9%88%D9%84%D8%A7%D8%AA',
         desc: 'مناسبة لسهرة كاملة من التحدي المتواصل.',
         features: ['3 جولات كاملة', ...COMMON_PACKAGE_FEATURES],
       },
@@ -1135,10 +1136,13 @@
         discountPercent: 50,
         amountHalalas: 2500,
         badge: 'أفضل قيمة • خصم 50%',
+        featured: true,
+        buyUrl: 'https://awj-yama.zid.store/products/%D8%A8%D8%A7%D9%82%D8%A9-5-%D8%AC%D9%88%D9%84%D8%A7%D8%AA-1',
         desc: 'للجلسات والديوانيات التي لا تتوقف عند جولة واحدة.',
         features: ['5 جولات كاملة', ...COMMON_PACKAGE_FEATURES],
       },
     ];
+
 
     const DEFAULT_TEAM_NAMES = ['الفريق الأول', 'الفريق الثاني', 'الفريق الثالث', 'الفريق الرابع', 'الفريق الخامس', 'الفريق السادس'];
     const MIN_CATEGORIES_COUNT = 1;
@@ -3596,30 +3600,13 @@
 
     function handlePackagePurchaseClick(pkgId) {
       const pkg = PACKAGES_CATALOG.find((p) => p.id === pkgId);
-      if (!pkg) return;
-      if (!state.user) {
-        openConfirm(
-          'تسجيل الدخول مطلوب قبل الشراء',
-          `سجّل دخولك أولاً حتى نضيف ${pkg.games === 1 ? 'الجولة' : `${pkg.games} جولات`} إلى رصيد حسابك مباشرة بعد الدفع.`,
-          'تسجيل الدخول الآن',
-          () => { closeConfirm(); openAuthModal(); },
-          'إلغاء'
-        );
-        return;
+      if (!pkg || !pkg.buyUrl) return;
+      const win = window.open(pkg.buyUrl, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        window.location.href = pkg.buyUrl;
       }
-      const msg = encodeURIComponent(`السلام عليكم، أرغب بشراء ${pkg.name} (${formatSarPrice(pkg.price)} ريال) لحسابي في أَوْج: ${state.user.email || ''}`);
-      openConfirm(
-        `شراء ${pkg.name} — ${formatSarPrice(pkg.price)} ر.س`,
-        'جاري استكمال تفعيل الدفع المباشر (مدى / Apple Pay). يمكنك حالياً إتمام الطلب فوراً عبر واتساب الدعم لاستلام كود الشحن وتفعيله في حسابك.',
-        'التواصل عبر واتساب 💬',
-        () => {
-          closeConfirm();
-          window.open(`https://wa.me/${SUPPORT_PHONE_RAW}?text=${msg}`, '_blank', 'noopener,noreferrer');
-        },
-        'إغلاق'
-      );
     }
-
+    
     function renderPackagesView() {
       const user = state.user;
       const balance = state.cloudLoading ? '...' : (state.gamesBalance ?? 0);
@@ -3642,6 +3629,22 @@
               ${user ? `<div class="neo-card neo-tone-1 px-5 py-3 flex items-center gap-3"><div class="neo-sticker !w-11 !h-11 !text-xl">🎟️</div><div><div class="neo-subtext text-[11px] font-bold opacity-85">رصيدك الحالي</div><div class="font-display-yama text-xl text-current">${balance} ${Number(balance) === 1 ? 'جولة' : 'جولات'}</div></div></div>` : `<button type="button" onclick="openAuthModal()" class="neo-btn px-5 py-3 font-display-yama text-sm bg-fern hover:bg-reseda text-white">سجّل دخولك أولاً</button>`}
             </div>
 
+            <!-- 1) صندوق تفعيل كود الباقة في الأعلى -->
+            <div class="neo-card neo-tone-1 p-6 sm:p-8 space-y-4">
+              <div class="flex items-center justify-between gap-3 flex-wrap">
+                <div class="space-y-1">
+                  <h2 class="font-display-yama text-xl sm:text-2xl text-current">عندك كود باقة؟ فعّله الآن</h2>
+                  <p class="neo-subtext text-xs sm:text-sm opacity-85">${user ? 'اكتب الكود في الخانة التالية واضغط تفعيل (كل كود صالح للاستخدام مرة واحدة فقط).' : 'يجب تسجيل الدخول بحساب Google أو بالبريد الإلكتروني أولاً حتى نضيف الجولات إلى حسابك.'}</p>
+                </div>
+                <div class="neo-sticker !w-12 !h-12 !text-2xl hidden sm:inline-flex">🔑</div>
+              </div>
+              <form onsubmit="event.preventDefault(); redeemPackageCode();" class="flex flex-col sm:flex-row gap-3">
+                <input type="text" dir="ltr" value="${escapeHtml(state.codeInput)}" oninput="state.codeInput = this.value" placeholder="مثال: AWJ3-N4K8" ${!user || state.redeemingCode ? 'disabled' : ''} class="neo-input flex-1 px-4 py-3.5 text-white text-center sm:text-left font-extrabold tracking-widest uppercase placeholder-white/40 disabled:opacity-50" />
+                <button type="submit" ${!user || state.redeemingCode ? 'disabled' : ''} class="neo-btn px-7 py-3.5 font-display-yama text-base bg-fern hover:bg-reseda text-white">${state.redeemingCode ? 'جاري التحقق...' : 'تفعيل الكود ✓'}</button>
+              </form>
+            </div>
+
+            <!-- 2) قسم اختيار وشراء الباقات -->
             <div class="space-y-4">
               <h2 class="font-display-yama text-xl sm:text-2xl text-white">اختر باقتك</h2>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -3675,20 +3678,6 @@
               <div class="text-center text-xs text-white/65 pt-1">
                 جميع الأسعار بالريال السعودي (SAR) • بخضوعك للشراء فإنك توافق على <a href="./terms.html" class="underline hover:text-white font-bold">الشروط والأحكام</a> و<a href="./terms.html#refund" class="underline hover:text-white font-bold">سياسة الاسترجاع</a>.
               </div>
-            </div>
-
-            <div class="neo-card neo-tone-1 p-6 sm:p-8 space-y-4">
-              <div class="flex items-center justify-between gap-3 flex-wrap">
-                <div class="space-y-1">
-                  <h2 class="font-display-yama text-xl sm:text-2xl text-current">عندك كود باقة؟ فعّله الآن</h2>
-                  <p class="neo-subtext text-xs sm:text-sm opacity-85">${user ? 'اكتب الكود في الخانة التالية واضغط تفعيل (كل كود صالح للاستخدام مرة واحدة فقط).' : 'يجب تسجيل الدخول بحساب Google أو بالبريد الإلكتروني أولاً حتى نضيف الجولات إلى حسابك.'}</p>
-                </div>
-                <div class="neo-sticker !w-12 !h-12 !text-2xl hidden sm:inline-flex">🔑</div>
-              </div>
-              <form onsubmit="event.preventDefault(); redeemPackageCode();" class="flex flex-col sm:flex-row gap-3">
-                <input type="text" dir="ltr" value="${escapeHtml(state.codeInput)}" oninput="state.codeInput = this.value" placeholder="مثال: AWJ3-N4K8" ${!user || state.redeemingCode ? 'disabled' : ''} class="neo-input flex-1 px-4 py-3.5 text-white text-center sm:text-left font-extrabold tracking-widest uppercase placeholder-white/40 disabled:opacity-50" />
-                <button type="submit" ${!user || state.redeemingCode ? 'disabled' : ''} class="neo-btn px-7 py-3.5 font-display-yama text-base bg-fern hover:bg-reseda text-white">${state.redeemingCode ? 'جاري التحقق...' : 'تفعيل الكود ✓'}</button>
-              </form>
             </div>
           </div>
         </main>
@@ -5155,6 +5144,5 @@
   </script>
   <div class="sbc-verify-seal" data-token="TEQ1YnhaM2Zxa2pvSXJvZU5ET054Zz09" data-position="bottom-left"></div>
   <script src="https://eauthenticate.saudibusiness.gov.sa/EAuthSealApi/seal.js" async></script>
-</body>
 </body>
 </html>
